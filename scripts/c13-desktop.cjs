@@ -154,7 +154,8 @@ async function main() {
       fs.unlinkSync(request);
       if (step === 'close') break;
       if (!/^[a-z0-9-]+$/.test(step)) continue;
-      if (step.startsWith('send-') && (!live || !process.argv.includes('--approved-turns'))) {
+      if (step.startsWith('send-') && (!live || !process.argv.includes('--approved-turns') ||
+          (step === 'send-agy-second' && !process.argv.includes('--approved-second-agy')))) {
         log({ step, error: 'No approved turn budget' });
         continue;
       }

@@ -1,10 +1,21 @@
 module.exports = async ({ app, page, L, root, base, assert, fs, path }) => {
   const vendor = 'antigravity';
+  assert.ok(!fs.existsSync(path.join(base, vendor + '.reserved')), 'Turn already reserved');
   const { get, state, clean } = require('../m3-live.cjs');
   const { f, box } = await get(page, vendor);
   const s = await state(page, vendor);
   assert.ok(!s.busy && !s.draft && !s.pending && !(await L('.monaco-dialog-box:visible').count()));
-  assert.ok(!/sign in to|log in to|previous session/i.test(s.text));
+  assert.ok(!/sign in to|log in to|previous session|before you get started/i.test(s.text));
+  // The closed history drawer remains mounted to the left of the viewport.
+  assert.ok(
+    await f.locator('[role=dialog]:visible').evaluateAll((nodes) =>
+      nodes.every((el) => {
+        const r = el.getBoundingClientRect();
+        return r.right <= 0 || r.left >= innerWidth || r.bottom <= 0 || r.top >= innerHeight;
+      }),
+    ),
+  );
+  await box.click({ trial: true });
   const file = path.join(root, 'Probe/Probe.ino');
   const token = fs.readFileSync(file, 'utf8').match(/broken_[a-f0-9]+/)[0];
   assert.ok((await L('.part.panel').innerText()).includes(token));

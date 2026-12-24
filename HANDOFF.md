@@ -4,7 +4,7 @@
 
 **c-13 stabilization · PARTIAL**. Read [current candidate](release/current-candidate.json) and [engineering report](C13_REPORT.md) before selecting a package. Use the manifest executable and `pwsh -NoProfile -File scripts/c13-verify.ps1 -Restore`. C: browser cache showed SideBySide launch failures. The verified runtime is in the isolated project cache. The earlier c-13-preflight directory is forensic evidence only. No new milestone is authorized.
 
-One Claude turn consumed and verified. The Browser protocol test passed after manual consent. Do not repeat those. Antigravity onboarding in the isolated SketchLab profile requires the user's privacy choice. No Antigravity submission yet. Check the receipt and latest UI before sending. Preserve the user's choices and never retry an uncertain submission. The UI driver exits after 30 minutes. If restarting, select Probe.ino and Verify again for fresh diagnostics. Keep the existing workspace-specific grants isolated in the test profile.
+One Claude and two Antigravity turns consumed. No remaining authorized submissions. Browser protocol and both live firmware workflows passed after manual consent. Antigravity initially reported missing tools. A separately approved fresh session with explicit project tool names passed. Do not assume reliable first-turn discovery. The marked edit was on disk at verification and native review remained open. Leave that choice to the user. Keep the grants isolated in SketchLab. The desktop driver closes its test window on timeout.
 
 ## Previous c-12 checkpoint
 

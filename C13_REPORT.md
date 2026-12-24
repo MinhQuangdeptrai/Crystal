@@ -2,7 +2,7 @@
 
 Use [the current candidate manifest](release/current-candidate.json). Private unsigned Windows x64 package only. This revision preserves the staged c-12 baseline and carries Foundation 0.9.1. No installer, signing or redistribution approval.
 
-**PARTIAL** · The 2,883 payload hashes matched. Only four Embedded modules and the Foundation manifest differed from c-12. The vendor gate remains incomplete. Do not promote to general distribution.
+**PARTIAL** · The 2,883 payload hashes matched. Only four Embedded modules and the Foundation manifest differed from c-12. Both vendors demonstrated the firmware workflow. First-turn tool availability remains inconsistent. Do not promote to general distribution.
 
 ## Evidence
 
@@ -18,10 +18,13 @@ Use [the current candidate manifest](release/current-candidate.json). Private un
 | PASS | Browser navigation | Actual [integrated preview](evidence/c13/browser.png), URL input and back navigation. Loopback server recorded two preview hits and one details hit. |
 | PASS | Desktop Browser MCP | The first call expired at the user prompt. After separate user approvals the project stdio client listed five tools, opened a fresh loopback URL in Crystal, read the expected title and clicked the link. Both endpoints received requests. This was a protocol client on the Claude connection, not a paid model call. Desktop fill, scroll and Antigravity browser use remain NOT VERIFIED. |
 | PASS | Claude Code | One native request. Eight tools listed. Observed firmware configuration, Servo 1.3.0, diagnostics for the blinded symbol, the marked source change, approved MCP compilation, successful reply and Verified output. |
-| BLOCKED | Antigravity | Activated the official extension and selected New Conversation. Its onboarding privacy and email preferences still require the user. No submission or model result was recorded. The second seeded diagnostic is ready in SketchLab. |
+| FAIL | Antigravity first turn | After user onboarding the native request stopped with a missing-server report. The server logged eight tools listed 595 ms after reservation. The timing alone does not establish why the model could not find them. No file change. |
+| PASS | Antigravity second turn | Separate explicit approval, fresh session, fully qualified tool names. [Native result](evidence/c13/antigravity-proof.png) matched the blinded error broken_52ba1e80 at Probe.ino:1:16, arduino:avr:uno and Servo 1.3.0. Verified the marked pinMode edit on disk, Crystal's Compile approval dialog, user approval and Verified output (558 bytes, 9 bytes RAM). Native edit review left to the user. |
 | NOT VERIFIED | Hardware | No identified physical board. No serial connection, Bluetooth substitution, flash or sensor measurements. |
 
 ## Scope
+
+The independent read-only stdio check between Antigravity turns used the workspace's actual configured server. Its list event is separate from vendor activity. Only the live session result, on-disk change, authorization and workbench build count toward vendor acceptance. No server-side per-tool audit of all reads was available. One Claude and two Antigravity turns were consumed. Do not repeat. For future separately approved runs the second submission step requires --approved-second-agy in addition to --approved-turns.
 
 Empty initialization used a disposable user-data directory, extension directory and LOCALAPPDATA. Only CLI binary and index files were copied initially. The separate CLI regression checks missing and truncated binaries with an intentionally incomplete archive and recovery with the verified binary. It also checks malformed inventories and an unavailable platform. This does not exercise every possible OS or network failure. Arduino IDE was not installed. The managed source installation was read only. M3 automatic injection remains experimental.
 

@@ -43,9 +43,17 @@ for (const row of raw) {
       'check-build',
       'send-claude',
       'send-agy',
+      'send-agy-second',
+      'agy-rebuild',
+      'agy-transport',
+      'agy-proof',
     ].includes(step)
   )
     events.push({ step, result, errors: row.errors.length });
+  if (step === 'agy-observe' && result?.events?.[0]?.startsWith('Stopped because the required crystal_brain'))
+    events.push({ step, stopped: result.events[0] });
+  if (step === 'agy-state' && result?.dialog?.some(t=>t.includes('Compile for antigravity?')))
+    events.push({ step, compileApprovalPending: true, edited: result.edit });
   if (['claude-state', 'agy-state'].includes(step) && result.edit && result.pass && !result.busy)
     events.push({ step, result, errors: row.errors.length });
   if (step === 'proof-claude')
