@@ -2,6 +2,8 @@
 
 ## Current checkpoint
 
+**c-8 · One-click Auto Edits**. Removed the Crystal confirmation and off notification. Three targeted tests passed using packaged files, including a simulated status item and both CLI help checks. Verified 2,867 inventory entries and both existing D:\test browser descriptors. Native desktop interaction remains unverified. Provider prompts are unchanged.
+
 **c-7 · CLI edit mode · PARTIAL**. Sidebar launches in one trusted local folder can opt into Claude Code acceptEdits or Antigravity accept-edits. Default off. Enabled launches use CLI editor terminals. Switching off affects future launches only. Existing processes, native extension chats and approvals remain under provider control. No common public live extension switch was found. Browser permissions remain independent. Keep c-6 for the pinned existing browser stdio launcher. Both existing descriptors validated with c-7. No project setting or provider consent changed.
 
 35 Node tests passed, including a simulated status item, actual CLI help checks for launch and resume arguments and headless browser fixtures. The component audit passed. No visible desktop, model submission or live edit was tested. When permitted, verify opt-in, actual edits, session exit, off and native new conversation in a disposable trusted project. Inventory hash for 2,867 verified c-7 files is 3788117f49fae8ddad61c33b446b7d11ba2db1ba131bf4f4e9d942021bcb1394.

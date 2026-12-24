@@ -1,5 +1,5 @@
 param(
-    [string]$CrystalDirectory = (Join-Path $PSScriptRoot '../.crystal-local/m7/package-c-7'),
+    [string]$CrystalDirectory = (Join-Path $PSScriptRoot '../.crystal-local/m7/package-c-8'),
     [string]$AuthorizedVsixDirectory = (Join-Path $PSScriptRoot '../.crystal-local/vsix'),
     [string]$UserDataDirectory,
     [string]$ExtensionsDirectory,

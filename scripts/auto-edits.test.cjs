@@ -10,14 +10,14 @@ const { cliOptions, projectKey, resumeOptions } = require(
   ),
 );
 const dir = process.cwd();
-test('status control defaults off, respects cancel, resets on folder change and never persists consent', async (t) => {
+test('one click toggles CLI edits without a prompt, resets on folder change and never persists consent', async (t) => {
   const Module = require('node:module');
   const load = Module._load;
   const events = [],
     bar = { show() {} },
     noop = () => {},
     handlers = {};
-  let selection;
+  const warnings = [];
   const api = {
     StatusBarAlignment: { Left: 1 },
     ThemeColor: class {},
@@ -30,14 +30,14 @@ test('status control defaults off, respects cancel, resets on folder change and 
     },
     window: {
       createStatusBarItem: () => bar,
-      showWarningMessage: async () => selection,
+      showWarningMessage: (...args) => warnings.push(args),
       onDidCloseTerminal: noop,
       tabGroups: { onDidChangeTabs: noop },
       onDidChangeActiveTerminal: noop,
       registerWebviewViewProvider: noop,
       onDidChangeActiveTextEditor: noop,
       onDidChangeWindowState: noop,
-      setStatusBarMessage: noop,
+      setStatusBarMessage: () => assert.fail('unexpected notification'),
     },
   };
   const ctx = { subscriptions: [], globalState: { update: () => assert.fail('no persisted permission') } };
@@ -57,18 +57,17 @@ test('status control defaults off, respects cancel, resets on folder change and 
   t.after(() => ctx.subscriptions.forEach((s) => s?.dispose?.()));
   assert.match(bar.text, /Off$/);
   await handlers.toggleAutoEdits();
-  assert.match(bar.text, /Off$/);
-  selection = 'Enable Auto Edits';
-  await handlers.toggleAutoEdits();
   assert.match(bar.text, /On$/);
   await handlers.toggleAutoEdits();
   assert.match(bar.text, /Off$/);
   await handlers.toggleAutoEdits();
   events[0]();
   assert.match(bar.text, /Off$/);
+  assert.deepEqual(warnings, []);
   api.workspace.isTrusted = false;
   await handlers.toggleAutoEdits();
   assert.match(bar.text, /Off$/);
+  assert.equal(warnings.length,1);
 });
 for (const [provider, mode, resume] of [
   ['claude', ['--permission-mode', 'acceptEdits'], '--resume'],

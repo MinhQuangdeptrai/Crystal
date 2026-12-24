@@ -31,7 +31,7 @@ function install(context, agents, agentState, openAgent, register, visibility) {
   function displayMode() {
     editBar.text = editFolder ? '$(check) Auto Edits · CLI On' : '$(edit) Auto Edits · CLI Off';
     editBar.tooltip =
-      'New or resumed CLI processes in this folder only. Running sessions keep their mode. Shell and tool requests can still require approval.';
+      'Toggle automatic file edits and deletions for new Claude Code and Antigravity CLI processes in this folder. Running sessions keep their mode. Shell and tools may still ask.';
     editBar.backgroundColor = editFolder ? new v.ThemeColor('statusBarItem.warningBackground') : undefined;
     editBar.show();
   }
@@ -43,34 +43,18 @@ function install(context, agents, agentState, openAgent, register, visibility) {
     }),
   );
   displayMode();
-  register('toggleAutoEdits', async () => {
+  register('toggleAutoEdits', () => {
     if (editFolder) {
       editFolder = undefined;
       displayMode();
-      w.setStatusBarMessage(
-        'Auto Edits off for future launches. Existing CLI sessions keep their mode.',
-        8000,
-      );
       return;
     }
     const [dir] = folders();
     if (!dir || !current(dir)) return warn('Open one trusted local project to select Auto Edits.');
     if (!Object.keys(agents).every((key) => catalog.cliOptions(key, dir, true)))
       return warn('Both official CLI programs are required.');
-    const selected = await warn(
-      'Use Auto Edits for new Claude Code and Antigravity CLI sessions?',
-      {
-        modal: true,
-        detail:
-          dir +
-          '\nBoth agents can change or delete project files without review. New conversation opens a CLI editor tab. Existing chats, provider permissions and settings stay unchanged. Close the CLI tab to end its mode.',
-      },
-      'Enable Auto Edits',
-    );
-    if (selected === 'Enable Auto Edits' && current(dir)) {
-      editFolder = projectKey(dir);
-      displayMode();
-    }
+    editFolder = projectKey(dir);
+    displayMode();
   });
   let view,
     projects = [],
