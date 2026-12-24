@@ -8,7 +8,7 @@ For M0, use the upstream runner with explicit isolation flags. In the candidate 
 
 ## Runtime and compatibility
 
-The live M0 execution sequence and artifact locations are in [remediation evidence](evidence/M0_REMEDIATION.md). For T03 and T04, verify authentication, the expected on-disk edit, and conversation continuity after a full restart. For T05, confirm each model's independently observed tool call and match both responses to the same persisted random value and decision record.
+All seven live M0 tests passed. [Final evidence](evidence/M0_FINAL.md) records the observed results, while [remediation evidence](evidence/M0_REMEDIATION.md) records earlier attempts. For T03 and T04, verify authentication, the expected on-disk edit, and conversation continuity after a full restart. For T05, confirm each model's independently observed tool call and match both responses to the same persisted random value and decision record.
 
 | ID | Procedure | Pass evidence |
 | --- | --- | --- |

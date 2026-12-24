@@ -1,6 +1,6 @@
 # Crystal 0.1 Alpha roadmap
 
-The 72-hour window is an engineering target. The release depends on clearing M0 on the actual Windows x64 Code - OSS build. While the native build is blocked, the schedule remains at M0.
+The 72-hour window is an engineering target. M0 passed on the actual pinned Windows x64 Code - OSS build. The [M1 execution plan](M1_PLAN.md) is ready for review before implementation.
 
 | Milestone | Hours | Priority and dependencies | Exit criteria | Main risk and response |
 | --- | ---: | --- | --- | --- |

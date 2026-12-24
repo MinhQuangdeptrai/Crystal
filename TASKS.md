@@ -1,16 +1,16 @@
 # Crystal task board
 
-The remediation checkpoint and individual runtime test outcomes are in [M0 remediation evidence](evidence/M0_REMEDIATION.md). The Windows prerequisites passed verification. The local MCP protocol check is distinct from the M0-06 live-agent gate.
+The final T01–T07 results are in [Final M0 evidence](evidence/M0_FINAL.md). The M1 plan is ready for review before implementation.
 
 | ID | Priority | Depends on | Status | Acceptance criteria | Required evidence |
 | --- | --- | --- | --- | --- | --- |
 | M0-01 | P0 | — | PASS | Initialize `D:\Crystal` and pin stable Code - OSS in an isolated checkout. | Git submodule SHA and tag, workspace path, clean upstream tree. |
 | M0-02 | P0 | M0-01 | PASS | Verify the exact Node and pnpm pins, Python for node-gyp, supported Windows C++ Build Tools and SDK, and adequate build resources. | Verified versions, compiler and SDK discovery, and environment record in `.crystal-local/baseline-20261224-150732`. |
-| M0-03 | P0 | M0-02 | PARTIAL | Build the unchanged source and complete the Windows startup smoke. | Frozen install, compilation, editor save and restart, and integrated terminal passed. Source Control awaits a relaunch with the Git environment fix. |
+| M0-03 | P0 | M0-02 | PASS | Build the unchanged source and complete the Windows startup smoke. | Frozen install, compilation, editor save and restart, integrated terminal, and Source Control with the launch environment fix passed. |
 | M0-04 | P0 | M0-01 | PASS | Identify authorized official extension packages, record licensing boundaries, and acquire both packages with publisher metadata and matching registry hashes. | Open VSX URLs, versioned manifests, SHA-256, and distribution findings. |
-| M0-05 | P0 | M0-03, M0-04 | PARTIAL | Install and activate both official extensions and run a real task in each. Verify an authorized third-party extension. | Activation and actual edits passed. EditorConfig's fixture behavior and conversation continuity remain. |
-| M0-06 | P0 | M0-05 | PARTIAL | Verify both extensions read one local MCP probe and test the documented Claude gateway path with the existing settings and credential mechanism. | Existing Claude gateway and Antigravity MCP call verified. Claude discovered the tool and paused before invocation. |
-| M0-07 | P0 | M0-05 | PARTIAL | Verify supported view placement, scope of session and context actions, permission visibility, and orchestration limits. | T06 and T07, public API sources, and runtime observations. |
+| M0-05 | P0 | M0-03, M0-04 | PASS | Install and activate both official extensions and run a real task in each. Verify an authorized third-party extension. | Activation, both real edits, both original conversation markers after restart, and EditorConfig three-space behavior passed. |
+| M0-06 | P0 | M0-05 | PASS | Verify both extensions read one local MCP probe and test the documented Claude gateway path with the existing settings and credential mechanism. | Verified the existing gateway and recorded exact tool results from both actual clients against the same persistent record. |
+| M0-07 | P0 | M0-05 | PASS | Verify supported view placement, scope of session and context actions, permission visibility, and orchestration limits. | T06 and T07 verified native view placement and restoration, session controls, and visible vendor permissions within the M0 scope. |
 | M0-08 | P0 | M0-01, M0-04 | PASS | Complete all requested documentation and create the bootstrap/audit checkpoint. | Documentation, M0 verdict, task board, reproducible evidence, and Git checkpoint. |
 | M1-01 | P0 | Cleared M0 | NOT VERIFIED | Build the isolated Crystal Windows x64 foundation using the release identity and smoke inherited IDE features. | Reproducible build commands, branded binary, T01 and T02. |
 | M2-01 | P0 | M1-01 | NOT VERIFIED | Implement Crystal Brain's local store, incremental index, retrieval, provenance, staleness and recovery. | T08–T14 and T16, fixture outputs and resource data. |

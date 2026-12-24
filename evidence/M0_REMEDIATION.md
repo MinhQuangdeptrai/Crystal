@@ -2,6 +2,8 @@
 
 The Code - OSS submodule remains pinned at `5333c1dd678257d8b3d71cbd683e0923ad2d3d0d`. [Initial audit evidence](M0.md)
 
+This file records the intermediate remediation checkpoints. [Final M0 evidence](M0_FINAL.md) supersedes the runtime statuses below.
+
 | Check | Status | Evidence |
 | --- | --- | --- |
 | Installer source and signature | PASS | Downloaded the Microsoft Visual Studio 2026 Stable Build Tools bootstrapper. File version `18.13.12514.329`, SHA-256 `DEA6CEB162ACFEBEC31D8E3B64F9E6B03DD7383CC43352061EA8D55217A71129`, Authenticode valid, signer Microsoft Corporation. |

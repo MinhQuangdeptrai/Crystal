@@ -9,7 +9,7 @@ Crystal targets Windows x64 and uses Microsoft Code - OSS as its editor and work
 | Component | Ownership and interfaces | Status |
 | --- | --- | --- |
 | Code - OSS | Workbench, desktop process, extension host, developer tools, workspace trust, and installation CLI | Frozen install, compilation, isolated desktop startup, editor save, and restart verified on the pinned source. |
-| Official Claude Code and Google Antigravity extensions | Vendor lifecycle, configuration, authentication, permissions, and native views. Public commands, workspace context, and MCP are the integration points to verify. | Both activated and performed real edits. Claude's configured gateway and Antigravity's MCP call passed. Claude MCP invocation and session continuity remain open. |
+| Official Claude Code and Google Antigravity extensions | Vendor lifecycle, configuration, authentication, permissions, and native views. Public commands, workspace context, and MCP are the integration points. | Both activated, performed real edits, called the same MCP probe, and resumed their conversations after a full restart. Claude used the existing configured gateway. |
 | Crystal Brain | Local store, incremental indexing, source provenance, context retrieval, and reviewable project knowledge | Proposed |
 | Crystal Manager | Agent selection, session links and labels, permission visibility, and handoff context where vendor APIs expose them | Proposed. Vendor systems remain authoritative for their state and approvals. |
 | Crystal MCP | Shared local entry point to Crystal Brain through documented MCP transports and tool schemas | Proposed. Both extension clients must connect to the same project scope. |
@@ -26,7 +26,7 @@ Crystal targets Windows x64 and uses Microsoft Code - OSS as its editor and work
 
 ## Crystal MCP and Crystal Manager
 
-The M0 compatibility fixture now implements a disposable read-only stdio tool backed by one local JSON record. It is separate from the Crystal MCP product design. A local protocol check passed. Official extension discovery, calls, and matching model responses are tracked in [remediation evidence](evidence/M0_REMEDIATION.md).
+The M0 compatibility fixture uses a disposable read-only stdio tool backed by one local JSON record. Each official extension independently launched the same implementation and returned the matching persistent record. That verifies the local integration path and leaves Crystal MCP and Crystal Manager implementation to their planned milestones. [Final M0 evidence](evidence/M0_FINAL.md)
 
 Start the integration probe with local stdio if both extensions support it. Each client may launch its own server process. The processes must resolve the same authorized workspace and share the same durable store safely. Consider authenticated loopback Streamable HTTP only if it is required by supported client configuration. Expose narrow query and inspection tools first. Route mutations through review and approval, and use workspace membership checks at every entry point. [MCP transports](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) · [Claude Code MCP](https://code.claude.com/docs/en/mcp) · [Google Antigravity MCP](https://antigravity.google/docs/mcp/)
 
@@ -38,7 +38,7 @@ Index only within trusted workspace roots. Canonicalize paths on access and reje
 
 ## Workspaces
 
-The **Vibe Workspace** prioritizes agent views, code and diff review, Crystal Brain inspection, and session and permission visibility. Start by testing native view movement and a fresh isolated profile on the pinned workbench. A dedicated Crystal container can present Crystal-owned views via the extension API. Validate the ability to position vendor views and persist the layout across restart before designing any workbench changes.
+The **Vibe Workspace** prioritizes agent views, code and diff review, Crystal Brain inspection, and session and permission visibility. M0 confirmed native vendor view placement and restoration in an isolated profile. Claude Sessions stayed in the primary sidebar, the Claude conversation stayed in an editor group, and Antigravity stayed in the secondary sidebar across a full restart. A dedicated Crystal container can present Crystal-owned views via the extension API.
 
 The **Developer Workspace** preserves the conventional editor, Explorer, Source Control, terminal, and debugger. Confirm that switching layouts keeps open work and standard commands available. [Custom layout](https://code.visualstudio.com/docs/configure/custom-layout) · [Tree view API](https://code.visualstudio.com/api/extension-guides/tree-view)
 
