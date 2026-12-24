@@ -1,0 +1,656 @@
+[
+  {
+    "name": "Crystal",
+    "revision": "0901da6c4766ab2d51169f428e1159566d3729c7",
+    "dirty": true,
+    "node": "v24.22.3",
+    "coldMs": 700.37,
+    "warmMs": 446.53,
+    "cold": {
+      "inspected": 53,
+      "parsed": 52,
+      "updatedFiles": 52,
+      "skipped": 1,
+      "invalidated": 0,
+      "removed": 0,
+      "read": 53,
+      "targeted": false,
+      "elapsedMs": 696.4,
+      "updated": 1798109871980
+    },
+    "warm": {
+      "inspected": 53,
+      "parsed": 0,
+      "updatedFiles": 0,
+      "skipped": 53,
+      "invalidated": 0,
+      "removed": 0,
+      "read": 0,
+      "targeted": false,
+      "elapsedMs": 444.2,
+      "updated": 1798109872430
+    },
+    "inventory": {
+      "files": 52,
+      "symbols": 482,
+      "links": 20,
+      "verified": 0,
+      "stale": 0,
+      "proposals": 0
+    },
+    "delta": {
+      "inspected": 1,
+      "parsed": 1,
+      "updatedFiles": 1,
+      "skipped": 0,
+      "invalidated": 0,
+      "removed": 0,
+      "read": 1,
+      "targeted": true,
+      "elapsedMs": 459.1,
+      "updated": 1798109873933
+    },
+    "contextMedianMs": 1.13,
+    "contextP95Ms": 1.89,
+    "peakRssKiB": 145096,
+    "dbBytes": 348160,
+    "checks": [
+      {
+        "query": "extension activation diagnostics",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "Open VSX signature verification",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "desktop git config",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "application branding overlay",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "launch packaged smoke",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "runtime session continuity",
+        "rank": 8,
+        "hit": false
+      },
+      {
+        "query": "foundation assets hashes",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "MCP probe fixture",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "release identity",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "extension gallery",
+        "rank": 2,
+        "hit": true
+      }
+    ],
+    "top5": 9
+  },
+  {
+    "name": "Crystal",
+    "revision": "0901da6c4766ab2d51169f428e1159566d3729c7",
+    "dirty": true,
+    "node": "v24.22.3",
+    "coldMs": 704.33,
+    "warmMs": 488.77,
+    "cold": {
+      "inspected": 53,
+      "parsed": 52,
+      "updatedFiles": 52,
+      "skipped": 1,
+      "invalidated": 0,
+      "removed": 0,
+      "read": 53,
+      "targeted": false,
+      "elapsedMs": 700.7,
+      "updated": 1798109874935
+    },
+    "warm": {
+      "inspected": 53,
+      "parsed": 0,
+      "updatedFiles": 0,
+      "skipped": 53,
+      "invalidated": 0,
+      "removed": 0,
+      "read": 0,
+      "targeted": false,
+      "elapsedMs": 485.9,
+      "updated": 1798109875427
+    },
+    "inventory": {
+      "files": 52,
+      "symbols": 482,
+      "links": 20,
+      "verified": 0,
+      "stale": 0,
+      "proposals": 0
+    },
+    "delta": {
+      "inspected": 1,
+      "parsed": 1,
+      "updatedFiles": 1,
+      "skipped": 0,
+      "invalidated": 0,
+      "removed": 0,
+      "read": 1,
+      "targeted": true,
+      "elapsedMs": 479.3,
+      "updated": 1798109876777
+    },
+    "contextMedianMs": 1.21,
+    "contextP95Ms": 1.91,
+    "peakRssKiB": 145104,
+    "dbBytes": 348160,
+    "checks": [
+      {
+        "query": "extension activation diagnostics",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "Open VSX signature verification",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "desktop git config",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "application branding overlay",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "launch packaged smoke",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "runtime session continuity",
+        "rank": 8,
+        "hit": false
+      },
+      {
+        "query": "foundation assets hashes",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "MCP probe fixture",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "release identity",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "extension gallery",
+        "rank": 2,
+        "hit": true
+      }
+    ],
+    "top5": 9
+  },
+  {
+    "name": "Crystal",
+    "revision": "0901da6c4766ab2d51169f428e1159566d3729c7",
+    "dirty": true,
+    "node": "v24.22.3",
+    "coldMs": 582.52,
+    "warmMs": 416.48,
+    "cold": {
+      "inspected": 53,
+      "parsed": 52,
+      "updatedFiles": 52,
+      "skipped": 1,
+      "invalidated": 0,
+      "removed": 0,
+      "read": 53,
+      "targeted": false,
+      "elapsedMs": 579.4,
+      "updated": 1798109877639
+    },
+    "warm": {
+      "inspected": 53,
+      "parsed": 0,
+      "updatedFiles": 0,
+      "skipped": 53,
+      "invalidated": 0,
+      "removed": 0,
+      "read": 0,
+      "targeted": false,
+      "elapsedMs": 413.7,
+      "updated": 1798109878058
+    },
+    "inventory": {
+      "files": 52,
+      "symbols": 482,
+      "links": 20,
+      "verified": 0,
+      "stale": 0,
+      "proposals": 0
+    },
+    "delta": {
+      "inspected": 1,
+      "parsed": 1,
+      "updatedFiles": 1,
+      "skipped": 0,
+      "invalidated": 0,
+      "removed": 0,
+      "read": 1,
+      "targeted": true,
+      "elapsedMs": 452.3,
+      "updated": 1798109879306
+    },
+    "contextMedianMs": 1.23,
+    "contextP95Ms": 1.9,
+    "peakRssKiB": 142436,
+    "dbBytes": 348160,
+    "checks": [
+      {
+        "query": "extension activation diagnostics",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "Open VSX signature verification",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "desktop git config",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "application branding overlay",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "launch packaged smoke",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "runtime session continuity",
+        "rank": 8,
+        "hit": false
+      },
+      {
+        "query": "foundation assets hashes",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "MCP probe fixture",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "release identity",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "extension gallery",
+        "rank": 2,
+        "hit": true
+      }
+    ],
+    "top5": 9
+  },
+  {
+    "name": "Under",
+    "revision": "d8c93c717ea421048198c6d39e911f0ecab5250f",
+    "dirty": true,
+    "node": "v24.22.3",
+    "coldMs": 4252.52,
+    "warmMs": 528.4,
+    "cold": {
+      "inspected": 527,
+      "parsed": 512,
+      "updatedFiles": 512,
+      "skipped": 15,
+      "invalidated": 0,
+      "removed": 0,
+      "read": 527,
+      "targeted": false,
+      "elapsedMs": 4237.9,
+      "updated": 1798109883811
+    },
+    "warm": {
+      "inspected": 527,
+      "parsed": 0,
+      "updatedFiles": 0,
+      "skipped": 527,
+      "invalidated": 0,
+      "removed": 0,
+      "read": 0,
+      "targeted": false,
+      "elapsedMs": 524.3,
+      "updated": 1798109884363
+    },
+    "inventory": {
+      "files": 512,
+      "symbols": 4850,
+      "links": 166,
+      "verified": 0,
+      "stale": 0,
+      "proposals": 0
+    },
+    "delta": {
+      "inspected": 1,
+      "parsed": 1,
+      "updatedFiles": 1,
+      "skipped": 0,
+      "invalidated": 0,
+      "removed": 0,
+      "read": 1,
+      "targeted": true,
+      "elapsedMs": 435.5,
+      "updated": 1798109888104
+    },
+    "contextMedianMs": 2.07,
+    "contextP95Ms": 2.99,
+    "peakRssKiB": 128148,
+    "dbBytes": 3149824,
+    "checks": [
+      {
+        "query": "save migration",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "colonist needs",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "simulation driver",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "stockpile filter",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "grid coords",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "construction blueprint",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "autonomous job selector",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "validate save",
+        "rank": 4,
+        "hit": true
+      },
+      {
+        "query": "smoke main",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "inventory hud",
+        "rank": 1,
+        "hit": true
+      }
+    ],
+    "top5": 10
+  },
+  {
+    "name": "Under",
+    "revision": "d8c93c717ea421048198c6d39e911f0ecab5250f",
+    "dirty": true,
+    "node": "v24.22.3",
+    "coldMs": 788.22,
+    "warmMs": 468.63,
+    "cold": {
+      "inspected": 527,
+      "parsed": 512,
+      "updatedFiles": 512,
+      "skipped": 15,
+      "invalidated": 0,
+      "removed": 0,
+      "read": 527,
+      "targeted": false,
+      "elapsedMs": 775.8,
+      "updated": 1798109889176
+    },
+    "warm": {
+      "inspected": 527,
+      "parsed": 0,
+      "updatedFiles": 0,
+      "skipped": 527,
+      "invalidated": 0,
+      "removed": 0,
+      "read": 0,
+      "targeted": false,
+      "elapsedMs": 466.8,
+      "updated": 1798109889667
+    },
+    "inventory": {
+      "files": 512,
+      "symbols": 4850,
+      "links": 166,
+      "verified": 0,
+      "stale": 0,
+      "proposals": 0
+    },
+    "delta": {
+      "inspected": 1,
+      "parsed": 1,
+      "updatedFiles": 1,
+      "skipped": 0,
+      "invalidated": 0,
+      "removed": 0,
+      "read": 1,
+      "targeted": true,
+      "elapsedMs": 492.1,
+      "updated": 1798109893375
+    },
+    "contextMedianMs": 1.65,
+    "contextP95Ms": 2.82,
+    "peakRssKiB": 125252,
+    "dbBytes": 3149824,
+    "checks": [
+      {
+        "query": "save migration",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "colonist needs",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "simulation driver",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "stockpile filter",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "grid coords",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "construction blueprint",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "autonomous job selector",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "validate save",
+        "rank": 4,
+        "hit": true
+      },
+      {
+        "query": "smoke main",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "inventory hud",
+        "rank": 1,
+        "hit": true
+      }
+    ],
+    "top5": 10
+  },
+  {
+    "name": "Under",
+    "revision": "d8c93c717ea421048198c6d39e911f0ecab5250f",
+    "dirty": true,
+    "node": "v24.22.3",
+    "coldMs": 865.79,
+    "warmMs": 511.21,
+    "cold": {
+      "inspected": 527,
+      "parsed": 512,
+      "updatedFiles": 512,
+      "skipped": 15,
+      "invalidated": 0,
+      "removed": 0,
+      "read": 527,
+      "targeted": false,
+      "elapsedMs": 854,
+      "updated": 1798109894533
+    },
+    "warm": {
+      "inspected": 527,
+      "parsed": 0,
+      "updatedFiles": 0,
+      "skipped": 527,
+      "invalidated": 0,
+      "removed": 0,
+      "read": 0,
+      "targeted": false,
+      "elapsedMs": 508.4,
+      "updated": 1798109895064
+    },
+    "inventory": {
+      "files": 512,
+      "symbols": 4850,
+      "links": 166,
+      "verified": 0,
+      "stale": 0,
+      "proposals": 0
+    },
+    "delta": {
+      "inspected": 1,
+      "parsed": 1,
+      "updatedFiles": 1,
+      "skipped": 0,
+      "invalidated": 0,
+      "removed": 0,
+      "read": 1,
+      "targeted": true,
+      "elapsedMs": 443.3,
+      "updated": 1798109898611
+    },
+    "contextMedianMs": 1.63,
+    "contextP95Ms": 2.06,
+    "peakRssKiB": 125292,
+    "dbBytes": 3149824,
+    "checks": [
+      {
+        "query": "save migration",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "colonist needs",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "simulation driver",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "stockpile filter",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "grid coords",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "construction blueprint",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "autonomous job selector",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "validate save",
+        "rank": 4,
+        "hit": true
+      },
+      {
+        "query": "smoke main",
+        "rank": 1,
+        "hit": true
+      },
+      {
+        "query": "inventory hud",
+        "rank": 1,
+        "hit": true
+      }
+    ],
+    "top5": 10
+  }
+]

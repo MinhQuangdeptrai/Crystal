@@ -52,6 +52,8 @@ All seven live M0 tests passed. [Final evidence](evidence/M0_FINAL.md) records t
 
 ## Project intelligence and release
 
+M2 uses [engine and transport tests](scripts/m2.test.cjs), [packaged panel checks](scripts/m2-workbench.cjs) and [benchmarks](scripts/m2-bench.cjs). The [M2 report](M2_REPORT.md) records the actual scope, reproducible commands and limitations. The M2 persistence checks exercise real SQLite records. Agent handoff and vendor-specific context delivery are separate M3 tests.
+
 | ID | Procedure | Pass evidence |
 | --- | --- | --- |
 | T08 · Incremental indexing | Index a tracked fixture of at least 100 files. Edit, add, rename, and delete individual files. Compare diagnostics and indexed records after each action. | Updated records reflect current sources, and a one-file edit causes bounded incremental work. |

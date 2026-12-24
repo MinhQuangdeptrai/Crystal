@@ -1,0 +1,18 @@
+✔ cold, warm, offline reconciliation, bounded single edit and rename (3180.4452ms)
+✔ symbol provenance, resolved imports, overview and size bounds (515.9625ms)
+✔ notes persist, require review, expire and retain provenance (1431.1548ms)
+✔ Git branches, detached HEAD, worktrees, independent roots (2845.9743ms)
+✔ ignore, sensitive values, configured patterns, traversal and links (607.9115ms)
+✔ plain folder ignore rules and branch-independent workspace identity (413.3433ms)
+✔ concurrent workers with separate SQLite connections and forced interruption (1968.6681ms)
+✔ two real stdio clients share read-only results through the scoped pipe (765.6931ms)
+✔ sensitive replacement removes previously resolved links and content (1523.3854ms)
+✔ bounded work, byte budgets, resource counters and a busy reader (1041.0327ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14386.9936

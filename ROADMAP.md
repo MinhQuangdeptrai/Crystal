@@ -1,6 +1,6 @@
 # Crystal 0.1 Alpha roadmap
 
-The 72-hour window is an engineering target. M0 passed on the actual pinned Windows x64 Code - OSS build. The [M1 execution plan](M1_PLAN.md) is ready for review before implementation.
+The 72-hour window is an engineering target. M0 passed on the actual pinned Windows x64 Code - OSS build. M1 and M2 passed their scoped gates. See [M2 evidence](M2_REPORT.md) and the [M3 engineering review plan](M3_PLAN.md).
 
 | Milestone | Hours | Priority and dependencies | Exit criteria | Main risk and response |
 | --- | ---: | --- | --- | --- |
