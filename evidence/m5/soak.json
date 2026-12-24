@@ -1,0 +1,57 @@
+{
+  "files": 12000,
+  "bytes": 10069780,
+  "elapsedMs": 94928,
+  "peakMiB": 229,
+  "maxTimerLagMs": 12,
+  "cycles": [
+    {
+      "scanMs": 10446.3,
+      "queuedReadMs": 10528,
+      "cpuMs": 6781,
+      "rssMiB": 195
+    },
+    {
+      "scanMs": 10694.6,
+      "queuedReadMs": 10770,
+      "cpuMs": 6954,
+      "rssMiB": 229
+    },
+    {
+      "scanMs": 10828.3,
+      "queuedReadMs": 10905,
+      "cpuMs": 6891,
+      "rssMiB": 194
+    },
+    {
+      "scanMs": 11981.9,
+      "queuedReadMs": 12079,
+      "cpuMs": 8062,
+      "rssMiB": 227
+    },
+    {
+      "scanMs": 11992.4,
+      "queuedReadMs": 12076,
+      "cpuMs": 7812,
+      "rssMiB": 227
+    },
+    {
+      "scanMs": 13666.8,
+      "queuedReadMs": 13773,
+      "cpuMs": 9516,
+      "rssMiB": 227
+    },
+    {
+      "scanMs": 12288.5,
+      "queuedReadMs": 12406,
+      "cpuMs": 8328,
+      "rssMiB": 226
+    },
+    {
+      "scanMs": 12271.1,
+      "queuedReadMs": 12386,
+      "cpuMs": 9046,
+      "rssMiB": 227
+    }
+  ]
+}

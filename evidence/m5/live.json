@@ -1,0 +1,339 @@
+{
+  "commit": "b87936e",
+  "files": 20,
+  "decision": "e0a88192604c3317e225bc9f04894de9e1ad228b44396ba5bc0eca6ef6e71153",
+  "referenceSHA256": "e92a9218efe080d66a705d74a96317450029f8fa24b1944be2141aaf11f9aaf9",
+  "receipts": [
+    {
+      "round": "first",
+      "agent": "claude",
+      "host": 32676,
+      "launcher": 41540,
+      "scope": "8d2ece5df5528e318a375dbdd969e117f97d0b9122f307a315ff5ae423617e58",
+      "record": "4150748fc2feaa37e1a8f60ea9445234228f7e0acda188d42997dbe9e6fa424c",
+      "source": "foundation/README.md",
+      "fresh": true,
+      "submitted": 1798115644210,
+      "exact": true,
+      "provenance": true,
+      "events": [
+        {
+          "mode": "mcp",
+          "status": "retrieved",
+          "count": 1,
+          "bytes": 373,
+          "elapsedMs": 10.04,
+          "offset": 31257
+        }
+      ],
+      "observations": [
+        {
+          "at": 1798115645103,
+          "controls": [],
+          "toolPrompt": false,
+          "files": {
+            "claude": "original",
+            "antigravity": "original"
+          },
+          "exact": false,
+          "editText": false
+        },
+        {
+          "at": 1798115648461,
+          "controls": [
+            "Yes",
+            "No"
+          ],
+          "toolPrompt": true,
+          "files": {
+            "claude": "original",
+            "antigravity": "original"
+          },
+          "exact": false,
+          "editText": false
+        },
+        {
+          "at": 1798115679052,
+          "controls": [],
+          "toolPrompt": false,
+          "files": {
+            "claude": "original",
+            "antigravity": "original"
+          },
+          "exact": true,
+          "editText": false
+        }
+      ]
+    },
+    {
+      "round": "first",
+      "agent": "antigravity",
+      "host": 32676,
+      "launcher": 41540,
+      "scope": "8d2ece5df5528e318a375dbdd969e117f97d0b9122f307a315ff5ae423617e58",
+      "record": "4150748fc2feaa37e1a8f60ea9445234228f7e0acda188d42997dbe9e6fa424c",
+      "source": "foundation/README.md",
+      "fresh": true,
+      "submitted": 1798115698841,
+      "exact": true,
+      "provenance": true,
+      "events": [
+        {
+          "mode": "mcp",
+          "status": "tools-listed",
+          "count": 1,
+          "offset": 333
+        },
+        {
+          "mode": "mcp",
+          "status": "retrieved",
+          "count": 1,
+          "bytes": 373,
+          "elapsedMs": 2.73,
+          "offset": 4180
+        }
+      ],
+      "observations": [
+        {
+          "at": 1798115699748,
+          "controls": [],
+          "toolPrompt": false,
+          "files": {
+            "claude": "original",
+            "antigravity": "original"
+          },
+          "exact": false,
+          "editText": false
+        },
+        {
+          "at": 1798115706649,
+          "controls": [],
+          "toolPrompt": false,
+          "files": {
+            "claude": "original",
+            "antigravity": "original"
+          },
+          "exact": true,
+          "editText": false
+        }
+      ]
+    },
+    {
+      "round": "second",
+      "agent": "claude",
+      "host": 21080,
+      "launcher": 49596,
+      "scope": "8d2ece5df5528e318a375dbdd969e117f97d0b9122f307a315ff5ae423617e58",
+      "record": "4150748fc2feaa37e1a8f60ea9445234228f7e0acda188d42997dbe9e6fa424c",
+      "source": "foundation/README.md",
+      "fresh": true,
+      "submitted": 1798115961429,
+      "exact": true,
+      "provenance": true,
+      "events": [
+        {
+          "mode": "mcp",
+          "status": "retrieved",
+          "count": 1,
+          "bytes": 373,
+          "elapsedMs": 6.01,
+          "offset": 9458
+        }
+      ],
+      "observations": [
+        {
+          "at": 1798115962325,
+          "controls": [],
+          "toolPrompt": false,
+          "files": {
+            "claude": "original",
+            "antigravity": "original"
+          },
+          "exact": false,
+          "editText": true
+        },
+        {
+          "at": 1798115964917,
+          "controls": [
+            "Yes",
+            "No"
+          ],
+          "toolPrompt": true,
+          "files": {
+            "claude": "original",
+            "antigravity": "original"
+          },
+          "exact": false,
+          "editText": true
+        },
+        {
+          "at": 1798115977538,
+          "controls": [],
+          "toolPrompt": false,
+          "files": {
+            "claude": "edit",
+            "antigravity": "original"
+          },
+          "exact": true,
+          "editText": true
+        }
+      ]
+    },
+    {
+      "round": "second",
+      "agent": "antigravity",
+      "host": 21080,
+      "launcher": 49596,
+      "scope": "8d2ece5df5528e318a375dbdd969e117f97d0b9122f307a315ff5ae423617e58",
+      "record": "4150748fc2feaa37e1a8f60ea9445234228f7e0acda188d42997dbe9e6fa424c",
+      "source": "foundation/README.md",
+      "fresh": true,
+      "submitted": 1798116006552,
+      "exact": true,
+      "provenance": true,
+      "events": [
+        {
+          "mode": "mcp",
+          "status": "tools-listed",
+          "count": 1,
+          "offset": 409
+        },
+        {
+          "mode": "mcp",
+          "status": "retrieved",
+          "count": 1,
+          "bytes": 373,
+          "elapsedMs": 3.5,
+          "offset": 6229
+        }
+      ],
+      "observations": [
+        {
+          "at": 1798116007508,
+          "controls": [],
+          "toolPrompt": false,
+          "files": {
+            "claude": "edit",
+            "antigravity": "original"
+          },
+          "exact": false,
+          "editText": false
+        },
+        {
+          "at": 1798116020213,
+          "controls": [],
+          "toolPrompt": false,
+          "files": {
+            "claude": "edit",
+            "antigravity": "edit"
+          },
+          "exact": false,
+          "editText": false
+        },
+        {
+          "at": 1798116026841,
+          "controls": [
+            "Review",
+            "Reject all",
+            "Accept all"
+          ],
+          "toolPrompt": false,
+          "files": {
+            "claude": "edit",
+            "antigravity": "edit"
+          },
+          "exact": true,
+          "editText": true
+        },
+        {
+          "at": 1798116133543,
+          "controls": [
+            "Review"
+          ],
+          "toolPrompt": false,
+          "files": {
+            "claude": "edit",
+            "antigravity": "edit"
+          },
+          "exact": true,
+          "editText": true
+        }
+      ]
+    }
+  ],
+  "review": {
+    "at": 1798116193415,
+    "hashes": {
+      "extension.cjs": {
+        "before": "23f845d958276440ab32ec6c0e2533cd4cae1696e74209444b5102fe3fa796b3",
+        "after": "2f5809d0c693832815e94377f5f6a54b9af6d9337e3fdfae5af03eff851e303e"
+      },
+      "panel.cjs": {
+        "before": "0f3724a14ddce398d8ff4033c3881935e959147cc030cd9cd2ac2f714371b955",
+        "after": "19345f91fd5c43048603fb8f6a4c737e836c2dd9de2cbd00f2170d03354f52e0"
+      }
+    },
+    "accepted": [
+      "foundation\\extension.cjs",
+      "foundation\\panel.cjs"
+    ],
+    "syntaxChecks": 2,
+    "knowledge": {
+      "idHash": "5e5b5bb5e05d4d6485d989e8e715bd3ba0feaac278db56d95f45618c8a41aae1",
+      "verified": true,
+      "reopened": true,
+      "source": "foundation/extension.cjs"
+    }
+  },
+  "cleanup": {
+    "at": 1798116397429,
+    "originalFilesIdentical": true,
+    "grants": 0
+  },
+  "rejection": {
+    "phase": "reject",
+    "agent": "antigravity",
+    "host": 36044,
+    "launcher": 4244,
+    "scope": "8d2ece5df5528e318a375dbdd969e117f97d0b9122f307a315ff5ae423617e58",
+    "record": "4150748fc2feaa37e1a8f60ea9445234228f7e0acda188d42997dbe9e6fa424c",
+    "source": "foundation/workspace.cjs",
+    "fresh": true,
+    "submitted": 1798116254318,
+    "before": "7c5c9a133c3f0293df39d169ac054607f25c68c40cfb2f9bab51cfc124b67f78",
+    "after": "7c5c9a133c3f0293df39d169ac054607f25c68c40cfb2f9bab51cfc124b67f78",
+    "proposed": "fa477ee432dbe531929d208e43ff96b8e5ccab6bf162016e9e63ffc585e0b803",
+    "timeline": [
+      {
+        "at": 1798116255262,
+        "controls": [],
+        "onDisk": "original",
+        "seen": true
+      },
+      {
+        "at": 1798116260361,
+        "controls": [],
+        "onDisk": "edit",
+        "seen": true
+      },
+      {
+        "at": 1798116264236,
+        "controls": [
+          "Review",
+          "Reject all",
+          "Accept all"
+        ],
+        "onDisk": "edit",
+        "seen": true
+      },
+      {
+        "at": 1798116389009,
+        "controls": [
+          "Review"
+        ],
+        "onDisk": "original",
+        "seen": true
+      }
+    ]
+  }
+}

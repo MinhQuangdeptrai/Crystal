@@ -1,0 +1,42 @@
+{
+  "n": 6000,
+  "bytes": 5031780,
+  "runs": [
+    {
+      "at": 1798115552305,
+      "wallMs": 5317,
+      "scanMs": 5288.5,
+      "cpuMs": 3562,
+      "beforeMiB": 139,
+      "peakMiB": 184,
+      "warmMedianMs": 19.16,
+      "warmP95Ms": 20.19,
+      "oneFileMs": 377.2,
+      "parsed": 1
+    },
+    {
+      "at": 1798115558563,
+      "wallMs": 5168,
+      "scanMs": 5140.3,
+      "cpuMs": 3391,
+      "beforeMiB": 172,
+      "peakMiB": 202,
+      "warmMedianMs": 20.73,
+      "warmP95Ms": 23.57,
+      "oneFileMs": 406.6,
+      "parsed": 1
+    },
+    {
+      "at": 1798115566252,
+      "wallMs": 6353,
+      "scanMs": 6322.3,
+      "cpuMs": 4125,
+      "beforeMiB": 173,
+      "peakMiB": 199,
+      "warmMedianMs": 26.39,
+      "warmP95Ms": 29.98,
+      "oneFileMs": 473.2,
+      "parsed": 1
+    }
+  ]
+}

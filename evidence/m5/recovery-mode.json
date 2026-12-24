@@ -1,0 +1,53 @@
+{
+  "stage": "mode",
+  "pid": 28232,
+  "startupMs": 2526,
+  "prior": {
+    "total": 12013,
+    "previous": 1,
+    "proposals": 0,
+    "sources": 1,
+    "updated": 1798116529806
+  },
+  "isolatedFixture": true,
+  "extensionHost": 19872,
+  "diagnosticsMs": 8130,
+  "visibleDiagnostics": false,
+  "waitMs": 9461,
+  "sampleCount": 5,
+  "load": {
+    "peakMiB": 1809,
+    "cpu": [
+      9.346,
+      15.361,
+      15.618,
+      14.476,
+      2.413
+    ]
+  },
+  "reconciled": {
+    "total": 12013,
+    "previous": 1,
+    "proposals": 0,
+    "sources": 1,
+    "updated": 1798116547527,
+    "integrity": "ok"
+  },
+  "matched": 12013,
+  "mode": "developer",
+  "trigger": {
+    "mode": false,
+    "navigation": true
+  },
+  "dispatchMs": 50.74,
+  "killMs": 0.58,
+  "stopped": true,
+  "reopened": {
+    "total": 12013,
+    "previous": 1,
+    "proposals": 0,
+    "sources": 1,
+    "updated": 1798116547527,
+    "integrity": "ok"
+  }
+}

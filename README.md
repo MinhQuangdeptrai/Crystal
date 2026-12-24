@@ -13,6 +13,6 @@ git submodule status
 
 Use the status bar or **Crystal: Switch Workspace Mode** to switch between Developer and Vibe modes. [Workspace guide](extensions/crystal-foundation/README.md) · [Brain and manual attachment](extensions/crystal-foundation/BRAIN.md) · [M2 evidence](M2_REPORT.md) · [M3 limitations](M3_REPORT.md) · [M4 results](M4_REPORT.md)
 
-M0 passed on the pinned Windows x64 baseline. The updated first-party extension is staged in the existing Crystal package. The M1 installer predates this work. M3 remains PARTIAL. Automatic hooks are experimental.
+M0 passed on the pinned Windows x64 baseline. The updated first-party extension is staged in the existing Crystal package. The M1 installer predates this work. M3 remains PARTIAL. Automatic hooks are experimental. [M5 reliability audit](M5_REPORT.md) is PARTIAL. Features are frozen and release remains on hold. [M6 release plan](M6_PLAN.md)
 
 [Brand assets](branding/README.md) · [M1 live verification](M1_REPORT.md) · [M1 plan](M1_PLAN.md) · [M0 audit](M0_REPORT.md) · [Architecture](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Test plan](TEST_PLAN.md) · [Task board](TASKS.md) · [Handoff](HANDOFF.md)

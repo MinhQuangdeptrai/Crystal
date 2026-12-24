@@ -1,0 +1,19 @@
+{
+  "at": 1798116157303,
+  "pid": 18444,
+  "Claude Code": {
+    "explicit": true,
+    "off": true,
+    "modelUnverified": true
+  },
+  "Antigravity": {
+    "explicit": true,
+    "off": true,
+    "modelUnverified": true
+  },
+  "unavailable": 2,
+  "scm": true,
+  "before": true,
+  "after": true,
+  "path": "foundation/extension.cjs"
+}

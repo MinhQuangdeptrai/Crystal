@@ -1,0 +1,12 @@
+{
+  "at": 1798115485737,
+  "checks": [
+    "concurrent overlapping repos and scoped capabilities",
+    "index pending and inactive workspace withhold results",
+    "disconnect closes socket, old capability refused and fresh capability retrieves",
+    "branch drift denied, original branch recovers",
+    "stale decision absent before and after reconcile",
+    "both grants revoked on established pipes with unaffected neighbor",
+    "synthetic sensitive data absent in storage, logs and wire responses"
+  ]
+}

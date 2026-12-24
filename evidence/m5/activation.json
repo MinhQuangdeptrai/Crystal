@@ -1,0 +1,42 @@
+[
+  {
+    "request": "first-antigravity",
+    "logTime": "20261224T193344",
+    "host": 32676,
+    "extensionHost": "18888",
+    "claude": true,
+    "antigravity": true
+  },
+  {
+    "request": "first-claude",
+    "logTime": "20261224T193344",
+    "host": 32676,
+    "extensionHost": "18888",
+    "claude": true,
+    "antigravity": true
+  },
+  {
+    "request": "reject-antigravity",
+    "logTime": "20261224T194354",
+    "host": 36044,
+    "extensionHost": "42848",
+    "claude": true,
+    "antigravity": true
+  },
+  {
+    "request": "second-antigravity",
+    "logTime": "20261224T193853",
+    "host": 21080,
+    "extensionHost": "34828",
+    "claude": true,
+    "antigravity": true
+  },
+  {
+    "request": "second-claude",
+    "logTime": "20261224T193853",
+    "host": 21080,
+    "extensionHost": "34828",
+    "claude": true,
+    "antigravity": true
+  }
+]

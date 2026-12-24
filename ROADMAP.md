@@ -1,6 +1,6 @@
 # Crystal 0.1 Alpha roadmap
 
-The 72-hour window is an engineering target. M0, M1 and [M2](M2_REPORT.md) passed their scoped gates. [M3](M3_REPORT.md) remains PARTIAL. The user authorized [M4](M4_REPORT.md) after explicit Claude MCP and manual attachment passed. The scoped workspace gate passed. Release review remains open.
+The 72-hour window is an engineering target. M0, M1 and [M2](M2_REPORT.md) passed their scoped gates. [M3](M3_REPORT.md) remains PARTIAL. The user authorized [M4](M4_REPORT.md) after explicit Claude MCP and manual attachment passed. The scoped workspace gate passed. [M5](M5_REPORT.md) is PARTIAL. The feature freeze remains in effect. [M6](M6_PLAN.md) is planned only.
 
 | Milestone | Hours | Priority and dependencies | Exit criteria | Main risk and response |
 | --- | ---: | --- | --- | --- |
@@ -12,6 +12,6 @@ The 72-hour window is an engineering target. M0, M1 and [M2](M2_REPORT.md) passe
 | M5 · Integration verification | 60–68 | P0. M2–M4 | Freeze features at hour 60. Run the full [test plan](TEST_PLAN.md), capture evidence, triage failures, and checkpoint the verified candidate. | Run builds sequentially on the 16 GB host. Fix release-blocking defects and rerun affected scenarios. |
 | M6 · Windows packaging and release audit | 68–72 | P0. M5 | Install and remove the Windows x64 candidate in isolation. Verify `Crystal.exe`, release identity, notices, signatures or signing status, checksums, and first-run behavior. | Hold release for a packaging, distribution, isolation, or critical runtime failure. |
 
-Release criteria retain experimental labeling for automatic hooks. Prioritize explicit MCP retrieval and reviewed manual context. Do not repeat automatic Claude hook trials. Require separate authorization for T05 and T15 vendor requests. Keep native approval surfaces and document any unresolved vendor limitations.
+Release criteria retain experimental labeling for automatic hooks. Prioritize explicit MCP retrieval and reviewed manual context. Do not repeat automatic Claude hook trials. T05 and T15 passed for the tested unpacked configuration. New live requests require separate authorization. Keep native approval surfaces and document any unresolved vendor limitations.
 
 Record the checkpoint, remaining gates, and revised timing in [HANDOFF.md](HANDOFF.md) whenever a milestone ends or a blocker changes the critical path.

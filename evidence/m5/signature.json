@@ -1,0 +1,52 @@
+{
+  "at": 1798115380786,
+  "adapter": "ece04c3fd2f446ad94198726faf7b5bbd732f340772c2387a1c4f8fee74cee10",
+  "package": "cbc0370ff204bc16d84a3ee6830536fc04355856fa0e895ab064e1a03cfcb84a",
+  "metadata": "https://open-vsx.org/api/EditorConfig/EditorConfig/0.18.2",
+  "key": "https://open-vsx.org/api/-/public-key/14ccb407-4e79-41ed-be5a-6d608325c45a",
+  "type": "ed25519",
+  "spkiSHA256": "ffd108d00f4dac32e52b358a3452e15fe09815607b9d74d7ea39a3db49d4b623",
+  "tests": [
+    {
+      "label": "registry original",
+      "code": "Success",
+      "didExecute": true
+    },
+    {
+      "label": "modified VSIX",
+      "code": "SignatureIsInvalid",
+      "didExecute": true
+    },
+    {
+      "label": "wrong signature",
+      "code": "SignatureIsInvalid",
+      "didExecute": true
+    },
+    {
+      "label": "invalid ZIP",
+      "code": "UnknownError",
+      "didExecute": false
+    },
+    {
+      "label": "missing signature",
+      "code": "UnknownError",
+      "didExecute": false
+    },
+    {
+      "label": "simulated offline metadata",
+      "code": "UnknownError",
+      "didExecute": false
+    },
+    {
+      "label": "simulated foreign key URL",
+      "code": "Untrusted",
+      "didExecute": false
+    },
+    {
+      "label": "simulated key outage",
+      "code": "UnknownError",
+      "didExecute": false
+    }
+  ],
+  "signatureHost": "openvsx.eclipsecontent.org"
+}

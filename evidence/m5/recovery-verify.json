@@ -1,0 +1,125 @@
+{
+  "stage": "verify",
+  "pid": 10548,
+  "startupMs": 2654,
+  "prior": {
+    "total": 12013,
+    "previous": 1,
+    "proposals": 0,
+    "sources": 1,
+    "updated": 1798116547527
+  },
+  "isolatedFixture": true,
+  "extensionHost": 54676,
+  "waitMs": 1587,
+  "sampleCount": 6,
+  "load": {
+    "peakMiB": 1808,
+    "cpu": [
+      10.535,
+      13.529,
+      14.686,
+      17.039,
+      11.457,
+      4.956
+    ]
+  },
+  "reconciled": {
+    "total": 12013,
+    "previous": 1,
+    "proposals": 0,
+    "sources": 1,
+    "updated": 1798116585444,
+    "integrity": "ok"
+  },
+  "matched": 12013,
+  "mode": "developer",
+  "unavailable": 2,
+  "manualPrompt": true,
+  "roundTrip": true,
+  "idlePickerMs": 110,
+  "idle": {
+    "at": 1798116591502,
+    "processes": 8,
+    "wsMiB": 1811,
+    "cpuPercent": 2.502
+  },
+  "busyBefore": true,
+  "loadPickerMs": 71,
+  "busyAfter": true,
+  "rebuildSamples": [
+    {
+      "at": 1798116591935,
+      "processes": 8,
+      "wsMiB": 1682,
+      "cpuPercent": 4.403
+    },
+    {
+      "at": 1798116592447,
+      "processes": 8,
+      "wsMiB": 1702,
+      "cpuPercent": 3.666
+    },
+    {
+      "at": 1798116592959,
+      "processes": 8,
+      "wsMiB": 1712,
+      "cpuPercent": 3.474
+    },
+    {
+      "at": 1798116593474,
+      "processes": 8,
+      "wsMiB": 1712,
+      "cpuPercent": 3.512
+    },
+    {
+      "at": 1798116593986,
+      "processes": 8,
+      "wsMiB": 1783,
+      "cpuPercent": 3.834
+    },
+    {
+      "at": 1798116594504,
+      "processes": 8,
+      "wsMiB": 1783,
+      "cpuPercent": 3.304
+    },
+    {
+      "at": 1798116595022,
+      "processes": 8,
+      "wsMiB": 1783,
+      "cpuPercent": 3.298
+    },
+    {
+      "at": 1798116595526,
+      "processes": 8,
+      "wsMiB": 1784,
+      "cpuPercent": 3.265
+    },
+    {
+      "at": 1798116596046,
+      "processes": 8,
+      "wsMiB": 1783,
+      "cpuPercent": 3.293
+    },
+    {
+      "at": 1798116596551,
+      "processes": 8,
+      "wsMiB": 1785,
+      "cpuPercent": 3.238
+    }
+  ],
+  "rebuildWallMs": 5561,
+  "rebuild": {
+    "parsed": 12013,
+    "elapsedMs": 5288.6
+  },
+  "final": {
+    "total": 12013,
+    "previous": 1,
+    "proposals": 0,
+    "sources": 1,
+    "updated": 1798116596892,
+    "integrity": "ok"
+  }
+}

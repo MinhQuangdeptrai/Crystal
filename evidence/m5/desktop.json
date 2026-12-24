@@ -1,0 +1,158 @@
+[
+  {
+    "product": "upstream-dev",
+    "pid": 22432,
+    "startupMs": 13833,
+    "peakSampleMiB": 2537,
+    "idle": [
+      {
+        "at": 1798115457725,
+        "processes": 8,
+        "wsMiB": 2471,
+        "cpuPercent": 7.881
+      },
+      {
+        "at": 1798115458736,
+        "processes": 8,
+        "wsMiB": 2530,
+        "cpuPercent": 3.96
+      },
+      {
+        "at": 1798115459747,
+        "processes": 8,
+        "wsMiB": 2537,
+        "cpuPercent": 3.662
+      }
+    ]
+  },
+  {
+    "product": "Crystal",
+    "pid": 15672,
+    "startupMs": 2955,
+    "peakSampleMiB": 1931,
+    "idle": [
+      {
+        "at": 1798115475780,
+        "processes": 8,
+        "wsMiB": 1920,
+        "cpuPercent": 0.011
+      },
+      {
+        "at": 1798115476794,
+        "processes": 8,
+        "wsMiB": 1920,
+        "cpuPercent": 0.017
+      },
+      {
+        "at": 1798115477801,
+        "processes": 8,
+        "wsMiB": 1920,
+        "cpuPercent": 0.017
+      }
+    ]
+  },
+  {
+    "product": "Crystal",
+    "pid": 54044,
+    "startupMs": 2390,
+    "peakSampleMiB": 1924,
+    "idle": [
+      {
+        "at": 1798115491661,
+        "processes": 8,
+        "wsMiB": 1920,
+        "cpuPercent": 0.019
+      },
+      {
+        "at": 1798115492675,
+        "processes": 8,
+        "wsMiB": 1920,
+        "cpuPercent": 0.018
+      },
+      {
+        "at": 1798115493681,
+        "processes": 8,
+        "wsMiB": 1920,
+        "cpuPercent": 0.012
+      }
+    ]
+  },
+  {
+    "product": "upstream-dev",
+    "pid": 26176,
+    "startupMs": 4836,
+    "peakSampleMiB": 2754,
+    "idle": [
+      {
+        "at": 1798115510003,
+        "processes": 8,
+        "wsMiB": 2753,
+        "cpuPercent": 0.014
+      },
+      {
+        "at": 1798115511018,
+        "processes": 8,
+        "wsMiB": 2752,
+        "cpuPercent": 0.037
+      },
+      {
+        "at": 1798115512027,
+        "processes": 8,
+        "wsMiB": 2752,
+        "cpuPercent": 0.017
+      }
+    ]
+  },
+  {
+    "product": "upstream-dev",
+    "pid": 21208,
+    "startupMs": 4825,
+    "peakSampleMiB": 2677,
+    "idle": [
+      {
+        "at": 1798115528557,
+        "processes": 8,
+        "wsMiB": 2675,
+        "cpuPercent": 0.016
+      },
+      {
+        "at": 1798115529570,
+        "processes": 8,
+        "wsMiB": 2674,
+        "cpuPercent": 0.019
+      },
+      {
+        "at": 1798115530587,
+        "processes": 8,
+        "wsMiB": 2674,
+        "cpuPercent": 0.01
+      }
+    ]
+  },
+  {
+    "product": "Crystal",
+    "pid": 50332,
+    "startupMs": 2462,
+    "peakSampleMiB": 1937,
+    "idle": [
+      {
+        "at": 1798115544703,
+        "processes": 8,
+        "wsMiB": 1907,
+        "cpuPercent": 0.02
+      },
+      {
+        "at": 1798115545706,
+        "processes": 8,
+        "wsMiB": 1907,
+        "cpuPercent": 0.018
+      },
+      {
+        "at": 1798115546720,
+        "processes": 8,
+        "wsMiB": 1907,
+        "cpuPercent": 0.013
+      }
+    ]
+  }
+]

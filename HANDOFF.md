@@ -2,8 +2,8 @@
 
 ## Current checkpoint
 
-- **Milestone** [M4 workspace implementation](M4_REPORT.md) and scoped T06 PASS. [M3](M3_REPORT.md) remains PARTIAL. The existing package has Crystal Foundation 0.4.0. The executable and installer were not rebuilt.
-- **Crystal revision** Branch `m4-workspace`, checkpoint `m4-workspace-verified`, from `m3-explicit` at `3b8fdb6`. Previous checkpoints include `m3-reliability`, `m3-partial`, `m2-final` and `m1-final`. The M0 baseline remains on `main`.
+- **Milestone** [M5 integration audit](M5_REPORT.md) PARTIAL. T05 and T15 passed. Feature freeze continues. Release on hold. M3 remains PARTIAL. No rebuild or installer operation.
+- **Crystal revision** Branch `m5-audit`, checkpoint `m5-audit-verified` from `m4-workspace-verified` at b87936e. This is an audit checkpoint, not a shipping candidate.
 - **Upstream revision** Code - OSS `1.151.1` at `5333c1dd678257d8b3d71cbd683e0923ad2d3d0d` in `upstream/code-oss`.
 - **Completed** M0-01 through M0-08, including T01–T07 on the pinned baseline. See [TASKS.md](TASKS.md) for acceptance evidence.
 - **Completed** M1-01 including real vendor tasks, Claude gateway, shared MCP and session continuity. [M1 verification](M1_REPORT.md)
@@ -28,7 +28,7 @@ On M0 Code - OSS, both official extensions activated and made exact one-line fix
 
 ## Next action
 
-Review [workspace evidence](evidence/m4/workbench.json) before M5. The fixture closed in Developer Mode. Use the status bar or **Crystal: Vibe Mode**. Reload any pre-existing workbench window to pick up the staged extension. In this package Claude uses the secondary view. Open Antigravity or Claude Sessions from the primary Crystal view. Reopen Crystal from the activity bar. The installer predates these changes.
+Review [open issues](M5_REPORT.md#known-issues-and-engineering-verdict) and [M6 gates](M6_PLAN.md). The independent recovery repeat matched all 12,013 hashes in 72.095 s after the original timeout. Investigate that delay. The recovery repositories were archived outside the active fixture in the ignored lab. Keep the freeze, predeclare performance budgets and close T03/T04 command evidence and T09 coverage. Verify actual blocked gallery installs and redistribution scope before packaging. The existing installer predates Foundation 0.4.0.
 
 Initial tests found restoration timing and an offscreen composer. The revised gate verifies both native view bounds across the run. A check looking for a diff after cancelling web preview timed out. Focus the changed file before review or choose it in Source Control. Git diff and preview passed independently. Test interruption mid-switch separately. Exact restoration of arbitrary custom sidebar placements is outside the editor geometry snapshot.
 
@@ -36,7 +36,7 @@ The user authorized M4 after the [explicit integration gate](evidence/m3/explici
 
 Use **Read-only MCP only** or **Crystal Brain → Preview Task Context for Manual Sharing**. Review the exact payload, copy only if suitable and paste in the official composer. Clipboard transfer and use after paste passed for Claude. Antigravity retrieved both values through MCP with a pre-existing GEMINI.md preserved. Automatic delivery remains experimental. Do not repeat Claude hook trials. The Inspector's M3 counts are historical.
 
-Before release, obtain a separate budget for T05 explicit MCP requests to both clients with a fresh random decision before and after restart. Use the real tool receipts, exact answers and provenance. T15 still requires separate authorized sessions with a user approval and rejection. No Manager or Swarm work.
+M5 used all five approved requests (two Claude and three Antigravity), including a separately authorized rejection. No further requests authorized. [Live evidence](evidence/m5/live.json) shows both exact lookups before and after restart, two user-accepted edits and one independently rejected edit. User attested to the Claude acceptance. All grants were revoked. The ignored fixture retains the reviewed Foundation copy and its two accepted changes. Preserve existing reservations. Run `rtk proxy node scripts/m5-check.cjs` for offline receipt checks. No Manager, Swarm or hook experiments.
 
 M2 used no model turns. The M1 budget is exhausted. Do not submit further agent turns without new authorization. Use the [efficient regression procedure](TEST_PLAN.md) and [sanitized final checks](evidence/m1/checks.json). Playwright returned a launcher PID on Windows. The verifier follows it to the real package and extension host. UI Automation alone left the Claude send button disabled. Playwright text input worked. If a vendor changes its UI, require a unique composer or use manual submission. Taskbar appearance remains unverified.
 
