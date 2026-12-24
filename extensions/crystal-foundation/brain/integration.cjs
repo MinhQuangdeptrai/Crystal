@@ -58,7 +58,7 @@ function log(storage, event) {
   if (fs.existsSync(file) && fs.statSync(file).size > 262144) fs.truncateSync(file);
   fs.appendFileSync(file, JSON.stringify(event) + '\n', { mode: 0o600 });
 }
-async function connect({ root, storage, agent, client, active, observe, ready = () => true }) {
+async function connect({ root, storage, agent, client, active, observe, windowId, ready = () => true }) {
   const file = descriptor(storage, root, agent);
   if (!fs.existsSync(file)) return;
   const config = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -105,6 +105,7 @@ async function connect({ root, storage, agent, client, active, observe, ready = 
         }
 
         const event = { agent, mode, at: Date.now(), status: 'unavailable', bytes: 0 };
+        if (mode === 'mcp' && windowId) event.windowId = windowId;
         try {
           const delivered = await client.call('deliver', { query: args.query, budget: args.budget });
           if (!valid()) throw Error('Disconnected');

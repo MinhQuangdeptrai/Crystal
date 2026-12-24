@@ -171,6 +171,14 @@
           "default": [],
           "scope": "machine",
           "description": "Additional project-relative paths or glob patterns to exclude from local indexing."
+        },
+        "crystal.usage.mcpAlertCalls": {
+          "type": "integer",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 10000,
+          "scope": "machine",
+          "description": "Show an alert on refresh when completed local Crystal MCP calls in this window reach this number. Zero disables alerts."
         }
       }
     }

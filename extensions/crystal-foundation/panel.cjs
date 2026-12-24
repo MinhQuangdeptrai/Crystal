@@ -12,7 +12,7 @@ const { types } = require('./brain/store.cjs');
 const { serve } = require('./brain/mcp.cjs');
 const { allowed } = require('./brain/scope.cjs');
 
-function install(context) {
+function install(context, windowId) {
   const storage = context.globalStorageUri.fsPath;
   const ws = vscode.workspace,
     ui = vscode.window;
@@ -466,6 +466,7 @@ function install(context) {
     const state = (s.agents[agent] = {});
     try {
       const connection = await connect({
+        windowId,
         root: s.folder.uri.fsPath,
         storage,
         agent,

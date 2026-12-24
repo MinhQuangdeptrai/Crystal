@@ -29,8 +29,10 @@ function activate(context) {
     return state;
   });
   context.subscriptions.push(output, command);
-  const inspector = require('./panel.cjs').install(context);
-  return require('./workspace.cjs').install(context, inspector);
+  const windowId = require('node:crypto').randomUUID();
+  const inspector = require('./panel.cjs').install(context, windowId);
+  const usage = require('./usage.cjs').install(context, windowId);
+  return require('./workspace.cjs').install(context, inspector, usage);
 }
 
 module.exports = { activate };

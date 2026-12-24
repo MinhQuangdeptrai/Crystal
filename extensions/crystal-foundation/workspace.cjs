@@ -30,7 +30,7 @@ const agents = {
   },
 };
 
-function install(context, inspector) {
+function install(context, inspector, usage) {
   const vscode = require('vscode');
   const { window, commands, extensions, workspace, TreeItem, ThemeIcon } = vscode;
   const execute = (command, ...args) => commands.executeCommand(command, ...args);
@@ -110,7 +110,7 @@ function install(context, inspector) {
         group('Manage', [
           row('Arrange views', 'layout', 'workbench.action.moveView'),
           row('Extensions', 'extensions', 'workbench.view.extensions'),
-          row('Usage', 'graph', 'crystal.workspace.usage'),
+          row('Usage', 'graph', 'crystal.workspace.usage', usage.summary()),
           row('Settings', 'settings-gear', 'workbench.action.openSettings'),
         ]),
       ];
@@ -162,6 +162,7 @@ function install(context, inspector) {
     extensions.onDidChange(refresh),
     workspace.onDidGrantWorkspaceTrust(refresh),
     workspace.onDidChangeWorkspaceFolders(refresh),
+    usage.onChange(() => changed.fire()),
   );
 
   function refresh() {
@@ -202,13 +203,6 @@ function install(context, inspector) {
       key, label: agent.label, description: agentState(agent),
     })), { title: 'New conversation', placeHolder: 'Choose an official agent' });
     if (selected) await openAgent(selected.key, 'create');
-  });
-  register('usage', async () => {
-    const pick = await window.showQuickPick([
-      { label: 'Claude Code', uri: 'https://code.claude.com/docs/en/commands' },
-      { label: 'Antigravity', uri: 'https://antigravity.google/docs/plans/' },
-    ], { title: 'Provider usage help', placeHolder: 'Choose a provider’s official usage guide' });
-    if (pick) await vscode.env.openExternal(vscode.Uri.parse(pick.uri));
   });
 
   async function display(mode) {

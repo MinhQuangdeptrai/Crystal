@@ -1,0 +1,20 @@
+{
+  "stage": "b",
+  "syntheticLog": true,
+  "offline": true,
+  "hookExcluded": true,
+  "filter": true,
+  "refreshed": true,
+  "screenshot": {
+    "requested": [
+      1100,
+      780
+    ],
+    "viewport": {
+      "width": 1100,
+      "height": 780,
+      "scale": 1.5
+    },
+    "image": "usage.png"
+  }
+}
