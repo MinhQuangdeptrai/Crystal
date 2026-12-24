@@ -2,7 +2,7 @@
   "name": "crystal-foundation",
   "displayName": "Crystal Foundation",
   "description": "Crystal workspaces, local project intelligence and workbench diagnostics.",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "publisher": "crystal",
   "license": "MIT",
   "engines": {
@@ -29,6 +29,10 @@
       ]
     },
     "commands": [
+      { "command": "crystal.workspace.home", "category": "Crystal", "title": "Open Home", "icon": "$(home)" },
+      { "command": "crystal.workspace.browser", "category": "Crystal", "title": "Open Browser Beside", "icon": "$(globe)" },
+      { "command": "crystal.workspace.newConversation", "category": "Crystal", "title": "New Conversation", "icon": "$(add)" },
+      { "command": "crystal.workspace.usage", "category": "Crystal", "title": "Open Usage", "icon": "$(graph)" },
       { "command": "crystal.workspace.switch", "category": "Crystal", "title": "Switch Workspace Mode", "icon": "$(arrow-swap)" },
       { "command": "crystal.workspace.vibe", "category": "Crystal", "title": "Vibe Mode" },
       { "command": "crystal.workspace.developer", "category": "Crystal", "title": "Developer Mode" },
@@ -92,6 +96,10 @@
         "title": "Configure Agent Context"
       }
     ],
+    "configurationDefaults": {
+      "workbench.startupEditor": "none",
+      "chat.disableAIFeatures": true
+    },
     "views": {
       "crystal-vibe": [
         { "id": "crystal.workspace", "name": "Vibe Workspace", "when": "crystal.vibeMode", "initialSize": 22 },
@@ -107,6 +115,7 @@
     "menus": {
       "view/title": [
         { "command": "crystal.workspace.switch", "when": "view == crystal.workspace", "group": "navigation@0" },
+        { "command": "crystal.workspace.home", "when": "view == crystal.workspace", "group": "navigation@1" },
         { "command": "crystal.brain.manual", "when": "view == crystal.contextInspector", "group": "navigation@0" },
         { "command": "crystal.brain.agents", "when": "view == crystal.contextInspector", "group": "navigation@1" },
         {

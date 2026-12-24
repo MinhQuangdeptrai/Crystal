@@ -1,0 +1,59 @@
+import { createHash } from 'node:crypto';
+import { cpSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import assert from 'node:assert/strict';
+import { applyFoundation } from './foundation-overlay.mjs';
+
+const rc = resolve('.crystal-local/rc1/candidate');
+const lab = resolve('.crystal-local/m7');
+const sha = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
+const digestFile = 'release/rc1-payload.json';
+const release = JSON.parse(readFileSync('release/rc1.json', 'utf8'));
+assert.equal(sha(digestFile), release.payload.sha256);
+const approved = JSON.parse(readFileSync(digestFile, 'utf8'));
+for (const directory of [resolve('.crystal-local'), rc]) {
+  assert.equal(realpathSync(directory).toLowerCase(), directory.toLowerCase());
+}
+for (const [file, digest] of Object.entries(approved)) {
+  const source = join(rc, file);
+  assert.equal(realpathSync(source).toLowerCase(), source.toLowerCase(), file);
+  assert.equal(sha(source), digest, file);
+}
+const stage = process.argv[2];
+assert.match(stage, /^[abc](?:-[1-9]\d*)?$/);
+mkdirSync(lab, { recursive: true });
+assert.equal(realpathSync(lab).toLowerCase(), lab.toLowerCase());
+const packagePath = join(lab, 'package-' + stage);
+const temp = packagePath + '.staging';
+mkdirSync(temp);
+for (const file of Object.keys(approved)) {
+  if (file.startsWith('resources/app/extensions/crystal-foundation/') ||
+      file.startsWith('resources/app/node_modules/@vscode/vsce-sign/')) continue;
+  cpSync(join(rc, file), join(temp, file), { errorOnExist: true, force: false });
+}
+await applyFoundation(temp);
+const productFile = 'resources/app/product.json';
+const productPath = join(temp, productFile);
+const product = JSON.parse(readFileSync(productPath, 'utf8'));
+product.win32NameVersion = 'Crystal 0.2 Alpha';
+product.dataFolderName = '.crystal-0.2-alpha';
+product.win32AppUserModelId = 'CrystalIDE.Crystal.Alpha02';
+product.win32MutexName = 'crystal-alpha02';
+writeFileSync(productPath, JSON.stringify(product, null, '\t') + '\n');
+const inventory = {};
+for (const relative of readdirSync(temp, { recursive: true }).sort()) {
+  const file = relative.replaceAll('\\', '/');
+  const full = join(temp, file);
+  const stat = lstatSync(full);
+  assert.ok(!stat.isSymbolicLink(), file);
+  if (!stat.isFile()) continue;
+  inventory[file] = sha(full);
+  if (file !== productFile && !file.startsWith('resources/app/extensions/crystal-foundation/')) {
+    assert.equal(inventory[file], approved[file], file);
+  }
+}
+assert.equal(inventory['Crystal.exe'], release.payload.exeSha256);
+renameSync(temp, packagePath);
+const inventoryFile = join(lab, 'payload-' + stage + '.json');
+writeFileSync(inventoryFile, JSON.stringify(inventory, null, 2) + '\n', { flag: 'wx' });
+console.log(JSON.stringify({ stage, files: Object.keys(inventory).length, packagePath, payloadSha256: sha(inventoryFile) }));

@@ -1,0 +1,75 @@
+{
+  "stage": "a-3",
+  "sizes": [
+    {
+      "requested": [
+        1920,
+        1080
+      ],
+      "viewport": {
+        "width": 1920,
+        "height": 1080,
+        "scale": 1.5
+      },
+      "image": "home-1920.png",
+      "home": {
+        "width": 1563,
+        "noHorizontalScroll": true,
+        "buttonsReadable": true
+      }
+    },
+    {
+      "requested": [
+        2560,
+        1600
+      ],
+      "viewport": {
+        "width": 2560,
+        "height": 1600,
+        "scale": 1.5
+      },
+      "image": "home-2560.png",
+      "home": {
+        "width": 2203,
+        "noHorizontalScroll": true,
+        "buttonsReadable": true
+      }
+    },
+    {
+      "requested": [
+        1100,
+        780
+      ],
+      "viewport": {
+        "width": 1100,
+        "height": 780,
+        "scale": 1.5
+      },
+      "image": "home-1100.png",
+      "home": {
+        "width": 728,
+        "noHorizontalScroll": true,
+        "buttonsReadable": true
+      }
+    }
+  ],
+  "freshVibeAndBothMissing": true,
+  "keyboard": true,
+  "recentPicker": true,
+  "officialInstallEntry": true,
+  "developer": true,
+  "developerShot": {
+    "requested": [
+      1100,
+      780
+    ],
+    "viewport": {
+      "width": 1100,
+      "height": 780,
+      "scale": 1.5
+    },
+    "image": "developer.png"
+  },
+  "restoreDeveloper": true,
+  "restoreVibe": true
+}
