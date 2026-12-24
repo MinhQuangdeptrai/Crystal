@@ -214,10 +214,15 @@ function install(context, agents, agentState, openAgent, register, visibility, c
         }
         if (draft.trim()) await v.env.clipboard.writeText(draft);
         const result = dir ? await route(dir, { agent }) : await openAgent(agent, 'create');
+        if (home?.panel !== panel) return;
+        if (result === true) {
+          panel.dispose();
+          return;
+        }
         if (result === false) return update('Could not open ' + agents[agent].label + '. Check the extension and try again.');
         update(draft.trim() ? 'Draft copied. Paste in the agent to send.' : '');
       } catch {
-        update('Could not open this project or agent. Your draft is still here.');
+        if (home?.panel === panel) update('Could not open this project or agent. Your draft is still here.');
       } finally {
         busy = false;
       }
@@ -243,7 +248,7 @@ function install(context, agents, agentState, openAgent, register, visibility, c
       if (!local() || !current(dir)) return;
       const term = w.createTerminal({ ...options, location: v.TerminalLocation.Editor });
       term.show();
-      return;
+      return true;
     }
     if (intent?.key) {
       const row = rows.find((r) => r.provider + r.id === intent.key && r.project === projectKey(dir));

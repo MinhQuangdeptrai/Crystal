@@ -24,6 +24,7 @@ async function run(){
       if (!process.argv.includes('--composer')) await command(title);
       else {
         const tab=page.locator('.part.editor .tab').filter({hasText:'New chat'}).first();
+        if (needle === 'Antigravity') await command('Crystal: New Conversation');
         await tab.click();
         let frame;
         for (const f of page.frames()) if(await f.locator('#launch').isVisible().catch(()=>false)) frame=f;
@@ -40,7 +41,8 @@ async function run(){
           await frame.locator('#launch').click();
         }
         await page.waitForTimeout(3500);
-        console.log(needle, 'native tabs',await page.locator('.part.editor .tab').count());
+        await tab.waitFor({state:'detached'});
+        console.log(needle, 'composer closed, native tabs',await page.locator('.part.editor .tab').count());
       }
       const location=page.locator('.part.sidebar .title-label, .part.auxiliarybar .title-label, .part.editor .tab, .part.auxiliarybar [role=tab]').filter({hasText:needle});
       const visible=await location.evaluateAll(els=>els.some(e=>e.getBoundingClientRect().width>0));

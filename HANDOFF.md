@@ -2,6 +2,10 @@
 
 ## Current checkpoint
 
+**c-20 · Chat handoff**. [Current executable](.crystal-local/m7/package-c-20/Crystal.exe). Successful local agent launch disposes only the originating New chat panel. Drafts still need manual paste and send. See [checks](M10_REPORT.md).
+
+## Previous c-19 checkpoint
+
 **c-19 · Crystal project trust picker**. Launch [Crystal.exe](.crystal-local/m7/package-c-19/Crystal.exe). The Projects folder button opens a single local directory picker with explicit Open and Trust. The composer offers Select and Trust. The native File menu retains ordinary opening. Restricted projects keep a Manage Workspace Trust action. No existing grants or vendor permissions changed. See [verification and limits](M10_REPORT.md).
 
 ## Previous c-18 checkpoint

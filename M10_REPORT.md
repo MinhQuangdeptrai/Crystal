@@ -1,5 +1,9 @@
 # Crystal 0.3 Alpha · M10 A–F
 
+## c-20 composer dismissal
+
+The launch handler closes its own panel only after a successful local handoff. Pending launch locks draft editing. A failed command leaves the composer open. Verified with node scripts/m10-vendors.cjs c-20 --composer using a separate profile and empty drafts. Enter opened Claude Code, then a fresh New chat launched Antigravity by button. Both times the originating tab detached and the official title appeared. No paid prompts. All 52 tests, sidebar audit and 2,884 payload hashes passed. Desktop CLI launch and cross-folder flow were not retested.
+
 ## c-19 project trust picker · PARTIAL
 
 The Projects picker uses Open and Trust. Choosing a new project from the composer uses Select and Trust. Both specify that code may run in the project and its subfolders. Only the directory returned by the picker goes to Code OSS workspace trust. Drive roots, remote URIs and multiple selections are rejected. Trust is stored at selection time. Revoke through Workspaces > Manage Workspace Trust in the command palette. File > Open Folder retains native trust handling. The restricted banner defaults to never, leaving explicit user overrides intact. Restricted sidebar navigation still indicates Restricted Mode. Workspace trust does not grant agent permissions, enable automatic edits or share Brain data.

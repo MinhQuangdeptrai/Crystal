@@ -231,12 +231,14 @@
       folder.onclick = () => host.postMessage({ action: 'choose' });
       launch.onclick = () => {
         if (launch.disabled) return;
-        launch.disabled = true;
+        draft.readOnly = true;
+        folder.disabled = agent.disabled = launch.disabled = true;
         hint.textContent = 'Opening ' + agent.selectedOptions[0].textContent + '…';
         host.postMessage({ action: 'launch', agent: agent.value, draft: draft.value });
       };
       window.addEventListener('message', ({ data }) => {
-        launch.disabled = false;
+        draft.readOnly = false;
+        folder.disabled = agent.disabled = launch.disabled = false;
         if (data.project) {
           project.textContent = data.project;
           folder.title = data.dir;
