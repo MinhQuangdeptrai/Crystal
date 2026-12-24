@@ -43,6 +43,8 @@ if (process.argv.includes('--private-sidebar')) {
 const productFile = 'resources/app/product.json';
 const productPath = join(temp, productFile);
 const product = JSON.parse(readFileSync(productPath, 'utf8'));
+product.extensionEnabledApiProposals ??= {};
+product.extensionEnabledApiProposals['crystal.crystal-foundation'] = ['browser'];
 product.nameShort = identity.releaseName;
 product.nameLong = identity.releaseName;
 product.win32NameVersion = identity.releaseName;

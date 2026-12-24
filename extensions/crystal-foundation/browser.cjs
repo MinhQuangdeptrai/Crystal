@@ -20,6 +20,7 @@ function localPreviewUrl(input) {
 }
 
 function install(context) {
+  require('./browser-agents.cjs').install(context);
   const { commands, window, workspace } = require('vscode');
   const open = (url) => commands.executeCommand(openIntegratedBrowser, { url, openToSide: true });
   context.subscriptions.push(

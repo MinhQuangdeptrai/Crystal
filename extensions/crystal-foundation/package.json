@@ -2,7 +2,8 @@
   "name": "crystal-foundation",
   "displayName": "Crystal Foundation",
   "description": "Crystal workspaces, local project intelligence and workbench diagnostics.",
-  "version": "0.6.0",
+  "version": "0.6.1",
+  "enabledApiProposals": ["browser"],
   "publisher": "crystal",
   "license": "MIT",
   "engines": {
@@ -37,6 +38,8 @@
       { "command": "crystal.workspace.searchConversations", "category": "Crystal", "title": "Search Conversations", "icon": "$(search)" },
       { "command": "crystal.review.openSCM", "category": "Crystal", "title": "Open Source Control", "icon": "$(source-control)" },
       { "command": "crystal.workspace.browser", "category": "Crystal", "title": "Open Browser Beside", "icon": "$(globe)" },
+      { "command": "crystal.browser.agents", "category": "Crystal", "title": "Manage Browser Agents", "icon": "$(plug)" },
+      { "command": "crystal.workspace.access", "category": "Crystal", "title": "Full Access Settings", "icon": "$(globe)" },
       { "command": "crystal.workspace.localPreview", "category": "Crystal", "title": "Open Local Preview Beside", "icon": "$(server)" },
       { "command": "crystal.workspace.newConversation", "category": "Crystal", "title": "New Conversation", "icon": "$(add)" },
       { "command": "crystal.workspace.usage", "category": "Crystal", "title": "Open Usage", "icon": "$(graph)" },

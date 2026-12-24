@@ -216,6 +216,7 @@ function install(context, agents, agentState, openAgent, register, visibility) {
       usage: 'crystal.workspace.usage',
       settings: 'workbench.action.openSettings',
       browser: 'crystal.workspace.browser',
+      browserAgents: 'crystal.browser.agents',
       explorer: 'workbench.view.explorer',
     }),
   );

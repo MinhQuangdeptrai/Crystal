@@ -177,4 +177,4 @@ function configure({
     throw e;
   }
 }
-module.exports = { configure };
+module.exports = { configure, location, contents, replace };

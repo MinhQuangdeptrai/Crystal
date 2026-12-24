@@ -2,6 +2,8 @@
 
 ## Current checkpoint
 
+**c-5 · Browser Agents and Full Access · PARTIAL**. [Integration and verification](BROWSER_AGENTS.md). Private setup now targets c-5. The earlier c-4 is unchanged. Keep interactive checks paused until permitted. No paid requests authorized.
+
 [M7-A sidebar](M7A_REPORT.md) is PARTIAL on `native-workbench`. The private setup helper targets c-4. The [previous native preview](NATIVE_WORKBENCH_REPORT.md) is c-3. Keep windows closed until the user permits interactive checks. Then run the desktop checklist in the report and obtain explicit visual approval. No model budget is active.
 
 - **Milestone** [Crystal 0.2 Alpha development candidate](M7_REPORT.md), tag `crystal-0.2-alpha-dev-m7` on branch `m7-experience`. M3 automatic context delivery remains experimental. External release is on hold.

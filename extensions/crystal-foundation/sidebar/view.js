@@ -37,6 +37,7 @@ for (const [action, label, icon] of [
   ['review', 'Code Review', 0xeae1],
   ['explorer', 'Explorer', 0xea83],
   ['browser', 'Browser', 0xeb01],
+  ['browserAgents', 'Browser Agents', 0xeb15],
   ['extensions', 'Extensions', 0xeae6],
   ['usage', 'Usage', 0xeb03],
   ['settings', 'Settings', 0xeaf8],

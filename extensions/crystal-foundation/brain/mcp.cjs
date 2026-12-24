@@ -41,7 +41,8 @@ function session(run, custom) {
         result: {
           protocolVersion: versions.includes(params?.protocolVersion) ? params.protocolVersion : versions[0],
           capabilities: { tools: {} },
-          serverInfo: { name: 'crystal-brain', version: '1.0.0' },
+          serverInfo: { name: custom?.name ?? 'crystal-brain', version: '1.0.0' },
+          ...(custom?.instructions ? {instructions:custom.instructions} : {}),
         },
       };
     }
@@ -70,9 +71,9 @@ function session(run, custom) {
             {
               type: 'text',
               text:
-                e?.message === indexing
+                custom?.error ?? (e?.message === indexing
                   ? indexing
-                  : 'Index unavailable. Check trust and refresh Crystal Brain.',
+                  : 'Index unavailable. Check trust and refresh Crystal Brain.'),
             },
           ],
         },
