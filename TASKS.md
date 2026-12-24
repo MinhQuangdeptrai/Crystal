@@ -1,5 +1,7 @@
 # Crystal task board
 
+The remediation checkpoint and individual runtime test outcomes are in [M0 remediation evidence](evidence/M0_REMEDIATION.md). M0-02 remains blocked at elevated installation. The local MCP protocol check does not satisfy M0-06.
+
 | ID | Priority | Depends on | Status | Acceptance criteria | Required evidence |
 | --- | --- | --- | --- | --- | --- |
 | M0-01 | P0 | — | PASS | Initialize `D:\Crystal` and pin stable Code - OSS in an isolated checkout. | Git submodule SHA and tag, workspace path, clean upstream tree. |

@@ -40,4 +40,6 @@ The Crystal workspace and documentation are in place, the stable Code - OSS sour
 
 ## Gate to resume
 
+Remediation staged the Microsoft-signed Build Tools installer and its exact x64 component selection. The task runner rejected the administrator launch, so installation requires the user's elevated Windows session. The disposable MCP probe passed a local protocol test. Live gate results and remaining tests are tracked in [remediation evidence](evidence/M0_REMEDIATION.md).
+
 Install supported Visual Studio Build Tools with the Windows x64 C++ workload and required SDK using an elevated setup. Re-run the frozen install and compile in order, then run the pinned startup, extension, shared MCP, gateway, layout, and public interface probes. Keep M0 open until its completion evidence and critical compatibility gates are satisfied. [Upstream Windows prerequisites](https://github.com/microsoft/vscode/wiki/How-to-Contribute#prerequisites) · [Reproduction steps and logs](evidence/M0.md) · [Handoff](HANDOFF.md)

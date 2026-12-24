@@ -26,6 +26,8 @@ Crystal targets Windows x64 and uses Microsoft Code - OSS as its editor and work
 
 ## Crystal MCP and Crystal Manager
 
+The M0 compatibility fixture now implements a disposable read-only stdio tool backed by one local JSON record. It is separate from the Crystal MCP product design. A local protocol check passed. Official extension discovery, calls, and matching model responses are tracked in [remediation evidence](evidence/M0_REMEDIATION.md).
+
 Start the integration probe with local stdio if both extensions support it. Each client may launch its own server process. The processes must resolve the same authorized workspace and share the same durable store safely. Consider authenticated loopback Streamable HTTP only if it is required by supported client configuration. Expose narrow query and inspection tools first. Route mutations through review and approval, and use workspace membership checks at every entry point. [MCP transports](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) · [Claude Code MCP](https://code.claude.com/docs/en/mcp) · [Google Antigravity MCP](https://antigravity.google/docs/mcp/)
 
 Crystal Manager can track Crystal-owned handoff metadata and display permissions the agents make available through public interfaces. Verify vendor support before promising programmatic session control, transcript access, model selection, or permission events. Keep vendor sign-in and approvals in their supported flows. Reuse the existing Claude gateway through documented configuration scoped for the test, with secrets supplied by the user's existing mechanism. [Claude Code gateway rollout](https://code.claude.com/docs/en/llm-gateway-rollout)
