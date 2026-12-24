@@ -7,137 +7,257 @@ const { spawn } = require('node:child_process');
 const { setTimeout: wait } = require('node:timers/promises');
 const pin = require('./pin.json');
 
-const hash = data => createHash('sha256').update(data).digest('hex');
+const hash = (data) => createHash('sha256').update(data).digest('hex');
 async function verify(dir) {
-  const manifest = await fs.promises.readFile(path.join(dir,'inventory.json'));
+  const manifest = await fs.promises.readFile(path.join(dir, 'inventory.json'));
   if (hash(manifest) !== pin.tree) throw Error('Integrity');
   const expected = JSON.parse(manifest);
-  for (const name of await fs.promises.readdir(dir,{recursive:true})) {
-    const file = path.join(dir,name);
+  for (const name of await fs.promises.readdir(dir, { recursive: true })) {
+    const file = path.join(dir, name);
     const st = await fs.promises.lstat(file);
     if (st.isSymbolicLink()) throw Error('Integrity');
     if (st.isDirectory() || name === 'inventory.json') continue;
-    const key = name.replaceAll('\\','/');
-    if (!Object.hasOwn(expected,key)) throw Error('Integrity');
+    const key = name.replaceAll('\\', '/');
+    if (!Object.hasOwn(expected, key)) throw Error('Integrity');
     const h = createHash('sha256');
-    for await (const data of fs.createReadStream(file)) h.update(data);
-    if(h.digest('hex') !== expected[key]) throw Error('Integrity');
+    if (st.size < 1024 * 1024) h.update(await fs.promises.readFile(file));
+    else for await (const data of fs.createReadStream(file)) h.update(data);
+    if (h.digest('hex') !== expected[key]) throw Error('Integrity');
     delete expected[key];
   }
-  if(Object.keys(expected).length) throw Error('Integrity');
+  if (Object.keys(expected).length) throw Error('Integrity');
+}
+// Windows subprocess cwd and upstream SQLite filenames must fit MAX_PATH.
+function stateDirectory(storage, uid) {
+  return path.join(
+    process.env.LOCALAPPDATA,
+    'Crystal',
+    'Jcode',
+    hash(JSON.stringify([storage.toLowerCase(), uid])).slice(0, 40),
+  );
 }
 function environment(home, run) {
   const env = {};
-  for(const name of ['SYSTEMROOT','WINDIR','SystemDrive','COMSPEC','TEMP','TMP','USERNAME','NUMBER_OF_PROCESSORS','PROCESSOR_ARCHITECTURE']) {
+  for (const name of [
+    'SYSTEMROOT',
+    'WINDIR',
+    'SystemDrive',
+    'COMSPEC',
+    'TEMP',
+    'TMP',
+    'USERNAME',
+    'NUMBER_OF_PROCESSORS',
+    'PROCESSOR_ARCHITECTURE',
+  ]) {
     if (process.env[name]) env[name] = process.env[name];
   }
-  return { ...env, PATH: path.join(env.SYSTEMROOT,'System32'), HOME:home, USERPROFILE:home,
-    APPDATA:home, LOCALAPPDATA:home, JCODE_HOME:home, JCODE_RUNTIME_DIR:run,
-    JCODE_SOCKET:path.join(run,'daemon.sock'), JCODE_API_SOCKET:path.join(run,'api.sock'),
-    JCODE_NO_AUTO_UPDATE:'1', JCODE_NO_TELEMETRY:'1', DO_NOT_TRACK:'1', JCODE_DISABLE_CLAUDE_MCP:'1',
-    JCODE_HOOKS_DISABLED:'1', JCODE_WAKE_MODE:'off', JCODE_SERVERLESS:'0' };
+  return {
+    ...env,
+    PATH: path.join(env.SYSTEMROOT, 'System32'),
+    HOME: home,
+    USERPROFILE: home,
+    APPDATA: home,
+    LOCALAPPDATA: home,
+    JCODE_HOME: home,
+    JCODE_RUNTIME_DIR: run,
+    JCODE_SOCKET: path.join(run, 'daemon.sock'),
+    JCODE_API_SOCKET: path.join(run, 'api.sock'),
+    JCODE_NO_AUTO_UPDATE: '1',
+    JCODE_NO_TELEMETRY: '1',
+    DO_NOT_TRACK: '1',
+    JCODE_DISABLE_CLAUDE_MCP: '1',
+    JCODE_HOOKS_DISABLED: '1',
+    JCODE_WAKE_MODE: 'off',
+    JCODE_SERVERLESS: '0',
+  };
 }
 function failure(e) {
   const msg = String(e?.message || e);
   if (/429|rate.limit|quota/i.test(msg)) return 'Provider rate limit. Wait before sending again.';
-  if (/401|403|unauthorized|forbidden/i.test(msg)) return 'Provider rejected access. Check the key and model.';
+  if (/401|403|unauthorized|forbidden/i.test(msg))
+    return 'Provider rejected access. Check the key and model.';
+  if (msg === 'startup')
+    return 'Managed Jcode did not start. Check Windows path length and application permissions.';
   if (/integrity/i.test(msg)) return 'Managed Jcode failed verification. Reinstall Crystal.';
   if (/model mismatch/i.test(msg)) return 'Jcode selected a different model or provider. Request blocked.';
   if (/timeout|timed out/i.test(msg)) return 'Request timed out. Check the session before retrying.';
   return 'Jcode request failed. Check the connection, model and managed runtime.';
 }
-async function open({dir=path.join(__dirname,'runtime'), home, profile, model, key, id, tools, valid}) {
+async function open({ dir = path.join(__dirname, 'runtime'), home, profile, model, key, id, tools, valid }) {
   await verify(dir);
-  const {JcodeClient} = await import(pathToFileURL(path.join(dir,'dist/index.js')).href);
-  const run = path.join(home,randomUUID());
-  const cwd = path.join(home,'work');
-  fs.mkdirSync(run,{recursive:true});
-  fs.mkdirSync(cwd,{recursive:true});
-  fs.writeFileSync(path.join(home,'mcp.json'),'{"mcpServers":{}}');
-  const env = environment(home,run);
+  const { JcodeClient } = await import(pathToFileURL(path.join(dir, 'dist/index.js')).href);
+  const run = path.join(home, randomUUID());
+  const cwd = path.join(home, 'work');
+  fs.mkdirSync(run, { recursive: true });
+  fs.mkdirSync(cwd, { recursive: true });
+  fs.writeFileSync(path.join(home, 'mcp.json'), '{"mcpServers":{}}');
+  const env = environment(home, run);
   const children = new Set();
-  let client, closed = false, active = false, cancelled = false;
-  const start = (exe,args,vars) => {
-    const child = spawn(path.join(dir,exe),args,{env:vars,cwd,windowsHide:true,stdio:'ignore'});
+  let client,
+    closed = false,
+    active = false,
+    cancelled = false;
+  const start = (exe, args, vars) => {
+    const child = spawn(path.join(dir, exe), args, { env: vars, cwd, windowsHide: true, stdio: 'ignore' });
     children.add(child);
-    child.once('error',()=>children.delete(child));
-    child.once('exit',()=>{ children.delete(child); if(!closed) void close(); });
+    child.once('error', () => children.delete(child));
+    child.once('exit', () => {
+      children.delete(child);
+      if (!closed) void close();
+    });
   };
   async function close() {
-    if(closed) return;
-    closed=true;
-    await client?.close().catch(()=>{});
-    await Promise.all([...children].map(child => new Promise(resolve=>{
-      child.once('exit',resolve);
-      if(!child.kill()) resolve();
-    })));
-    try { fs.rmdirSync(run); } catch {}
+    if (closed) return;
+    closed = true;
+    if (client && id && children.size === 2) {
+      // Detach before terminating our private processes so pending session writes can settle.
+      await Promise.race([
+        (async () => {
+          if (active) await client.cancel(id);
+          await client.detachSession(id);
+          await wait(300);
+        })().catch(() => {}),
+        wait(1500, undefined, { ref: false }),
+      ]);
+    }
+    await client?.close().catch(() => {});
+    await Promise.all(
+      [...children].map(
+        (child) =>
+          new Promise((resolve) => {
+            child.once('exit', resolve);
+            if (!child.kill()) resolve();
+          }),
+      ),
+    );
+    // Only remove the unique, private runtime subdirectory created by this launch.
+    if (path.dirname(run) === home && fs.existsSync(run) && !fs.lstatSync(run).isSymbolicLink())
+      await fs.promises.rm(run, { recursive: true, force: true, maxRetries: 2 }).catch(() => {});
   }
   try {
     if (!valid()) throw Error();
-    start('jcode.exe',['--no-update','--no-selfdev','--provider','openai-compatible','--model',model,
-      'serve','--temporary-server','--owner-pid',String(process.pid)],{...env,
-      JCODE_PROVIDER:'openai-compatible', JCODE_MODEL:model, JCODE_OPENAI_COMPAT_DEFAULT_MODEL:model,
-      JCODE_OPENAI_COMPAT_API_BASE:profile.base, JCODE_OPENAI_COMPAT_API_KEY_NAME:'CRYSTAL_PROVIDER_KEY',
-      CRYSTAL_PROVIDER_KEY:key});
-    start('bridge.exe',[env.JCODE_API_SOCKET,env.JCODE_SOCKET],env);
-    for(let i=0;i<80;i++) {
-      if(!valid() || children.size!==2 || closed) throw Error();
+    start(
+      'jcode.exe',
+      [
+        '--no-update',
+        '--no-selfdev',
+        '--provider',
+        'openai-compatible',
+        '--model',
+        model,
+        'serve',
+        '--temporary-server',
+        '--owner-pid',
+        String(process.pid),
+      ],
+      {
+        ...env,
+        JCODE_PROVIDER: 'openai-compatible',
+        JCODE_MODEL: model,
+        JCODE_OPENAI_COMPAT_DEFAULT_MODEL: model,
+        JCODE_OPENAI_COMPAT_API_BASE: profile.base,
+        JCODE_OPENAI_COMPAT_API_KEY_NAME: 'CRYSTAL_PROVIDER_KEY',
+        CRYSTAL_PROVIDER_KEY: key,
+      },
+    );
+    start('bridge.exe', [env.JCODE_API_SOCKET, env.JCODE_SOCKET], env);
+    for (let i = 0; i < 80; i++) {
+      if (!valid() || children.size !== 2 || closed) throw Error('startup');
       await wait(125);
       try {
-        client=await JcodeClient.connect({socketPath:env.JCODE_API_SOCKET,clientName:'Crystal',requestTimeoutMs:12000});
+        client = await JcodeClient.connect({
+          socketPath: env.JCODE_API_SOCKET,
+          clientName: 'Crystal',
+          requestTimeoutMs: 12000,
+        });
         break;
-      } catch(e) { if(i===79) throw e; }
+      } catch (e) {
+        if (i === 79) throw e;
+      }
     }
-    if (closed || !valid()) { await client.close(); throw Error(); }
-    const policy = {enabled:[], custom:tools};
-    if(id) {
+    if (closed || !valid()) {
+      await client.close();
+      throw Error();
+    }
+    const policy = { enabled: [], custom: tools };
+    if (id) {
       const prior = await client.attachSession(id);
-      if(prior.session_id!==id || prior.working_dir!==cwd) throw Error();
-      await client.configureTools(id,policy);
+      if (prior.session_id !== id || prior.working_dir !== cwd) throw Error();
+      await client.configureTools(id, policy);
     } else {
-      const session=await client.createSession({workingDir:cwd,tools:policy});
-      id=session.session_id;
+      const session = await client.createSession({ workingDir: cwd, tools: policy });
+      id = session.session_id;
     }
-    const actual=(await client.listTools(id)).map(t=>t.name).sort();
-    if(JSON.stringify(actual)!==JSON.stringify(tools.map(t=>t.name).sort())) throw Error('Unexpected tools');
-    const route=await client.getRuntimeInfo(id);
-    if(route.model!==model || route.provider!=='OpenAI-compatible') throw Error('model mismatch');
-    const history=await client.getHistory(id);
-    const redact = text => String(text).replaceAll(key,'[redacted]');
-    return {id, close, history:history.filter(r=>['user','assistant'].includes(r.role))
-      .map(r=>({role:r.role,content:redact(r.content)})),
+    const actual = (await client.listTools(id)).map((t) => t.name).sort();
+    if (JSON.stringify(actual) !== JSON.stringify(tools.map((t) => t.name).sort()))
+      throw Error('Unexpected tools');
+    const route = await client.getRuntimeInfo(id);
+    if (route.model !== model || route.provider !== 'OpenAI-compatible') throw Error('model mismatch');
+    const history = await client.getHistory(id);
+    const redact = (text) => String(text).replaceAll(key, '[redacted]');
+    return {
+      id,
+      close,
+      history: history
+        .filter((r) => ['user', 'assistant'].includes(r.role))
+        .map((r) => ({ role: r.role, content: redact(r.content) })),
       async cancel() {
-        if(!active || closed) return;
-        cancelled=true;
-        try { await client.cancel(id); } catch {await close();}
+        if (!active || closed) return;
+        cancelled = true;
+        try {
+          await client.cancel(id);
+        } catch {
+          await close();
+        }
       },
       async send(prompt, images, emit) {
-        if(active || closed || !valid() || prompt.includes(key)) throw Error();
-        active=true; cancelled=false;
+        if (active || closed || !valid() || prompt.includes(key)) throw Error();
+        active = true;
+        cancelled = false;
         let outcome, stopped;
         try {
-          const result=await client.run(id,prompt,{images,onEvent:e=>{
-            if(!valid() || closed) return;
-            switch(e.ev) {
-              case 'permission_request':
-                void client.respondToPermission(id,e.request_id,'deny').catch(close);
-                break;
-              case 'reasoning_delta': case 'text_delta': case 'text_replace':
-                emit({type:e.ev,text:redact(e.text),messageId:e.message_id}); break;
-              case 'tool_start': case 'tool_exec': case 'tool_done':
-                emit({type:e.ev,name:e.name,call:e.call_id,failed:!!e.error}); break;
-              case 'token_usage': emit({type:e.ev,input:e.input,output:e.output}); break;
-              case 'turn_stopped': stopped=e.message; break;
-              case 'turn_done': outcome=e; break;
-            }
-          }});
-          if(cancelled) return 'Cancelled';
-          if(!outcome || outcome.success===false || stopped) throw Error(stopped || result.stopMessage || 'Interrupted');
-          return 'Complete';
-        } finally { active=false; }
-      }
+          const result = await client.run(id, prompt, {
+            images,
+            onEvent: (e) => {
+              if (!valid() || closed) return;
+              switch (e.ev) {
+                case 'permission_request':
+                  void client.respondToPermission(id, e.request_id, 'deny').catch(close);
+                  break;
+                case 'reasoning_delta':
+                case 'text_delta':
+                case 'text_replace':
+                  emit({ type: e.ev, text: redact(e.text), messageId: e.message_id });
+                  break;
+                case 'tool_start':
+                case 'tool_exec':
+                case 'tool_done':
+                  emit({ type: e.ev, name: e.name, call: e.call_id, failed: !!e.error });
+                  break;
+                case 'token_usage':
+                  emit({ type: e.ev, input: e.input, output: e.output });
+                  break;
+                case 'turn_stopped':
+                  stopped = e.message;
+                  break;
+                case 'turn_done':
+                  outcome = e;
+                  break;
+              }
+            },
+          });
+          if (cancelled) return 'Cancelled';
+          if (!outcome || outcome.success === false || stopped)
+            throw Error(stopped || result.stopMessage || 'Interrupted');
+          return result.toolCalls.some((t) => t.error) ? 'Completed with tool errors' : 'Complete';
+        } finally {
+          active = false;
+        }
+      },
     };
-  } catch(e) { await close(); throw e; }
+  } catch (e) {
+    await close();
+    throw e;
+  }
 }
-module.exports={open,verify,environment,failure};
+module.exports = { stateDirectory, open, verify, environment, failure };
