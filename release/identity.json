@@ -1,0 +1,13 @@
+{
+  "productName": "Crystal",
+  "releaseName": "Crystal 0.1 Alpha",
+  "releaseVersion": "0.1.0-alpha",
+  "workspacePath": "D:\\Crystal",
+  "targetPlatform": "win32-x64",
+  "executableName": "Crystal.exe",
+  "components": {
+    "projectIntelligence": "Crystal Brain",
+    "agentOrchestration": "Crystal Manager",
+    "sharedIntegrationServer": "Crystal MCP"
+  }
+}

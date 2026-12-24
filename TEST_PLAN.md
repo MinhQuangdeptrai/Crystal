@@ -1,0 +1,36 @@
+# Crystal test plan
+
+## Test setup and evidence
+
+Start from the pinned Code - OSS submodule and record the Git commit, Windows build, tool versions, package identities and checksums, agent extension versions, and configuration mode. Use separate audit user-data and extension directories under `.crystal-local`, with disposable fixture repositories. Use synthetic markers for indexing and secret tests. Keep real-agent transcripts, logs, and screenshots sanitized.
+
+For M0, use the upstream runner with explicit isolation flags. In the candidate release, repeat applicable rows with the packaged `Crystal.exe`. Start the resource-intensive build or test run after the previous one completes. For test statuses use **PASS**, **PARTIAL**, **FAIL**, or **NOT VERIFIED**. Save the command, timestamps, exit code, and sanitized output or screenshot for each run.
+
+## Runtime and compatibility
+
+| ID | Procedure | Pass evidence |
+| --- | --- | --- |
+| T01 · Windows startup | Compile the pinned source, open a disposable workspace in a fresh profile, open and save a file, open the terminal, inspect Source Control, and relaunch. | Actual Windows x64 process and workbench run, editor actions succeed, and extension host is healthy across restart. |
+| T02 · Extension compatibility | Install the exact official VSIX files from [M0 evidence](evidence/M0.md) into the audit extensions directory. Activate each from its contributed view and inspect extension-host logs. Install one authorized public-API third-party extension as a control. | Exact IDs and versions installed, both vendor views activate without host/API errors, and the control extension functions. Manifest compatibility alone is PARTIAL. |
+| T03 · Real Claude Code | In a network-enabled isolated profile, use the supported gateway path with existing credentials and request a small, reviewed edit and a fixture test. | Actual Claude Code result, observed gateway route or provider attribution without secrets, expected diff and test output, and review interaction recorded. |
+| T04 · Real Google Antigravity | With the supported sign-in flow, ask the extension to make a separate small edit and run a fixture assertion. | Actual Google Antigravity result with expected diff, command confirmation if required, and test output. |
+| T05 · Shared project memory | In a disposable fixture, record a reviewed decision with a unique canary through Crystal Brain, then use a fresh session in each official agent to look it up through Crystal MCP. Restart Crystal and repeat. During M0, use a minimal supported MCP probe that reads durable fixture state. | Both agents make real tool calls and cite the same project-scoped record and provenance across restart. A probe passes only the M0 transport gate. The candidate must use Crystal Brain and Crystal MCP. |
+| T06 · Vibe Workspace and Developer Workspace | Arrange both contributed agent views with native view controls. Review a diff, switch to the standard developer layout, and restart. | View placements persist and both layouts preserve access to the editor, terminal, Git, and explicit approvals. Record which operations require manual actions. |
+| T07 · Public integration and gateway boundaries | Inventory documented commands for context, sessions, approvals, and agent interaction, then exercise the supported subset. Check that an isolated Claude Code task can use the existing gateway without revealing credentials or editing existing configuration files. | Evidence identifies what Crystal Manager can observe or invoke and which operations belong to the vendor UI. A real request through the expected gateway succeeds. |
+
+## Project intelligence and release
+
+| ID | Procedure | Pass evidence |
+| --- | --- | --- |
+| T08 · Incremental indexing | Index a tracked fixture of at least 100 files. Edit, add, rename, and delete individual files. Compare diagnostics and indexed records after each action. | Updated records reflect current sources, and a one-file edit causes bounded incremental work. |
+| T09 · Session persistence | Create an architectural summary and decision, close Crystal and both agents, then restart into fresh agent sessions. | Stored records, review state, source associations, and applicable Crystal Manager session metadata survive restart. |
+| T10 · Context retrieval | Query a fixture with known target files, symbols, and decision records plus several similar distractors. Use a fixed set of ten queries and expected results. | For at least nine queries, a relevant item appears in the top five. Every returned record includes valid scope, provenance, and freshness information. |
+| T11 · Stale knowledge | Update and delete sources cited by a reviewed summary. Query immediately after reconciliation and again after review. | Staleness is visible until refreshed. The current source takes precedence, and deleted sources are marked unavailable. |
+| T12 · Workspace and branch isolation | Create overlapping names in independent repos, two branches, and a second worktree. Test root switches, detached HEAD, and a request through a junction that points outside the trusted roots. | Branch-scoped knowledge and search results stay in scope. Cross-root and escaping requests are rejected. |
+| T13 · Secret exclusion | Put synthetic canaries in configured credential paths, ignored files, and a permitted fixture source where redaction is expected. Exercise indexing, search, review, MCP, and logs. | Excluded paths and canary values are absent from persisted knowledge, search results, MCP responses, and diagnostic logs. |
+| T14 · Performance and resource use | Measure cold startup, idle and peak resident memory, initial indexing, warm retrieval latency, and the cost of a one-file update on the target laptop. Repeat three times on a recorded fixture and compare with vanilla upstream where applicable. | Record three runs, fixture size, and median or range. Stay within budgets agreed before candidate verification and avoid resource exhaustion. |
+| T15 · Change review and permissions | Have both agents propose an edit in separate sessions. Reject one change, approve the other in the vendor UI, and inspect Crystal's review and permission surfaces. | The approved diff alone is applied. Relevant approvals, scope, and the result are visible through supported surfaces. |
+| T16 · Crash recovery | Force-stop a disposable Crystal process during indexing and separately during a knowledge update. Restart and check SQLite integrity and source reconciliation. | No partial committed records, and indexing resumes to a consistent snapshot without losing previously committed decisions. |
+| T17 · Packaging | Build the Windows x64 candidate with release identity, verify manifest, file details, notices, checksums, and signing status. Install, launch, relaunch, and uninstall in a disposable environment. Repeat smoke and extension checks on the installed binary. | Release name is Crystal 0.1 Alpha, executable is Crystal.exe, installation state is isolated, and uninstall removes the candidate cleanly. |
+
+The retrieval fixture threshold operationalizes the initial accuracy check. Establish the performance budgets from upstream and fixture measurements during M1 before running T14 as a release gate.
