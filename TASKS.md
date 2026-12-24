@@ -1,14 +1,14 @@
 # Crystal task board
 
-The remediation checkpoint and individual runtime test outcomes are in [M0 remediation evidence](evidence/M0_REMEDIATION.md). M0-02 remains blocked at elevated installation. The local MCP protocol check does not satisfy M0-06.
+The remediation checkpoint and individual runtime test outcomes are in [M0 remediation evidence](evidence/M0_REMEDIATION.md). The Windows prerequisites passed verification. The local MCP protocol check is distinct from the M0-06 live-agent gate.
 
 | ID | Priority | Depends on | Status | Acceptance criteria | Required evidence |
 | --- | --- | --- | --- | --- | --- |
 | M0-01 | P0 | — | PASS | Initialize `D:\Crystal` and pin stable Code - OSS in an isolated checkout. | Git submodule SHA and tag, workspace path, clean upstream tree. |
-| M0-02 | P0 | M0-01 | FAIL | Verify the exact Node and pnpm pins, Python for node-gyp, supported Windows C++ Build Tools and SDK, and adequate build resources. | Tool versions, compiler and SDK discovery, and environment record. |
-| M0-03 | P0 | M0-02 | FAIL | Attempt the unchanged upstream build. Run a Windows startup smoke when an executable is available. | Frozen install and compile exits, launch command, host log, T01. |
+| M0-02 | P0 | M0-01 | PASS | Verify the exact Node and pnpm pins, Python for node-gyp, supported Windows C++ Build Tools and SDK, and adequate build resources. | Verified versions, compiler and SDK discovery, and environment record in `.crystal-local/baseline-20261224-150732`. |
+| M0-03 | P0 | M0-02 | PARTIAL | Build the unchanged source and complete the Windows startup smoke. | Frozen install and compilation passed, and the real window saved and reopened a fixture. T01 terminal and Source Control checks remain. |
 | M0-04 | P0 | M0-01 | PASS | Identify authorized official extension packages, record licensing boundaries, and acquire both packages with publisher metadata and matching registry hashes. | Open VSX URLs, versioned manifests, SHA-256, and distribution findings. |
-| M0-05 | P0 | M0-03, M0-04 | NOT VERIFIED | Install and activate both official extensions and run a real task in each. Verify an authorized third-party extension. | T02–T04, actual task output, extension-host logs, and manifest IDs. |
+| M0-05 | P0 | M0-03, M0-04 | PARTIAL | Install and activate both official extensions and run a real task in each. Verify an authorized third-party extension. | All three packages installed. Activation and tasks await Workspace Trust approval. |
 | M0-06 | P0 | M0-05 | NOT VERIFIED | Verify both extensions read one local MCP probe and test the documented Claude gateway path with the existing settings and credential mechanism. | T05 and T07, sanitized tool and gateway evidence. |
 | M0-07 | P0 | M0-05 | PARTIAL | Verify supported view placement, scope of session and context actions, permission visibility, and orchestration limits. | T06 and T07, public API sources, and runtime observations. |
 | M0-08 | P0 | M0-01, M0-04 | PASS | Complete all requested documentation and create the bootstrap/audit checkpoint. | Documentation, M0 verdict, task board, reproducible evidence, and Git checkpoint. |

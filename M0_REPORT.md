@@ -4,7 +4,7 @@
 - **Target** Crystal 0.1 Alpha for Windows x64
 - **Audit date** 2026-12-24
 
-The Crystal workspace and documentation are in place, the stable Code - OSS source is pinned, and both official agent extension packages are available through verified Open VSX namespaces. The baseline install reached upstream's Windows C/C++ prerequisite check and exited with code 1. The host has no detected supported Visual Studio C++ Build Tools or Windows SDK. Compilation and the critical runtime probes remain open.
+The Visual Studio 2026 x64 toolchain passed verification. The frozen install and both compile steps passed on the pinned Code - OSS source. The actual Windows desktop launched, saved a fixture file, and reopened the same workspace. Both official extensions and the EditorConfig control installed into the isolated profile. Workspace Trust approval for the disposable fixture is pending.
 
 ## M0 completion criteria
 
@@ -13,9 +13,9 @@ The Crystal workspace and documentation are in place, the stable Code - OSS sour
 | Isolated workspace exists | PASS | `D:\Crystal` initialized as the Crystal Git repository with a separate source submodule. |
 | Stable upstream revision is pinned | PASS | Code - OSS tag `1.151.1` at `5333c1dd678257d8b3d71cbd683e0923ad2d3d0d`. |
 | All required project documents exist | PASS | [AGENTS](AGENTS.md), [Architecture](ARCHITECTURE.md), [Roadmap](ROADMAP.md), [Test plan](TEST_PLAN.md), [Tasks](TASKS.md), [Handoff](HANDOFF.md), and [Master prompt](MASTER_PROMPT.md). |
-| Build prerequisites verified | FAIL | Workspace-local Node `24.22.3` and pnpm `12.26.0` work. Python `3.14.10` was located via uv, but native compilation remains untested. The C++ toolchain check fails. |
-| Baseline build attempted | PASS | Ran the frozen dependency install on the unmodified source. It failed in preinstall before compilation. This row measures the attempt. |
-| Official extension compatibility investigated | PARTIAL | Authorized candidate VSIX files acquired, registries and manifest versions checked, and publisher docs reviewed. Installation and activation require a runnable pinned build. |
+| Build prerequisites verified | PASS | Visual Studio Build Tools 18.13.2 with MSVC 14.52.37025, Windows SDK 10.0.26100.0, required Spectre libraries, pinned Node and pnpm, Python 3.14.10, and node-gyp 12.4.0 were verified. |
+| Baseline build and desktop startup | PASS | Frozen install, client compile, bundled Copilot compile, and actual isolated desktop launch succeeded on the unchanged source. T01's terminal and Source Control checks are separate. |
+| Official extension compatibility investigated | PARTIAL | Both official packages and the EditorConfig control installed. Activation and real requests await Workspace Trust approval. |
 | Integration capabilities and limitations documented | PASS | Runtime evidence and documentation-based findings are distinguished in the matrix below and in [Architecture](ARCHITECTURE.md). |
 | Architecture and roadmap reflect evidence | PASS | The stable pin, current blocker, authorized distribution candidate, testable proposals, and release gates are documented. |
 
@@ -23,9 +23,9 @@ The Crystal workspace and documentation are in place, the stable Code - OSS sour
 
 | # | Check | Status | Result |
 | --- | --- | --- | --- |
-| 1 | Build and start Code - OSS on this machine | FAIL | The build stopped at dependency preinstall. No startup test ran. |
-| 2 | Install and activate official Claude Code | PARTIAL | Verified Open VSX namespace and hash for `Anthropic.claude-code` `2.1.358` Windows x64. Declared engine `^1.94.0`. |
-| 3 | Install and activate official Google Antigravity | PARTIAL | Verified Open VSX namespace and hash for `Google.google-antigravity` `1.14.0` universal. Declared engine `^1.80.0`. Google's VS Code setup guide lists version 1.90 or later. |
+| 1 | Build and start Code - OSS on this machine | PASS | Frozen install and both compile tasks exited 0. The first desktop window appeared in 6.59 seconds, a fixture edit was saved, and the workspace reopened after a full restart. |
+| 2 | Install and activate official Claude Code | PARTIAL | `anthropic.claude-code@2.1.358` installed and listed in the isolated profile. Activation remains unverified. |
+| 3 | Install and activate official Google Antigravity | PARTIAL | `google.google-antigravity@1.14.0` installed and listed in the isolated profile. Activation remains unverified. |
 | 4 | Execute real tasks in both extensions | NOT VERIFIED | Pending startup, installation, activation, and supported auth flows. |
 | 5 | Connect both extensions to a shared local MCP server | NOT VERIFIED | Vendor documentation describes MCP at the product level. Exact extension configuration, supported transports, and successful calls still need a probe in each extension. |
 | 6 | Reuse the existing Claude gateway safely | NOT VERIFIED | Anthropic documents environment variables and credential helpers. The test needs a running extension and a real routed request, with existing credentials and settings preserved. |
@@ -40,6 +40,6 @@ The Crystal workspace and documentation are in place, the stable Code - OSS sour
 
 ## Gate to resume
 
-Remediation staged the Microsoft-signed Build Tools installer and its exact x64 component selection. The task runner rejected the administrator launch, so installation requires the user's elevated Windows session. The disposable MCP probe passed a local protocol test. Live gate results and remaining tests are tracked in [remediation evidence](evidence/M0_REMEDIATION.md).
+Approve Workspace Trust for the isolated disposable fixture, then finish the T01 terminal and Source Control checks and run extension activation, real-agent, shared MCP, gateway, and layout probes. The disposable MCP probe passed a local protocol test. Live results are tracked in [remediation evidence](evidence/M0_REMEDIATION.md).
 
-Install supported Visual Studio Build Tools with the Windows x64 C++ workload and required SDK using an elevated setup. Re-run the frozen install and compile in order, then run the pinned startup, extension, shared MCP, gateway, layout, and public interface probes. Keep M0 open until its completion evidence and critical compatibility gates are satisfied. [Upstream Windows prerequisites](https://github.com/microsoft/vscode/wiki/How-to-Contribute#prerequisites) · [Reproduction steps and logs](evidence/M0.md) · [Handoff](HANDOFF.md)
+Keep M0 open until its critical compatibility gates are satisfied. [Upstream Windows prerequisites](https://github.com/microsoft/vscode/wiki/How-to-Contribute#prerequisites) · [Reproduction steps and logs](evidence/M0.md) · [Handoff](HANDOFF.md)

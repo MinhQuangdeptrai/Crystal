@@ -28,7 +28,11 @@ $pnpm = Get-ChildItem (Join-Path $audit 'toolchain\pnpm\node_modules\@pnpm\exe.w
 if (-not $pnpm) { throw 'The pinned pnpm executable is missing.' }
 $python = & uv python find 3.14 --no-project --no-python-downloads
 if ($LASTEXITCODE -ne 0 -or -not $python) { throw 'The audit Python is missing.' }
-$env:Path = "$nodeHome;$($pnpm.DirectoryName);$env:Path"
+$nodeGypBin = Join-Path $nodeHome 'node_modules\npm\bin\node-gyp-bin'
+if (-not (Test-Path -LiteralPath (Join-Path $nodeGypBin 'node-gyp.cmd'))) {
+    throw 'The pinned Node distribution is missing its node-gyp command launcher.'
+}
+$env:Path = "$nodeHome;$($pnpm.DirectoryName);$nodeGypBin;$env:Path"
 $env:npm_config_node_gyp = Join-Path $nodeHome 'node_modules\npm\node_modules\node-gyp\bin\node-gyp.js'
 $env:NODE_GYP_FORCE_PYTHON = $python
 $env:PNPM_CONFIG_FROZEN_LOCKFILE = 'true'
