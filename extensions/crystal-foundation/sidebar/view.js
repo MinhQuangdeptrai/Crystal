@@ -135,14 +135,15 @@ function render() {
   const focused = main.contains(document.activeElement) ? document.activeElement.title : null;
   main.replaceChildren();
   const head = section('Projects');
-  button(head, 'Open project', 0xeaf7, () => send('folder'));
+  button(head, 'Open and trust project', 0xeaf7, () => send('folder'));
   button(head, 'Refresh conversations', 0xeb37, () => send('refresh'));
   if (!model.trusted) {
-    node(main, 'p', 'History requires a trusted local workspace.');
+    node(main, 'p', 'Restricted Mode · Project history unavailable.');
+    button(main, 'Manage Workspace Trust', 0xeb25, () => send('trust'), 'Manage Workspace Trust');
     return;
   }
   const query = input.value.trim().toLowerCase();
-  if (!model.projects.length) button(main, 'Choose a project', 0xeaf7, () => send('folder'), 'Open folder…');
+  if (!model.projects.length) button(main, 'Open and trust project', 0xeaf7, () => send('folder'), 'Open and trust folder…');
   let count = 0;
   for (const p of model.projects) {
     const rows = model.rows.filter(

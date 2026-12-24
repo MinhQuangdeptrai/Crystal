@@ -2,6 +2,10 @@
 
 ## Current checkpoint
 
+**c-19 · Crystal project trust picker**. Launch [Crystal.exe](.crystal-local/m7/package-c-19/Crystal.exe). The Projects folder button opens a single local directory picker with explicit Open and Trust. The composer offers Select and Trust. The native File menu retains ordinary opening. Restricted projects keep a Manage Workspace Trust action. No existing grants or vendor permissions changed. See [verification and limits](M10_REPORT.md).
+
+## Previous c-18 checkpoint
+
 **Chat hotfix c-18**. Open [Crystal.exe](.crystal-local/m7/package-c-18/Crystal.exe). Enter and the button open the selected official view without a project picker in an empty window. Shift+Enter inserts a line. Drafts still require paste and send in the vendor UI. See [validation](M10_REPORT.md). Keep the c-17 limitations below.
 
 ## Previous c-17 checkpoint

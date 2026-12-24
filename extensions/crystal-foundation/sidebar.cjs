@@ -144,22 +144,19 @@ function install(context, agents, agentState, openAgent, register, visibility, c
             description: p.dir,
             dir: p.dir,
           })),
-        { label: '$(folder-opened) Choose folder…' },
+        { label: '$(folder-opened) Select and trust folder…' },
       ],
       { title: 'New conversation · Project' },
     );
     if (!choice) return;
-    return choice.dir || (await folder());
+    return choice.dir || (await folder('select'));
   }
-  async function folder() {
-    return (
-      await w.showOpenDialog({
-        canSelectFolders: true,
-        canSelectFiles: false,
-        canSelectMany: false,
-        openLabel: 'Open project',
-      })
-    )?.[0]?.fsPath;
+  async function folder(purpose = 'open') {
+    try {
+      return await run('crystal.pickTrustedProject', purpose);
+    } catch {
+      warn('Could not trust this folder. Select a local project folder or use File > Open Folder for Restricted Mode.');
+    }
   }
   async function start() {
     if (home) return home.panel.reveal();
@@ -321,6 +318,7 @@ function install(context, agents, agentState, openAgent, register, visibility, c
       extensions: 'workbench.view.extensions',
       usage: 'crystal.workspace.usage',
       settings: 'workbench.action.openSettings',
+      trust: 'workbench.trust.manage',
       browser: 'crystal.workspace.browser',
       browserAgents: 'crystal.browser.agents',
       mode: 'crystal.workspace.switch',

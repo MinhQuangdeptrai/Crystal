@@ -1,5 +1,11 @@
 # Crystal 0.3 Alpha · M10 A–F
 
+## c-19 project trust picker · PARTIAL
+
+The Projects picker uses Open and Trust. Choosing a new project from the composer uses Select and Trust. Both specify that code may run in the project and its subfolders. Only the directory returned by the picker goes to Code OSS workspace trust. Drive roots, remote URIs and multiple selections are rejected. Trust is stored at selection time. Revoke through Workspaces > Manage Workspace Trust in the command palette. File > Open Folder retains native trust handling. The restricted banner defaults to never, leaving explicit user overrides intact. Restricted sidebar navigation still indicates Restricted Mode. Workspace trust does not grant agent permissions, enable automatic edits or share Brain data.
+
+Verified 2,884 files, 51 existing tests and the sidebar audit on c-19. The additional trust-picker.test.cjs contract test passed with stand-in services for cancellation, unsupported paths, exact selection and repeat selection. The initial in-profile fixture appeared trusted. Running node scripts/trust-desktop.cjs c-19 against a separate temporary folder with trust enabled verified the restricted indicator, hidden banner and single-directory picker button. The test intercepted Electron's dialog and returned cancellation. No real trust decision was made. Actual persistence after selecting and reopening a new folder remains NOT VERIFIED. With the owner's consent, select a disposable folder and reopen it in the same profile to verify persistence, then check revocation. Prior vendor limitations remain.
+
 ## c-18 composer fix
 
 The previous composer only bound Ctrl+Enter. Launching without a directory stopped at the project picker. Plain Enter now shares the button action and an empty local window can launch either official view directly. Shift+Enter inserts a newline. IME composition and key repeat do not launch. Selecting a different project explicitly still switches workspaces. Draft text is copied for manual paste and send.

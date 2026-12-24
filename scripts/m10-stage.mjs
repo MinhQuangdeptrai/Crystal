@@ -47,7 +47,9 @@ function apply(marker, replacement) {
   code = code.replace(marker, () => replacement);
 }
 const entry = 'this.initLayoutState(accessor.get(ILifecycleService), accessor.get(IFileService));';
-apply(entry, entry + '\n' + read('scripts/m10-layout.js').replaceAll('\r\n','\n'));
+apply(entry, [entry, read('scripts/m10-layout.js'), read('scripts/m10-trust.js')].join('\n').replaceAll('\r\n','\n'));
+const banner = '[WORKSPACE_TRUST_BANNER]: {\n      type: "string",\n      default: "untilDismissed"';
+apply(banner, banner.replace('untilDismissed', 'never'));
 const width = 'LayoutStateKeys.SIDEBAR_SIZE.defaultValue = Math.min(300, mainContainerDimension.width / 4);';
 apply(width, width.replace('300','264'));
 const reset = 'this.setInitializationValue(LayoutStateKeys.SIDEBAR_SIZE, Math.min(300, configuration2.mainContainerDimension.width / 4));';
