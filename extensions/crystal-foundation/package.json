@@ -2,7 +2,7 @@
   "name": "crystal-foundation",
   "displayName": "Crystal Foundation",
   "description": "Crystal workspaces, local project intelligence and workbench diagnostics.",
-  "version": "0.6.2",
+  "version": "0.6.3",
   "enabledApiProposals": ["browser"],
   "publisher": "crystal",
   "license": "MIT",
@@ -119,7 +119,7 @@
     },
     "views": {
       "crystal-vibe": [
-        { "id": "crystal.sessions", "name": "Conversations", "type": "webview", "when": "crystal.vibeMode" }
+        { "id": "crystal.sessions", "name": "Crystal", "type": "webview", "when": "crystal.vibeMode" }
       ],
       "crystal-review": [
         { "id": "crystal.review", "name": "Changed Files", "when": "crystal.vibeMode", "initialSize": 22 },
@@ -135,7 +135,6 @@
     },
     "menus": {
       "view/title": [
-        { "command": "crystal.workspace.switch", "when": "view == crystal.sessions", "group": "navigation@0" },
         { "command": "crystal.review.openSCM", "when": "view == crystal.review", "group": "navigation@0" },
         { "command": "crystal.brain.manual", "when": "view == crystal.contextInspector", "group": "navigation@0" },
         { "command": "crystal.brain.agents", "when": "view == crystal.contextInspector", "group": "navigation@1" },

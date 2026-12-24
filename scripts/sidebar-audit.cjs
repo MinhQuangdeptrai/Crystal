@@ -62,14 +62,21 @@ async function check() {
     assert.equal(await page.locator('.nested .line').count(), rows.length);
     await page.locator('.nested .grow').first().click();
     assert.equal(await page.evaluate(() => window.sent.at(-1)), 'resume');
-    await page.locator('[aria-expanded]').click();
+    await page.locator('main [aria-expanded]').click();
     assert.equal(await page.locator('.nested').count(), 0);
+    await page.locator('#find').click();
     await page.locator('input').fill('Claude Code');
     assert.equal(await page.locator('.nested .line').count(), rows.length);
     await page.locator('input').fill('no-matching-title-43799a8b3');
     assert.equal(await page.locator('.nested .line').count(), 0);
     await page.locator('input').fill('');
-    await page.locator('[aria-expanded]').click();
+    await page.locator('input').press('Escape');
+    await page.locator('main [aria-expanded]').click();
+    await page.getByRole('button', { name: 'More', exact: true }).click();
+    assert.ok(await page.getByText('Antigravity history').isVisible());
+    await page.locator('nav [aria-expanded]').click();
+    await page.locator('#new').click();
+    assert.equal(await page.evaluate(() => window.sent.at(-1)), 'new');
     for (const [width, height] of [
       [240, 500],
       [300, 820],

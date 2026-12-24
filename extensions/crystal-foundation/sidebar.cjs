@@ -24,11 +24,13 @@ function install(context, agents, agentState, openAgent, register, visibility) {
   // Only the user's toggle for this local window can select an edit mode.
   // Never restore it from workspace files, persisted intents or agent arguments.
   let editFolder;
+  let home;
   const autoFor = (dir) => current(dir) && editFolder === projectKey(dir);
   const editBar = w.createStatusBarItem('crystal.autoEdits', v.StatusBarAlignment.Left, 98.5);
   editBar.name = 'Crystal CLI edit mode';
   editBar.command = 'crystal.workspace.toggleAutoEdits';
   function displayMode() {
+    home?.update();
     editBar.text = editFolder ? '$(check) Auto Edits · CLI On' : '$(edit) Auto Edits · CLI Off';
     editBar.tooltip =
       'Toggle automatic file edits and deletions for new Claude Code and Antigravity CLI processes in this folder. Running sessions keep their mode. Shell and tools may still ask.';
@@ -159,19 +161,69 @@ function install(context, agents, agentState, openAgent, register, visibility) {
     )?.[0]?.fsPath;
   }
   async function start() {
-    if (!local()) return warn('Open a trusted local project first.');
-    await refresh();
-    const dir = await chooseProject();
-    if (!dir) return;
-    const agent = await w.showQuickPick(
-      Object.entries(agents).map(([key, a]) => ({
-        key,
-        label: a.label,
-        description: autoFor(dir) ? 'CLI · Auto Edits' : agentState(a),
-      })),
-      { title: 'New conversation · ' + path.basename(dir), placeHolder: 'Choose a coding agent' },
-    );
-    if (agent) await route(dir, { agent: agent.key });
+    if (home) return home.panel.reveal();
+    const media = Uri.joinPath(context.extensionUri, 'sidebar');
+    const fonts = Uri.file(path.join(v.env.appRoot, 'out', 'media'));
+    const panel = w.createWebviewPanel('crystal.start', 'New chat', v.ViewColumn.Active, {
+      enableScripts: true,
+      retainContextWhenHidden: true,
+      localResourceRoots: [media, fonts],
+    });
+    const web = panel.webview;
+    let dir = folders().length === 1 ? folders()[0] : undefined;
+    let busy = false;
+    function update(notice) {
+      web.postMessage({
+        project: dir && (path.basename(dir) || dir),
+        dir,
+        cli: !!dir && autoFor(dir),
+        notice,
+      });
+    }
+    home = { panel, update };
+    panel.onDidDispose(() => {
+      if (home?.panel === panel) home = undefined;
+    });
+    const url = (root, name) => web.asWebviewUri(Uri.joinPath(root, name)).toString();
+    const nonce = randomBytes(18).toString('hex');
+    web.onDidReceiveMessage(async (message) => {
+      if (busy || home?.panel !== panel) return;
+      if (message.action === 'ready') return update();
+      if (!local()) return update('Open a trusted local folder first.');
+      if (!panel.active) return;
+      busy = true;
+      try {
+        if (message.action === 'choose' || !dir) {
+          await refresh();
+          dir = (await chooseProject()) || dir;
+          return update();
+        }
+        const { agent, draft } = message;
+        if (
+          message.action !== 'launch' ||
+          !Object.hasOwn(agents, agent) ||
+          typeof draft !== 'string' ||
+          draft.length > 24000
+        )
+          return;
+        if (!autoFor(dir) && agentState(agents[agent]) === 'Unavailable') {
+          update('Install ' + agents[agent].label + ' first.');
+          return run('workbench.extensions.search', '@id:' + agents[agent].id);
+        }
+        if (draft.trim()) await v.env.clipboard.writeText(draft);
+        update(draft.trim() ? 'Draft copied. Paste in the agent to send.' : '');
+        await route(dir, { agent });
+      } catch {
+        update('Could not open this project or agent. Your draft is still here.');
+      } finally {
+        busy = false;
+      }
+    });
+    web.html = (await fs.readFile(Uri.joinPath(media, 'start.html').fsPath, 'utf8'))
+      .replaceAll('%nonce%', nonce)
+      .replaceAll('%source%', web.cspSource)
+      .replace('%font%', url(fonts, 'codicon.ttf'))
+      .replace('%logo%', url(media, 'symbol.svg'));
   }
   async function route(dir, intent) {
     if (!local()) return;
@@ -259,6 +311,7 @@ function install(context, agents, agentState, openAgent, register, visibility) {
       settings: 'workbench.action.openSettings',
       browser: 'crystal.workspace.browser',
       browserAgents: 'crystal.browser.agents',
+      mode: 'crystal.workspace.switch',
       explorer: 'workbench.view.explorer',
     }),
   );

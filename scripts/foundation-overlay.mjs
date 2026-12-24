@@ -19,6 +19,7 @@ export async function applyFoundation(candidate) {
   await cp(join(root, 'extensions', 'crystal-foundation'), join(app, 'extensions', 'crystal-foundation'), {
     recursive: true,
   });
+  await cp(join(root, 'branding', 'crystal-symbol.svg'), join(app, 'extensions', 'crystal-foundation', 'sidebar', 'symbol.svg'));
   await cp(join(root, 'registry', 'open-vsx-sign'), join(app, 'node_modules', '@vscode', 'vsce-sign'), {
     recursive: true,
   });

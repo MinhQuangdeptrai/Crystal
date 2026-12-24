@@ -132,8 +132,9 @@ function install(context, inspector) {
 
   async function focus(mode) {
     if (mode === 'vibe') {
-      await execute('crystal.review.focus');
+      await execute('workbench.action.closeAuxiliaryBar');
       await execute('crystal.sessions.focus');
+      if (!window.tabGroups.all.some(group=>group.tabs.length)) await execute('crystal.workspace.newConversation');
     } else {
       await execute('workbench.action.closeAuxiliaryBar');
       await execute('workbench.view.explorer');
@@ -184,6 +185,8 @@ function install(context, inspector) {
     if (state.mode === 'vibe' && !previousState) {
       await focus('vibe');
       await context.workspaceState.update(stateKey, state);
+    } else if (restoreNavigation && !window.tabGroups.all.some(group=>group.tabs.length)) {
+      await execute('crystal.workspace.newConversation');
     }
   });
 }

@@ -24,25 +24,54 @@ function button(parent, title, icon, click, text) {
 }
 const vendors = { claude: 'Claude Code', antigravity: 'Antigravity' };
 const icons = { claude: 0xec10, antigravity: 0xeac7 };
-for (const [key, label] of Object.entries(vendors))
-  button(
-    document.querySelector('.tools'),
-    label + ' · Open official history',
-    icons[key],
-    () => send('picker', null, key),
-    label,
-  );
+const nav = document.querySelector('nav');
+const footer = document.querySelector('footer');
+const shortcut = (parent, action, label, icon) => button(parent, label, icon, () => send(action), label);
 for (const [action, label, icon] of [
+  ['browser', 'Browser', 0xeb01],
   ['brain', 'Project Brain', 0xeace],
   ['review', 'Code Review', 0xeae1],
-  ['explorer', 'Explorer', 0xea83],
-  ['browser', 'Browser', 0xeb01],
-  ['browserAgents', 'Browser Agents', 0xeb15],
   ['extensions', 'Extensions', 0xeae6],
-  ['usage', 'Usage', 0xeb03],
-  ['settings', 'Settings', 0xeaf8],
 ])
-  button(document.querySelector('footer'), label, icon, () => send(action), label);
+  shortcut(nav, action, label, icon);
+const more = button(
+  nav,
+  'More',
+  0xea7c,
+  () => {
+    extra.hidden = !extra.hidden;
+    more.setAttribute('aria-expanded', String(!extra.hidden));
+    more.lastChild.textContent = extra.hidden ? 'More' : 'Less';
+  },
+  'More',
+);
+more.setAttribute('aria-expanded', 'false');
+const extra = node(nav, 'div');
+extra.id = 'extra';
+extra.hidden = true;
+shortcut(extra, 'explorer', 'Explorer', 0xea83);
+shortcut(extra, 'browserAgents', 'Browser Agents', 0xeb15);
+for (const [key, label] of Object.entries(vendors))
+  button(extra, label + ' history', icons[key], () => send('picker', null, key), label + ' history');
+shortcut(footer, 'settings', 'Settings', 0xeaf8);
+button(footer, 'Usage', 0xeb03, () => send('usage'));
+button(footer, 'Switch workspace mode', 0xebf3, () => send('mode'));
+const find = document.querySelector('#find');
+function search(show) {
+  input.parentElement.hidden = !show;
+  if (show) {
+    input.focus();
+    input.select();
+  } else {
+    input.value = '';
+    render();
+    find.focus();
+  }
+}
+find.onclick = () => search(input.parentElement.hidden);
+input.onkeydown = (e) => {
+  if (e.key === 'Escape') search(false);
+};
 document.querySelector('#new').onclick = () => send('new');
 function age(t) {
   const minutes = Math.max(0, Math.floor((Date.now() - t) / 60000));
@@ -86,7 +115,7 @@ function section(title) {
 }
 function render() {
   if (!model) return;
-  const pos = main.scrollTop;
+  const pos = main.parentElement.scrollTop;
   const focused = main.contains(document.activeElement) ? document.activeElement.title : null;
   main.replaceChildren();
   const head = section('Projects');
@@ -126,34 +155,38 @@ function render() {
     const nested = node(main, 'div', '', 'nested');
     if (!rows.length) node(nested, 'p', p.missing ? 'Folder unavailable' : 'No indexed conversations');
     const all = query || expanded.has(p.id);
-    const visible = all ? rows : rows.filter((r,i) => i < 4 || r.provider+r.id === model.active);
+    const visible = all ? rows : rows.filter((r, i) => i < 4 || r.provider + r.id === model.active);
     visible.forEach((r) => conversation(nested, r, false));
     if (!query && rows.length > 4) {
       const text = all ? 'Show less' : 'Show all ' + rows.length;
-      button(nested,text,0xea7c,()=>{
-        if (all) expanded.delete(p.id);
-        else expanded.add(p.id);
-        render();
-      },text);
+      button(
+        nested,
+        text,
+        0xea7c,
+        () => {
+          if (all) expanded.delete(p.id);
+          else expanded.add(p.id);
+          render();
+        },
+        text,
+      );
     }
   }
   if (query && !count) node(main, 'p', 'No matching conversations.');
   if (!query) {
-    section('Recent conversations');
+    section('Recents');
     model.rows.slice(0, 6).forEach((r) => conversation(main, r, true));
     if (!model.rows.length) node(main, 'p', 'No recent conversations.');
-    node(main, 'p', 'Use the link icon on a project to add Antigravity CLI history.');
   }
   model.issues.forEach((text) => node(main, 'p', text));
   if (focused)
     [...main.querySelectorAll('button')].find((b) => b.title === focused)?.focus({ preventScroll: true });
-  main.scrollTop = pos;
+  main.parentElement.scrollTop = pos;
 }
 input.oninput = render;
 window.addEventListener('message', ({ data }) => {
   if (data.search) {
-    input.focus();
-    input.select();
+    search(true);
     return;
   }
   model = data;

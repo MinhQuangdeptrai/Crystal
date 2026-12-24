@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'nonce-%nonce%'; font-src %source%; script-src 'nonce-%nonce%'; img-src %source%"
+    />
+    <style nonce="%nonce%">
+      @font-face {
+        font-family: codicon;
+        src: url('%font%') format('truetype');
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 0 4% 16px;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        background: var(--vscode-editor-background);
+        color: var(--vscode-foreground);
+        font: var(--vscode-font-size) var(--vscode-font-family);
+      }
+      main {
+        flex: 1;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        min-height: 126px;
+        text-align: center;
+      }
+      img {
+        width: 46px;
+        height: 46px;
+      }
+      h1 {
+        font-weight: 500;
+        letter-spacing: -0.025em;
+        font-size: clamp(21px, 3vw, 29px);
+        margin: 16px 0;
+      }
+      section {
+        width: min(100%, 738px);
+        align-self: center;
+      }
+      header,
+      footer,
+      button {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      header {
+        border-radius: 15px 15px 0 0;
+        background: color-mix(in srgb, var(--vscode-foreground) 7%, var(--vscode-editor-background));
+        margin: 0 13px;
+        padding: 4px 11px 9px;
+        color: var(--vscode-descriptionForeground);
+      }
+      i {
+        font: 16px codicon;
+      }
+      button,
+      textarea,
+      select {
+        color: inherit;
+        font: inherit;
+        background: transparent;
+        border: 0;
+        min-width: 0;
+      }
+      button,
+      select {
+        cursor: pointer;
+        padding: 6px 8px;
+        border-radius: 7px;
+      }
+      button:hover,
+      select:hover {
+        background: var(--vscode-list-hoverBackground);
+      }
+      option {
+        background: var(--vscode-dropdown-background);
+        color: var(--vscode-dropdown-foreground);
+      }
+      button:focus-visible,
+      select:focus-visible {
+        outline: 1px solid var(--vscode-focusBorder);
+      }
+      #folder {
+        max-width: 64%;
+        color: var(--vscode-foreground);
+      }
+      #project {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      article {
+        position: relative;
+        margin-top: -5px;
+        border-radius: 19px;
+        background: color-mix(in srgb, var(--vscode-foreground) 11%, var(--vscode-editor-background));
+        border: 1px solid
+          var(--vscode-widget-border, color-mix(in srgb, var(--vscode-foreground) 15%, transparent));
+        padding: 10px;
+      }
+      article:focus-within {
+        border-color: var(--vscode-focusBorder);
+      }
+      textarea {
+        display: block;
+        width: 100%;
+        resize: none;
+        min-height: 54px;
+        max-height: 28vh;
+        field-sizing: content;
+        padding: 4px 6px 8px;
+        outline: none;
+        font-size: 1.07em;
+      }
+      textarea::placeholder {
+        color: var(--vscode-descriptionForeground);
+      }
+      footer {
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      #launch {
+        background: var(--vscode-button-background);
+        color: var(--vscode-button-foreground);
+        padding: 7px 13px;
+        border-radius: 18px;
+        font-weight: 500;
+      }
+      #launch:hover {
+        background: var(--vscode-button-hoverBackground);
+      }
+      #hint {
+        font-size: 0.91em;
+        color: var(--vscode-descriptionForeground);
+        text-align: center;
+        min-height: 1.5em;
+        margin: 7px 0 0;
+      }
+      @media (max-width: 410px) {
+        #computer {
+          display: none;
+        }
+        #folder {
+          max-width: 95%;
+        }
+        footer {
+          gap: 2px;
+        }
+      }
+      @media (max-height: 360px) {
+        main {
+          display: none;
+        }
+        body {
+          justify-content: flex-end;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="%logo%" alt="Crystal" />
+      <h1>What should we build?</h1>
+    </main>
+    <section>
+      <header>
+        <i aria-hidden="true">&#xea7a;</i><span id="computer">This computer</span>
+        <button id="folder">
+          <i aria-hidden="true">&#xeaf7;</i><span id="project">Choose project</span>
+        </button>
+      </header>
+      <article>
+        <textarea
+          maxlength="24000"
+          aria-label="Draft for the agent"
+          placeholder="Describe what you want to build…"
+          spellcheck="false"
+        ></textarea>
+        <footer>
+          <select id="agent" aria-label="Coding agent">
+            <option value="claude">Claude Code</option>
+            <option value="antigravity">Antigravity</option>
+          </select>
+          <button id="launch"><span>Open chat</span><i aria-hidden="true">&#xeaa1;</i></button>
+        </footer>
+      </article>
+      <p id="hint" role="status"></p>
+    </section>
+    <script nonce="%nonce%">
+      const host = acquireVsCodeApi();
+      const draft = document.querySelector('textarea');
+      const launch = document.querySelector('#launch');
+      const hint = document.querySelector('#hint');
+      const project = document.querySelector('#project');
+      const folder = document.querySelector('#folder');
+      const agent = document.querySelector('#agent');
+      let cli = false;
+      function update() {
+        const hasText = !!draft.value.trim();
+        launch.firstChild.textContent = hasText ? 'Copy & open' : cli ? 'Open CLI' : 'Open chat';
+        hint.textContent = hasText
+          ? 'Copies your draft. Paste it in ' + agent.selectedOptions[0].textContent + ' to send.'
+          : cli
+            ? 'CLI · Auto Edits on'
+            : '';
+      }
+      agent.onchange = draft.oninput = update;
+      folder.onclick = () => host.postMessage({ action: 'choose' });
+      launch.onclick = () => {
+        if (launch.disabled) return;
+        launch.disabled = true;
+        host.postMessage({ action: 'launch', agent: agent.value, draft: draft.value });
+      };
+      window.addEventListener('message', ({ data }) => {
+        launch.disabled = false;
+        if (data.project) {
+          project.textContent = data.project;
+          folder.title = data.dir;
+        }
+        cli = data.cli;
+        update();
+        if (data.notice) hint.textContent = data.notice;
+      });
+      host.postMessage({ action: 'ready' });
+    </script>
+  </body>
+</html>

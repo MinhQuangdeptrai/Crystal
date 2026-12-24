@@ -1,5 +1,7 @@
 # Crystal task board
 
+**c-9 · PARTIAL** Vibe workspace components verified headlessly. Native desktop review and M7-A user sign-off remain open.
+
 **c-7 · PARTIAL** Auto Edits for CLI launches. Desktop and live model tests pending. No universal approval switch for the two official extension chats.
 
 **Browser Agents · PARTIAL** [Verify the desktop bridge and official MCP clients](BROWSER_AGENTS.md). Keep vendor approval policies unchanged.
