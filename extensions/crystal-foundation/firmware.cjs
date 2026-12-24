@@ -1,7 +1,7 @@
 'use strict';
 const path = require('node:path'),
   fs = require('node:fs');
-const { run } = require('./arduino.cjs');
+const { run, list } = require('./arduino.cjs');
 const { secret } = require('./brain/scope.cjs');
 const portPattern = /^COM[1-9]\d{0,3}$/;
 function target(config) {
@@ -26,23 +26,24 @@ function sketch(root, file) {
   return full;
 }
 async function devices() {
-  const { detected_ports = [] } = await run(['board', 'list']);
-  return detected_ports
-    .filter((p) => p.port.protocol === 'serial' && portPattern.test(p.port.address))
+  return list((await run(['board', 'list']))?.detected_ports)
+    .filter((p) => p.port?.protocol === 'serial' && portPattern.test(p.port.address))
     .map((p) => ({
       port: p.port.address,
-      boards: (p.matching_boards || []).map((b) => ({ name: b.name, fqbn: b.fqbn })),
+      boards: list(p.matching_boards).map((b) => ({ name: b.name, fqbn: b.fqbn })),
     }));
 }
 async function libraries() {
-  return (await run(['lib', 'list'])).installed_libraries.map(({ library: l }) => ({
+  return list((await run(['lib', 'list']))?.installed_libraries).filter(row=>row.library?.name).map(({ library: l }) => ({
     name: l.name,
     version: l.version,
   }));
 }
 async function details(config) {
-  const data = await run(['board', 'details', '-b', target(config)]);
-  if (data.fqbn?.split(':').slice(0, 3).join(':') !== config.fqbn) throw Error('Board package missing');
+  const board = target(config);
+  const data = await run(['board', 'details', '-b', board]).catch(()=>null);
+  if (data?.fqbn?.split(':').slice(0, 3).join(':') !== config.fqbn)
+    throw Error('Board unavailable. Check Board Manager, then reselect your board and options.');
   return data;
 }
 function diagnostics(output) {
@@ -94,7 +95,7 @@ async function compile(root, config, log = () => {}, signal, output) {
     );
     success = result.success === true;
     append([result.compiler_out, result.compiler_err, result.error].filter(Boolean).join('\n'));
-    used = (result.builder_result?.used_libraries || []).map((l) => ({ name: l.name, version: l.version }));
+    used = list(result.builder_result?.used_libraries).map((l) => ({ name: l.name, version: l.version }));
   } catch (e) {
     if (signal?.aborted) throw e;
     success = false;

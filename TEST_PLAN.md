@@ -1,5 +1,9 @@
 # Crystal test plan
 
+## c-13 acceptance
+
+Follow [c-13 verification](C13_REPORT.md). Require both pinned runtime pairs, all 45 existing tests plus first-run regressions, real desktop evidence and independent live vendor results. Keep Browser MCP distinct from manual browser navigation. Do not substitute Bluetooth for a physical board.
+
 ## M9 snapshots
 
 Run [M9 regression](M9_REPORT.md) and use the desktop sequence in [handoff](HANDOFF.md) when permitted. Include an uncommitted baseline, a deletion, a new file and a conflicting later edit. Compare restored bytes and Git index. Confirm dirty buffers block rollback and undo restores the prior change.

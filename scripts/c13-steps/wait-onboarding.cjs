@@ -1,0 +1,1 @@
+module.exports=async({app,page,L,key,wait,cmd,shot,frame,click,quick,pick,info,size,root,base,assert,fs,path})=>{for(let i=0;i<45;i++){for(const f of page.frames())if(await f.locator('[aria-label="New Conversation"]:visible').count()&&!await f.getByText('Continue',{exact:true}).count())return 'onboarding closed';await wait(1000)}return 'still pending'}

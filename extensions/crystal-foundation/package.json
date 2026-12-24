@@ -2,7 +2,7 @@
   "name": "crystal-foundation",
   "displayName": "Crystal Foundation",
   "description": "Crystal workspaces, local project intelligence and workbench diagnostics.",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "enabledApiProposals": ["browser"],
   "publisher": "crystal",
   "license": "MIT",

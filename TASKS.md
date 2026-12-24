@@ -1,5 +1,9 @@
 # Crystal task board
 
+## c-13 stabilization
+
+The [acceptance ledger](C13_REPORT.md) supersedes older unverified M8 and M9 desktop entries only for the specific cases exercised. Keep hardware, signing and distribution gates open. Use [current-candidate.json](release/current-candidate.json) for the private portable package.
+
 ## M9 · c-12 · PARTIAL
 
 - [x] Local snapshots, handoff scans, historical diff, individual and group restore, inverse entries and automated checks.

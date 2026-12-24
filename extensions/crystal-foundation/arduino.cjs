@@ -60,11 +60,26 @@ async function setup() {
   if (fs.readFileSync(config, 'utf8') !== settings) throw Error('Unexpected managed CLI configuration');
   return bin;
 }
-let ready;
+let ready, verifiedStamp;
+function stamp(file) {
+  try {
+    const s = fs.statSync(file);
+    return [s.size,s.mtimeMs,s.ctimeMs].join('/');
+  } catch { return ''; }
+}
 async function run(args, json = true, log = () => {}, signal) {
-  const bin = await (ready ??= setup().catch((err) => {
+  if (ready) {
+    const pending = ready;
+    const file = await pending;
+    if (ready === pending && verifiedStamp !== stamp(file)+'|'+stamp(config)) ready = null;
+  }
+  const bin = await (ready ??= setup().then(file=>{
+    verifiedStamp = stamp(file)+'|'+stamp(config);
+    return file;
+  }).catch((err) => {
     ready = null;
-    throw err;
+    throw Error('Arduino CLI unavailable. Check the network and use Tools → Setup / refresh indexes. ' +
+      (err.message.includes('configuration') ? 'Existing configuration was preserved.' : ''));
   }));
   return new Promise((resolve, reject) => {
     const child = spawn(bin, [...args, '--config-file', config, ...(json ? ['--json'] : [])], {
@@ -90,7 +105,10 @@ async function run(args, json = true, log = () => {}, signal) {
       stderr = (stderr + text).slice(-32768);
       log(text);
     });
-    child.once('error', reject);
+    child.once('error', (error) => {
+      ready = null;
+      reject(error);
+    });
     child.once('close', (code) => {
       if (overflow) return reject(Error('CLI output exceeded limit. Narrow the search.'));
       if (code !== 0 && json && args[0] === 'compile') {
@@ -119,4 +137,10 @@ async function drivers() {
   });
   return stdout.trim() ? [JSON.parse(stdout)].flat() : [];
 }
-module.exports = { home, detect, setup, run, esp, drivers };
+// CLI 1.6.1 omits empty repeated fields, notably boards in listall.
+function list(value) {
+  if (value == null) return [];
+  if (!Array.isArray(value)) throw Error('Incomplete Arduino data. Use Tools → Setup / refresh indexes.');
+  return value.filter(item => item && typeof item === 'object');
+}
+module.exports = { home, detect, setup, run, esp, drivers, list };

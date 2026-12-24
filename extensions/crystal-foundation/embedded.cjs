@@ -2,7 +2,7 @@
 const fs = require('node:fs'),
   path = require('node:path'),
   crypto = require('node:crypto');
-const { run, setup, home, drivers } = require('./arduino.cjs');
+const { run, setup, home, drivers, list } = require('./arduino.cjs');
 const fw = require('./firmware.cjs'),
   manager = require('./embedded-manager.cjs'),
   serial = require('./serial.cjs');
@@ -128,7 +128,7 @@ function install(context) {
   async function selectPort() {
     if (connection) throw Error('Disconnect the monitor before changing ports.');
     devices = await fw.devices();
-    if (!devices.length) throw Error('No serial devices. Check USB connection and driver.');
+    if (!devices.length) return void w.showInformationMessage('No serial devices. Connect a USB board to upload. Verify works without a port.');
     const pick = await w.showQuickPick(
       devices.map((d) => ({
         label: d.port,
@@ -365,9 +365,11 @@ function install(context) {
     drivers: async () => {
       out.show(true);
       out.appendLine('Windows serial and USB issues · ' + JSON.stringify(await drivers()));
-      const boards = (await run(['board', 'listall'])).boards;
-      for (const p of (await run(['core', 'list'])).platforms) {
-        const fqbn = boards.find((b) => b.fqbn.startsWith(p.id + ':'))?.fqbn;
+      const boards = list((await run(['board', 'listall']))?.boards);
+      const platforms = list((await run(['core', 'list']))?.platforms);
+      if (!platforms.length) out.appendLine('No platforms installed. Open Board Manager → Search and install.');
+      for (const p of platforms) {
+        const fqbn = boards.find((b) => b.fqbn?.startsWith(p.id + ':'))?.fqbn;
         if (!fqbn) {
           out.appendLine('No available board for ' + p.id);
           continue;

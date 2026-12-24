@@ -2,6 +2,12 @@
 
 ## Current checkpoint
 
+**c-13 stabilization · PARTIAL**. Read [current candidate](release/current-candidate.json) and [engineering report](C13_REPORT.md) before selecting a package. Use the manifest executable and `pwsh -NoProfile -File scripts/c13-verify.ps1 -Restore`. C: browser cache showed SideBySide launch failures. The verified runtime is in the isolated project cache. The earlier c-13-preflight directory is forensic evidence only. No new milestone is authorized.
+
+One Claude turn consumed and verified. The Browser protocol test passed after manual consent. Do not repeat those. Antigravity onboarding in the isolated SketchLab profile requires the user's privacy choice. No Antigravity submission yet. Check the receipt and latest UI before sending. Preserve the user's choices and never retry an uncertain submission. The UI driver exits after 30 minutes. If restarting, select Probe.ino and Verify again for fresh diagnostics. Keep the existing workspace-specific grants isolated in the test profile.
+
+## Previous c-12 checkpoint
+
 **M9 c-12 · PARTIAL**. [Snapshots report](M9_REPORT.md). 45 automated checks passed. Use c-13 or later for new stages. When visible testing and separate model requests are authorized, open a disposable trusted project, wait for the tracked count, make one change per official agent, inspect Before and After and roll back from the editor and timestamp. Verify bytes, inverse entries and persistence after reopening. Never attribute a batch to a vendor solely by its timestamp.
 
 **M8 c-11 · PARTIAL**. Use [Arduino Activity Bar update](M8_REPORT.md) in place of c-10. Check the infinity icon from Developer and Vibe when desktop testing is permitted, then verify saved sketch reopening and Output. 42 automated tests passed. Preserve c-11 and stage future work in c-12 or later.

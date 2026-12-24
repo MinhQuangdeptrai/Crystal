@@ -1,5 +1,5 @@
 'use strict';
-const { run } = require('./arduino.cjs');
+const { run, list } = require('./arduino.cjs');
 const fw = require('./firmware.cjs');
 async function manage(kind, ui, exec) {
   const core = kind === 'core';
@@ -15,9 +15,9 @@ async function manage(kind, ui, exec) {
   let name, releases, version, op;
   if (task.startsWith('Installed')) {
     const installed = core
-      ? (await run(['core', 'list'])).platforms.map((p) => ({ name: p.id, version: p.installed_version }))
+      ? list((await run(['core', 'list']))?.platforms).map((p) => ({ name: p.id, version: p.installed_version }))
       : await fw.libraries();
-    if (!installed.length) return ui.showInformationMessage('No installed packages.');
+    if (!installed.length) return void ui.showInformationMessage('No installed packages. Choose ' + title + ' → Search and install.');
     const pick = await choose(
       installed.map((l) => ({ label: l.name, description: l.version })),
       'Installed',
@@ -36,18 +36,20 @@ async function manage(kind, ui, exec) {
       }));
     if (!term || term.startsWith('-')) return;
     const data = await run([kind, 'search', term]);
-    const items = (core ? data.platforms : data.libraries) || [];
+    const items = list(core ? data?.platforms : data?.libraries);
     const choices = items.map((p) => ({
       label: core ? p.id : p.name,
       description: core ? p.latest_version : p.latest?.version,
       releases: p.releases,
     }));
     if (!choices.length)
-      return ui.showInformationMessage('No matches. Refresh the index or narrow the query.');
+      return void ui.showInformationMessage('No matches. Refresh the index or narrow the query.');
     const choice = name ? choices.find((x) => x.label === name) : await choose(choices, 'Search results');
     if (!choice) return;
     name = choice.label;
     releases = choice.releases;
+    if (!releases || !Object.keys(releases).length)
+      return void ui.showInformationMessage('No versions available. Refresh the index and try again.');
     version =
       op === 'Update to latest'
         ? choice.description
@@ -73,8 +75,11 @@ async function manage(kind, ui, exec) {
     await exec(args);
 }
 async function selectBoard(ui) {
-  const { boards } = await run(['board', 'listall']);
-  if (!boards.length) return ui.showInformationMessage('Install a platform in Board Manager first.');
+  const boards = list((await run(['board', 'listall']))?.boards).filter(b=>b.name && b.fqbn);
+  if (!boards.length) {
+    void ui.showInformationMessage('No boards installed. Open Board Manager → Search and install → avr or esp32.');
+    return;
+  }
   const entry = await ui.showQuickPick(
     boards.map((b) => ({ label: b.name, description: b.fqbn })),
     { title: 'Select board', matchOnDescription: true },
@@ -82,8 +87,9 @@ async function selectBoard(ui) {
   if (entry) return { fqbn: entry.description, board: entry.label, options: {} };
 }
 async function options(ui, config) {
-  const { config_options = [] } = await fw.details(config);
-  if (!config_options.length) return ui.showInformationMessage('This board has no configurable options.');
+  const config_options = list((await fw.details(config))?.config_options)
+    .map(opt=>({...opt,values:list(opt.values)})).filter(opt=>opt.values.length);
+  if (!config_options.length) return void ui.showInformationMessage('This board has no configurable options.');
   const pick = await ui.showQuickPick(
     config_options.map((opt) => ({
       label: opt.option_label,

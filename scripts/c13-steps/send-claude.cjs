@@ -1,0 +1,22 @@
+module.exports = async ({ app, page, L, root, base, assert, fs, path }) => {
+  const vendor = 'claude';
+  const { get, state, clean } = require('../m3-live.cjs');
+  const { f, box } = await get(page, vendor);
+  const s = await state(page, vendor);
+  assert.ok(!s.busy && !s.draft && !s.pending && !(await L('.monaco-dialog-box:visible').count()));
+  assert.ok(!/sign in to|log in to|previous session/i.test(s.text));
+  const file = path.join(root, 'Probe/Probe.ino');
+  const token = fs.readFileSync(file, 'utf8').match(/broken_[a-f0-9]+/)[0];
+  assert.ok((await L('.part.panel').innerText()).includes(token));
+  const text =
+    'Crystal firmware acceptance. In this disposable workspace use crystal_brain MCP firmware_configuration, installed_libraries and compiler_diagnostics. Read Probe/Probe.ino. Report the exact failed symbol, board FQBN, first installed library and version. Fix only that file by replacing the undefined call with pinMode(13, OUTPUT); and add the comment // claude c13. Save, then call crystal_brain compile_firmware once and report actual success or failure. If a required tool is unavailable stop and identify it. No shell, uploads, serial, unrelated files or other tools except discovery, sketch read/edit and the requested MCP calls. Respect all approvals.';
+  await box.focus();
+  await page.keyboard.insertText(text);
+  const button = f.getByRole('button', { name: 'Send message', exact: true });
+  await button.focus();
+  assert.ok(clean(await box.innerText()) === text && (await button.isEnabled()));
+  const receipt = { vendor, at: Date.now(), token, pid: app.process().pid };
+  fs.writeFileSync(path.join(base, vendor + '.reserved'), JSON.stringify(receipt), { flag: 'wx' });
+  await button.press('Space');
+  return receipt;
+};

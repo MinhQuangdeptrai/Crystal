@@ -1,0 +1,63 @@
+c-12 delta verified 5 files
+playwright 1.61.1 chromium 1228 149.0.7827.55
+playwright 1.61.1 chromium-headless-shell 1228 149.0.7827.55
+playwright-core 1.61.0-alpha-2026-06-04 chromium 1226 149.0.7827.22
+playwright-core 1.61.0-alpha-2026-06-04 chromium-headless-shell 1226 149.0.7827.22
+Verified candidate payload files 2883
+✔ one click toggles CLI edits without a prompt, resets on folder change and never persists consent (6.5673ms)
+✔ claude launch and resume only pass the explicit edit preset (4273.2767ms)
+✔ antigravity launch and resume only pass the explicit edit preset (2536.3169ms)
+✔ Only fixed browser tools and bounded arguments are accepted (1.502ms)
+✔ Declined actions cannot open a tab or access another tab (0.4565ms)
+✔ claude project MCP stdio → headless CDP → revoke (2917.7073ms)
+✔ antigravity project MCP stdio → headless CDP → revoke (3384.1468ms)
+✔ c13 omitted and null inventories, damaged responses (1.022ms)
+✔ c13 unavailable and partial CLI fail safely then recover offline (4355.2752ms)
+✔ c13 real CLI first run without platforms or libraries, no identified board (3572.244ms)
+✔ cold, warm, offline reconciliation, bounded single edit and rename (4948.3927ms)
+✔ symbol provenance, resolved imports, overview and size bounds (737.9004ms)
+✔ notes persist, require review, expire and retain provenance (1817.1864ms)
+✔ Git branches, detached HEAD, worktrees, independent roots (3152.0771ms)
+✔ ignore, sensitive values, configured patterns, traversal and links (708.7174ms)
+✔ plain folder ignore rules and branch-independent workspace identity (523.3091ms)
+✔ concurrent workers with separate SQLite connections and forced interruption (1981.3028ms)
+✔ two real stdio clients share read-only results through the scoped pipe (767.6473ms)
+✔ sensitive replacement removes previously resolved links and content (1401.1782ms)
+✔ bounded work, byte budgets, resource counters and a busy reader (994.0148ms)
+✔ native adapter contracts, no unrelated prompt logging, bounded verified data, restart, changed evidence (4836.5939ms)
+✔ opt-in embedded MCP stdio for both agents, real library inventory and unverified fixes (7218.9824ms)
+✔ real stdio proposal is never trusted without review, unsupported mutations rejected (785.86ms)
+✔ MCP only registers one read-only tool without hook or rule changes (699.65ms)
+✔ explicit configuration, native names, vendor merge and path boundaries (151.5338ms)
+Crystal Brain operation failed deliver Error undefined undefined     at Brain.guard
+✔ preserve preexisting GEMINI rules and fail closed across branch switch (1378.978ms)
+✔ modular rule collisions and user edits survive grant and revocation (69.0459ms)
+✔ manual preview needs no grants and rechecks evidence before copying (630.8782ms)
+✔ Inspector historical counts agree with the archived blinded receipts (0.9864ms)
+✔ geometry restoration never merges existing groups or recreates closed ones (0.8542ms)
+✔ both workspace surfaces and the explicit attachment command are contributed (2.1183ms)
+✔ the project creator rejects paths and reserved Windows file names (0.7929ms)
+✔ changed-file counts preserve file names and identify binary changes (0.8561ms)
+✔ open local preview accepts only explicit loopback HTTP and HTTPS addresses (4.1211ms)
+✔ usage counts only bounded completed MCP results and filters by scope and window (2.4318ms)
+✔ provider reporting never projects local counts into costs or tokens (98.8916ms)
+✔ Arduino sidebar toolbar dispatch, project gate and narrow layout (3047.6897ms)
+✔ SIMULATED serial stream is bounded and line-oriented (72.6873ms)
+✔ project config survives state serialization without leaking into another folder (1.2441ms)
+✔ Brain indexes sketches, includes, C++ and hardware metadata (2.6512ms)
+✔ embedded contract has no hardware-write operation or arbitrary build arguments (0.2364ms)
+✔ SIMULATED serial webview filters, pauses, resumes and requests bounded exports (1817.7346ms)
+✔ M9 real Git worktree preserves pre-existing uncommitted edits, groups changes and supports inverse rollback (2081.0608ms)
+✔ M9 plain folder restart, exclusions, invalid text, hard links and expired snapshots (1303.2504ms)
+✔ M9 host harness, real worker and external write, native diff arguments and inline rollback (2720.8339ms)
+✔ Claude metadata is scoped to the exact directory and strips unrelated fields (2.7336ms)
+✔ CLI columns preserve activity and title but never assume workspace ownership (2.4623ms)
+✔ resume rejects cross-project bindings, malformed IDs and unknown providers (0.2927ms)
+ℹ tests 48
+ℹ suites 0
+ℹ pass 48
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17156.656

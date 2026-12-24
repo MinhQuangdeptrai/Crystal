@@ -1,0 +1,1 @@
+module.exports=async({app,page,L,key,wait,cmd,shot,frame,click,quick,pick,info,size,root,base,assert,fs,path})=>{const side=await L('.part.sidebar').boundingBox();const sas=await L('.monaco-sash.vertical:not(.disabled)').evaluateAll(a=>a.map(e=>e.getBoundingClientRect().x));if(Math.abs(sas[0]-side.x-side.width)<8)return size(490);return {side,sas}}
