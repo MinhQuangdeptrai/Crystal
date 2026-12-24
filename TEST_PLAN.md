@@ -1,5 +1,11 @@
 # Crystal test plan
 
+## Embedded gates
+
+Run the [M8 reproduction commands](M8_REPORT.md) against a verified private stage. Record CLI, cores, library versions, build artifacts and intentional error locations. Keep simulated serial results separate from hardware evidence. Scripted host state reload and MCP adapters cover integration logic only.
+
+Desktop acceptance requires actual layout transitions and restart persistence. Hardware acceptance requires an identified board, driver and matching port, canceled and approved upload paths, disconnect and contention handling, known serial output, confirmed safe input and exported log and plot comparison. Never flash without approval. Vendor acceptance requires authorized real sessions with correlated requests and results per agent. Check denial and revocation separately.
+
 ## Test setup and evidence
 
 Start from the pinned Code - OSS submodule and record the Git commit, Windows build, tool versions, package identities and checksums, agent extension versions, and configuration mode. Use separate audit user-data and extension directories under `.crystal-local`, with disposable fixture repositories. Use synthetic markers for indexing and secret tests. Keep real-agent transcripts local and emit only sanitized evidence.

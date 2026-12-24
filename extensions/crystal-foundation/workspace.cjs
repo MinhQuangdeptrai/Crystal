@@ -84,7 +84,8 @@ function install(context, inspector) {
   async function display(mode) {
     const vibe = mode === 'vibe';
     await execute('setContext', 'crystal.vibeMode', vibe);
-    bar.text = vibe ? '$(sparkle) Vibe Mode' : '$(code) Developer Mode';
+    await execute('setContext','crystal.embeddedMode',mode==='embedded');
+    bar.text = vibe ? '$(sparkle) Vibe Mode' : mode==='embedded'?'$(circuit-board) Embedded Mode':'$(code) Developer Mode';
     bar.tooltip = 'Switch Crystal workspace mode';
     bar.show();
   }
@@ -131,6 +132,7 @@ function install(context, inspector) {
   });
 
   async function focus(mode) {
+    if(mode==='embedded')return execute('crystal.embedded.focus');
     if (mode === 'vibe') {
       await execute('workbench.action.closeAuxiliaryBar');
       await execute('crystal.sessions.focus');
@@ -147,6 +149,7 @@ function install(context, inspector) {
     try {
       const prior = state.mode;
       if (mode === prior) {
+        if(mode==='embedded')await focus(mode);
         if (mode === 'vibe') await execute('crystal.sessions.focus');
 
         return;
@@ -176,11 +179,16 @@ function install(context, inspector) {
   }
   register('vibe', () => switchMode('vibe'));
   register('developer', () => switchMode('developer'));
-  register('switch', () => switchMode(state.mode === 'vibe' ? 'developer' : 'vibe'));
+  register('embedded',()=>switchMode('embedded'));
+  register('switch', async()=>{
+    const choice=await window.showQuickPick(['Vibe','Developer','Embedded'],{title:'Crystal workspace mode'});
+    if(choice)await switchMode(choice.toLowerCase());
+  });
   // The workbench may restore its sidebar before the extension sets the view's when-clause.
   const restoreNavigation = state.mode === 'vibe' && context.workspaceState.get(viewKey, true);
   return display(state.mode).then(async () => {
     await handoff();
+    if(state.mode==='embedded')await focus('embedded');
     if (restoreNavigation && state.mode === 'vibe') await execute('crystal.sessions.focus');
     if (state.mode === 'vibe' && !previousState) {
       await focus('vibe');

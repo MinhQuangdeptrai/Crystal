@@ -1,5 +1,13 @@
 # Crystal architecture
 
+## Embedded development
+
+Foundation contributes Embedded Mode alongside Vibe and Developer. `embedded.cjs` coordinates the native view, discovery, project selection, Problems and build output. One trusted local folder scopes project settings in workspaceState. `embedded-manager.cjs` manages board and library packages shared across Crystal projects. `arduino.cjs` runs the verified CLI directly with isolated data, cache, downloads and sketchbook under `%LOCALAPPDATA%\Crystal\Arduino`. See [M8](M8_REPORT.md) for pins and index sources.
+
+Builds use the selected sketch, FQBN and board options. Dependency snapshots and diagnostic proposals describe historical builds. Users review them before verification in Brain. Upload requires a fresh build, port checks, a disconnected monitor and confirmation. The hidden PowerShell serial helper owns the port during a connection. The monitor and plot share bounded history. Connecting can reset a device and every manual line requires confirmation.
+
+The existing Brain stdio transport offers an opt-in Embedded grant per project and vendor. It exposes board discovery, firmware settings, libraries, diagnostics, compile, shared serial excerpts and fix proposals. Compile, sharing and proposals require interactive approval. The interface provides no upload, arbitrary shell or serial write tool. Neither metadata nor successful compilation establishes physical wiring.
+
 ## Crystal 0.2 Alpha experience
 
 Crystal Home and Usage are first-party editor webviews. They render packaged assets with a restrictive Content Security Policy and use fixed, user-initiated actions. The Vibe navigation, Context Inspector and workbench retain native focus, sizing and tab persistence. Fresh profiles open in Vibe. Earlier workspace mode selections still load from the same workspace state. The initial auxiliary bar closes once when empty. Developer Mode remains available from the status bar and command palette. Built-in AI chat is off by default and stays configurable through the upstream setting.

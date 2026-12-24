@@ -1,5 +1,12 @@
 # Crystal task board
 
+## M8 · c-10 · PARTIAL
+
+- [x] Managed Arduino CLI, package and library operations, Uno and ESP32 builds and compiler errors. [Evidence](M8_REPORT.md)
+- [x] Embedded view, bounded serial components, Brain indexing, opt-in MCP tools and automated regression suite.
+- [ ] Verify native mode transitions, desktop persistence and real agent calls.
+- [ ] Validate physical upload, USB, monitor, contention and plotting with authorized test hardware. See [handoff](HANDOFF.md).
+
 M7 closed for private scope by user approval of c-9. Earlier pending visual approval entries are superseded. Browser agent execution, provider metrics and full layout coverage remain PARTIAL.
 
 **c-9 · PARTIAL** Vibe workspace components verified headlessly. Native desktop review and M7-A user sign-off remain open.

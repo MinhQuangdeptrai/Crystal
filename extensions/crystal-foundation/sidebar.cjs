@@ -312,6 +312,7 @@ function install(context, agents, agentState, openAgent, register, visibility) {
       browser: 'crystal.workspace.browser',
       browserAgents: 'crystal.browser.agents',
       mode: 'crystal.workspace.switch',
+      embedded: 'crystal.workspace.embedded',
       explorer: 'workbench.view.explorer',
     }),
   );

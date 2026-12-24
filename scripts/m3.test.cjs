@@ -7,7 +7,10 @@ const fs = require('node:fs'),
 const { once } = require('node:events');
 const { spawn, execFileSync } = require('node:child_process');
 const { createInterface } = require('node:readline');
-const dir = path.resolve(__dirname, '../extensions/crystal-foundation/brain');
+const dir = path.join(
+  process.env.CRYSTAL_TEST_EXTENSION || path.resolve(__dirname, '../extensions/crystal-foundation'),
+  'brain',
+);
 const { Client } = require(dir + '/client.cjs');
 const { configure } = require(dir + '/configure.cjs');
 const { descriptor, connect, agents } = require(dir + '/integration.cjs');
@@ -40,7 +43,7 @@ function setup(t) {
     await close();
     fs.rmSync(home, { recursive: true, force: true, maxRetries: 4 });
   });
-  const run = async () => {
+  const run = async (embedded) => {
     client = new Client(options);
     const state = await client.call('scan');
     for (const agent of agents) {
@@ -48,6 +51,7 @@ function setup(t) {
         ...options,
         agent,
         client,
+        embedded,
         active: () => active,
         observe: (e) => events.push(e),
       });
@@ -192,6 +196,48 @@ test('native adapter contracts, no unrelated prompt logging, bounded verified da
   assert.equal(s.events.at(-1).event.stale, 1);
   s.stop();
   assert.deepEqual(await s.call('claude'), {});
+});
+test('opt-in embedded MCP stdio for both agents, real library inventory and unverified fixes', async (t) => {
+  const s = setup(t);
+  const firmware = require(path.join(dir, '../firmware.cjs'));
+  fs.writeFileSync(path.join(s.root, 'fixture.ino'), 'void setup(){}\nvoid loop(){}\n');
+  for (const agent of agents)
+    configure({ root: s.root, storage: s.storage, node, agent, enable: true, mcpOnly: true, embedded: true });
+  await s.run(async (root, agent, name) => {
+    assert.equal(root, s.root);
+    if (name === 'installed_libraries') return firmware.libraries();
+    if (name === 'propose_firmware_fix') return { path: 'fixture.ino' };
+    throw Error('Denied');
+  });
+  for (const agent of agents) {
+    const proc = spawn(node, [path.join(dir, 'agent.cjs'), 'mcp', descriptor(s.storage, s.root, agent)], {
+      cwd: s.root,
+      windowsHide: true,
+    });
+    const exit = once(proc, 'exit');
+    const lines = createInterface({ input: proc.stdout })[Symbol.asyncIterator]();
+    let id = 0;
+    async function rpc(method, params = {}) {
+      proc.stdin.write(JSON.stringify({ jsonrpc: '2.0', method, id: ++id, params }) + '\n');
+      return JSON.parse((await lines.next()).value);
+    }
+    try {
+      await rpc('initialize');
+      assert.equal((await rpc('tools/list')).result.tools.length, 8);
+      const call = (name, args = {}) => rpc('tools/call', { name, arguments: args });
+      assert.ok((await call('upload')).error);
+      assert.ok((await call('shared_serial')).result.isError);
+      assert.ok(Array.isArray(JSON.parse((await call('installed_libraries')).result.content[0].text)));
+      const proposal = await call('propose_firmware_fix', { proposal: 'Review loop timing for ' + agent });
+      assert.equal(JSON.parse(proposal.result.content[0].text).reviewRequired, true);
+      assert.ok(
+        (await s.client.call('panel')).notes.some((n) => n.kind === 'firmware' && n.status !== 'verified'),
+      );
+    } finally {
+      proc.stdin.end();
+      await exit;
+    }
+  }
 });
 test('real stdio proposal is never trusted without review, unsupported mutations rejected', async (t) => {
   const s = setup(t);

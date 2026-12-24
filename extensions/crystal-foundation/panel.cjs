@@ -12,7 +12,7 @@ const { types } = require('./brain/store.cjs');
 const { serve } = require('./brain/mcp.cjs');
 const { allowed } = require('./brain/scope.cjs');
 
-function install(context, windowId) {
+function install(context, windowId, embedded) {
   const storage = context.globalStorageUri.fsPath;
   const ws = vscode.workspace,
     ui = vscode.window;
@@ -408,6 +408,14 @@ function install(context, windowId) {
       notify();
     }
   });
+  command('buildRecord', async (s) => {
+    const record=await embedded(fs.realpathSync.native(s.folder.uri.fsPath),'local','build_record',{},()=>valid(s));
+    if(await ui.showWarningMessage('Save this build as an unverified firmware proposal?',{modal:true,detail:record.body},'Save proposal')!=='Save proposal'||!valid(s))return;
+    const fresh=await embedded(fs.realpathSync.native(s.folder.uri.fsPath),'local','build_record',{},()=>valid(s));
+    if(fresh.path!==record.path||fresh.body!==record.body)throw Error('Build changed. Review again.');
+    s.panel=await s.client.call('write',{action:'create',kind:'firmware',origin:'human',body:record.body,paths:[record.path]});
+    notify();
+  });
   command('memory', async (s) => {
     const choice = await ui.showQuickPick(
       [
@@ -466,6 +474,7 @@ function install(context, windowId) {
     const state = (s.agents[agent] = {});
     try {
       const connection = await connect({
+        embedded,
         windowId,
         root: s.folder.uri.fsPath,
         storage,
@@ -606,13 +615,14 @@ function install(context, windowId) {
     if (!choice) return;
     const agent = choice.agent;
     const enable = !fs.existsSync(descriptor(storage, s.folder.uri.fsPath, agent));
-    let mcpOnly = false,
+    let embeddedMode = false, mcpOnly = false,
       fallback = false,
       feedback = false;
     if (enable) {
       const mode = await ui.showQuickPick(
         [
           'Read-only MCP only',
+          'Embedded MCP + Brain',
           'Experimental hook only',
           'Experimental hook and MCP rule',
           'Experimental hook, MCP rule and reviewed proposals',
@@ -620,14 +630,15 @@ function install(context, windowId) {
         { title: 'Select integration mode' },
       );
       if (!mode) return;
-      mcpOnly = mode === 'Read-only MCP only';
+      embeddedMode = mode === 'Embedded MCP + Brain';
+      mcpOnly = mode === 'Read-only MCP only' || embeddedMode;
       fallback = mode.includes('MCP rule');
       feedback = mode.endsWith('proposals');
     }
     const action = enable ? 'Enable' : 'Disable';
     const detail = enable
       ? 'Only this trusted folder, including future visits. Bounded project references may reach the selected provider. ' +
-        (mcpOnly
+        (embeddedMode ? 'Shares board and library inventory, firmware configuration and diagnostics. Builds, serial excerpts and proposals need local review. No hardware writes. ' : mcpOnly
           ? 'Adds a read-only workspace MCP server. Leaves hooks and rules untouched. '
           : 'Experimental project hooks will read the current request locally. Delivery is unverified. ') +
         (fallback
@@ -651,7 +662,7 @@ function install(context, windowId) {
     s.agents[agent]?.connection?.dispose();
     s.agents[agent] = {};
     notify();
-    configure({ root: s.folder.uri.fsPath, storage, agent, node, enable, feedback, fallback, mcpOnly });
+    configure({ root: s.folder.uri.fsPath, storage, agent, node, enable, feedback, fallback, mcpOnly, embedded:embeddedMode });
     await bind(s, agent);
     ui.showInformationMessage('Crystal integration updated. Reload this window and review vendor prompts.');
   });

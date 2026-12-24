@@ -2,7 +2,7 @@
   "name": "crystal-foundation",
   "displayName": "Crystal Foundation",
   "description": "Crystal workspaces, local project intelligence and workbench diagnostics.",
-  "version": "0.6.3",
+  "version": "0.8.0",
   "enabledApiProposals": ["browser"],
   "publisher": "crystal",
   "license": "MIT",
@@ -20,6 +20,7 @@
     }
   },
   "contributes": {
+    "languages": [{ "id":"cpp", "extensions":[".ino",".pde"] }],
     "viewsContainers": {
       "activitybar": [
         {
@@ -33,6 +34,12 @@
       ]
     },
     "commands": [
+      { "command":"crystal.workspace.embedded","category":"Crystal","title":"Embedded Mode","icon":"$(circuit-board)" },
+      { "command":"crystal.embedded.boards","category":"Crystal","title":"Board Manager" },
+      { "command":"crystal.embedded.libraries","category":"Crystal","title":"Library Manager" },
+      { "command":"crystal.embedded.verify","category":"Crystal","title":"Verify Firmware","icon":"$(check)" },
+      { "command":"crystal.embedded.upload","category":"Crystal","title":"Upload Firmware","icon":"$(arrow-up)" },
+      { "command":"crystal.embedded.serial","category":"Crystal","title":"Serial Monitor and Plotter","icon":"$(graph)" },
       { "command": "crystal.workspace.home", "category": "Crystal", "title": "Open Home", "icon": "$(home)" },
       { "command": "crystal.workspace.createProject", "category": "Crystal", "title": "Create Project", "icon": "$(new-folder)" },
       { "command": "crystal.workspace.searchConversations", "category": "Crystal", "title": "Search Conversations", "icon": "$(search)" },
@@ -119,6 +126,7 @@
     },
     "views": {
       "crystal-vibe": [
+        { "id": "crystal.embedded", "name": "Embedded", "when": "crystal.embeddedMode" },
         { "id": "crystal.sessions", "name": "Crystal", "type": "webview", "when": "crystal.vibeMode" }
       ],
       "crystal-review": [
@@ -135,6 +143,9 @@
     },
     "menus": {
       "view/title": [
+        { "command":"crystal.embedded.verify","when":"view == crystal.embedded","group":"navigation@1" },
+        { "command":"crystal.embedded.upload","when":"view == crystal.embedded","group":"navigation@2" },
+        { "command":"crystal.embedded.serial","when":"view == crystal.embedded","group":"navigation@3" },
         { "command": "crystal.review.openSCM", "when": "view == crystal.review", "group": "navigation@0" },
         { "command": "crystal.brain.manual", "when": "view == crystal.contextInspector", "group": "navigation@0" },
         { "command": "crystal.brain.agents", "when": "view == crystal.contextInspector", "group": "navigation@1" },

@@ -27,15 +27,17 @@ function parse(file, source) {
     imports = [],
     entries = [];
   const base = path.basename(file);
-  const kind = /^(agents|claude|contributing|rules|instructions)\.md$/i.test(base)
-    ? 'rules'
-    : /(^|\/)(__tests__|tests?|specs?)\/|[._-](spec|test)\.|^test_/i.test(file)
-      ? 'test'
-      : /\.(mdx?|rst|txt)$/i.test(file)
-        ? 'documentation'
-        : /\.(jsonc?|toml|ya?ml|godot)$|Dockerfile|Makefile/i.test(base)
-          ? 'configuration'
-          : 'source';
+  const kind = /^(platformio\.ini|sketch\.ya?ml|library\.properties|boards\.txt|platform\.txt)$/i.test(base)
+    ? 'configuration'
+    : /^(agents|claude|contributing|rules|instructions)\.md$/i.test(base)
+      ? 'rules'
+      : /(^|\/)(__tests__|tests?|specs?)\/|[._-](spec|test)\.|^test_/i.test(file)
+        ? 'test'
+        : /\.(mdx?|rst|txt)$/i.test(file)
+          ? 'documentation'
+          : /\.(jsonc?|toml|ya?ml|godot)$|Dockerfile|Makefile/i.test(base)
+            ? 'configuration'
+            : 'source';
   const symbol = (name, line, type) => {
     if (name && /^[\p{L}_$][\p{L}_$\d]{0,99}$/u.test(name) && !secret.test(name) && symbols.length < 400)
       symbols.push({ name, line, type });
@@ -75,8 +77,7 @@ function parse(file, source) {
         t.isVariableDeclaration(node)
       )
         symbol(node.name?.text, line(), t.SyntaxKind[node.kind]);
-      if (t.isImportDeclaration(node) || t.isExportDeclaration(node))
-        dep(node.moduleSpecifier?.text, line());
+      if (t.isImportDeclaration(node) || t.isExportDeclaration(node)) dep(node.moduleSpecifier?.text, line());
       if (
         t.isCallExpression(node) &&
         (node.expression.kind === t.SyntaxKind.ImportKeyword || node.expression.text === 'require') &&
@@ -97,6 +98,19 @@ function parse(file, source) {
     const lines = source.split(/\r?\n/);
     for (let i = 0; i < lines.length; i++) {
       const l = lines[i].slice(0, 1500);
+      if (/\.(ino|pde|c|cc|cpp|cxx|h|hh|hxx|hpp)$/i.test(file)) {
+        const include = l.match(/^\s*#\s*include\s*([<"])([^>"]+)[>"]/);
+        if (include) dep((include[1] === '"' ? './' : '') + include[2], i + 1, 'include');
+        const fn = l.match(/^\s*(?:[\w:*&]+\s+)+([\w]+)\s*\([^;]*\)\s*(?:\{|$)/);
+        if (fn) {
+          symbol(fn[1], i + 1, 'function');
+          if (['setup', 'loop'].includes(fn[1])) entries.push('Arduino ' + fn[1]);
+        }
+      }
+      if (/^(sketch\.ya?ml|platformio\.ini|library\.properties)$/i.test(base)) {
+        const m = l.match(/^\s*(?:default_fqbn|fqbn|board|lib_deps|depends)\s*[:=]\s*([\w.:@-]+)/);
+        if (m) dep(m[1].replaceAll(':', '/'), i + 1, 'firmware dependency');
+      }
       if (/\.(gd|py|lua[u]?|ps1)$/.test(file)) {
         const m = l.match(
           /^\s*(?:(?:local|static|async)\s+)?(class_name|func|function|class|def|const|signal|enum)\s+([\w$]+)/i,

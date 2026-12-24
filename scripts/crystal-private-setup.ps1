@@ -1,5 +1,5 @@
 param(
-    [string]$CrystalDirectory = (Join-Path $PSScriptRoot '../.crystal-local/m7/package-c-9'),
+    [string]$CrystalDirectory = (Join-Path $PSScriptRoot '../.crystal-local/m7/package-c-10'),
     [string]$AuthorizedVsixDirectory = (Join-Path $PSScriptRoot '../.crystal-local/vsix'),
     [string]$UserDataDirectory,
     [string]$ExtensionsDirectory,
@@ -13,7 +13,7 @@ $cli = Join-Path $root 'bin/crystal.cmd'
 $product = Get-Content -LiteralPath (Join-Path $root 'resources/app/product.json') -Raw | ConvertFrom-Json
 $extension = Get-Content -LiteralPath (Join-Path $root 'resources/app/extensions/crystal-foundation/package.json') -Raw | ConvertFrom-Json
 if ($product.win32AppUserModelId -ne 'CrystalIDE.Crystal.Alpha02' -or
-    $extension.version -notin @('0.5.1', '0.6.0', '0.6.1', '0.6.2', '0.6.3') -or !(Test-Path -LiteralPath $cli -PathType Leaf)) {
+    $extension.version -notin @('0.5.1', '0.6.0', '0.6.1', '0.6.2', '0.6.3','0.8.0') -or !(Test-Path -LiteralPath $cli -PathType Leaf)) {
     throw 'Select the Crystal native workbench package or its private installation.'
 }
 $pins = @(

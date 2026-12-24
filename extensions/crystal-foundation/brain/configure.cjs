@@ -49,6 +49,7 @@ function configure({
   feedback = false,
   fallback = false,
   mcpOnly = false,
+  embedded = false,
   node,
 }) {
   root = canonical(root);
@@ -71,6 +72,7 @@ function configure({
         feedback,
         fallback,
         mcpOnly,
+        embedded,
         node,
         script: path.join(__dirname, 'agent.cjs'),
       };

@@ -16,7 +16,8 @@ test('geometry restoration never merges existing groups or recreates closed ones
 
 test('both workspace surfaces and the explicit attachment command are contributed', () => {
   const { contributes } = require('../extensions/crystal-foundation/package.json');
-  const views = contributes.views['crystal-vibe'];
+  const views = contributes.views['crystal-vibe'].filter(v=>v.id!=='crystal.embedded');
+  assert.ok(contributes.views['crystal-vibe'].some(v=>v.id==='crystal.embedded'&&v.when==='crystal.embeddedMode'));
   assert.deepEqual(
     views.map((v) => v.id),
     ['crystal.sessions'],

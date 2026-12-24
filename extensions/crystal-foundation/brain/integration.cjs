@@ -58,7 +58,17 @@ function log(storage, event) {
   if (fs.existsSync(file) && fs.statSync(file).size > 262144) fs.truncateSync(file);
   fs.appendFileSync(file, JSON.stringify(event) + '\n', { mode: 0o600 });
 }
-async function connect({ root, storage, agent, client, active, observe, windowId, ready = () => true }) {
+async function connect({
+  root,
+  storage,
+  agent,
+  client,
+  active,
+  observe,
+  windowId,
+  ready = () => true,
+  embedded,
+}) {
   const file = descriptor(storage, root, agent);
   if (!fs.existsSync(file)) return;
   const config = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -86,9 +96,25 @@ async function connect({ root, storage, agent, client, active, observe, windowId
   try {
     for (const mode of ['hook', 'mcp']) {
       if (!live[mode]) continue;
+      const firmware = mode === 'mcp' && config.embedded && embedded && require('../embedded-tools.cjs');
       const run = async (name, args) => {
         const start = performance.now();
         if (!valid()) throw Error('Disconnected');
+        if (firmware && firmware.names.includes(name)) {
+          const result = await embedded(config.root, agent, name, args, valid);
+          if (!valid()) throw Error('Disconnected');
+          if (name !== 'propose_firmware_fix') return result;
+          const panel = await client.call('write', {
+            action: 'create',
+            kind: 'firmware',
+            body: args.proposal,
+            paths: [result.path],
+            origin: 'agent',
+          });
+          if (!valid()) throw Error('Disconnected');
+          observe({ panel, agent });
+          return { status: 'proposal', reviewRequired: true };
+        }
         if (!ready()) throw Error(indexing);
         if (name === 'propose_knowledge') {
           if (Date.now() - lastProposal < 5000) throw Error('Proposal rate limit');
@@ -142,6 +168,14 @@ async function connect({ root, storage, agent, client, active, observe, windowId
         }
       };
       const contract = schema(mode, mode === 'mcp' && config.feedback);
+      if (firmware) {
+        const original = contract.validate;
+        contract.list.push(...firmware.list);
+        contract.validate = (name, args) =>
+          firmware.names.includes(name) ? firmware.validate(name, args) : original(name, args);
+        contract.error =
+          'Embedded operation unavailable, denied or stale. Check the trusted workspace and selected sketch.';
+      }
       if (mode === 'mcp')
         contract.onList = () => {
           if (valid())

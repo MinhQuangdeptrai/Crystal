@@ -138,7 +138,7 @@ function inventory(root, id, patterns, storage) {
     if (
       !ignored.has(p) &&
       allowed(p, patterns) &&
-      /\.(?:[cm]?[jt]sx?|py|gd|tscn|godot|lua[u]?|mdx?|rst|jsonc?|ya?ml|toml|ps1|css|html|go|rs|java|cs|cpp|h|sh|sql|txt)$|(^|\/)(Dockerfile|Makefile)$/i.test(
+      /\.(?:[cm]?[jt]sx?|py|gd|tscn|godot|lua[u]?|mdx?|rst|jsonc?|ya?ml|toml|ps1|css|html|go|rs|java|cs|ino|pde|c|cc|cpp|cxx|h|hpp|hh|hxx|sh|sql|txt)$|(^|\/)(Dockerfile|Makefile|platformio\.ini|library\.properties)$/i.test(
         p,
       )
     )

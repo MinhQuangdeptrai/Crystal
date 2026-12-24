@@ -30,7 +30,8 @@ function activate(context) {
   });
   context.subscriptions.push(output, command);
   const windowId = require('node:crypto').randomUUID();
-  const inspector = require('./panel.cjs').install(context, windowId);
+  const embedded = require('./embedded.cjs').install(context);
+  const inspector = require('./panel.cjs').install(context, windowId, embedded);
   require('./usage.cjs').install(context, windowId);
   return require('./workspace.cjs').install(context, inspector);
 }

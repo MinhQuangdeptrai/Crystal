@@ -9,6 +9,8 @@ const schema = 1;
 const types = [
   'architecture',
   'decision',
+  'hardware',
+  'firmware',
   'convention',
   'issue',
   'resolution',

@@ -29,6 +29,7 @@ const footer = document.querySelector('footer');
 const shortcut = (parent, action, label, icon) => button(parent, label, icon, () => send(action), label);
 for (const [action, label, icon] of [
   ['browser', 'Browser', 0xeb01],
+  ['embedded', 'Embedded', 0xeabe],
   ['brain', 'Project Brain', 0xeace],
   ['review', 'Code Review', 0xeae1],
   ['extensions', 'Extensions', 0xeae6],

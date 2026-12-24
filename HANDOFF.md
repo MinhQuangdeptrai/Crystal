@@ -2,6 +2,14 @@
 
 ## Current checkpoint
 
+**M8 c-10 · PARTIAL**. See [report and reproduction steps](M8_REPORT.md) and [automated results](evidence/m8/regression.txt). Private portable executable at `D:\Crystal\.crystal-local\m7\package-c-10\Crystal.exe`. Close other 0.2 Alpha instances normally before switching builds. Preserve c-6 for pinned Browser launchers. Stage future changes in a new directory.
+
+1. When visible testing is permitted, open one trusted local folder, switch Vibe → Embedded → Developer, save a sketch, select board options, restart and verify restored selection, output and Problems.
+2. With an identified test board, safe wiring and explicit authorization, check the USB driver and port, cancel an upload first, then verify an approved flash, reconnect, serial contention, plot and exports. COM7 and COM8 were Bluetooth devices. Never use either as a presumed board.
+3. With a separate model budget, connect each vendor in a disposable project using Embedded MCP + Brain. Verify discovery, approved compile, diagnostics, reviewed proposal and revocation. Share only an explicitly reviewed serial excerpt. No live vendor coverage in M8.
+
+## Previous private checkpoint
+
 M7 c-9 visually approved and closed for private use. Outstanding browser, metrics and layout checks remain PARTIAL. This supersedes earlier pending sign-off notes.
 
 **c-9 · Vibe UI · PARTIAL**. New chat opens a centered project and provider launcher. A nonempty draft is copied only on Copy & open. Paste in the official agent to send. Existing tabs stay open. The empty editor can show the launcher on Vibe entry. The sidebar places search and primary actions above Projects and Recents. More contains Explorer, Browser Agents and native histories. Keep c-6 for the existing browser launchers.
