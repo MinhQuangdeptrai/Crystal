@@ -1,0 +1,37 @@
+{
+  "utc": "2026-12-24T10:39:13.822198+00:00",
+  "stage": "after",
+  "launcher": 50988,
+  "main": 19592,
+  "host": 16164,
+  "versions": {
+    "anthropic.claude-code": "2.1.358",
+    "google.google-antigravity": "1.14.0"
+  },
+  "checks": {
+    "startup": true,
+    "isolatedWorkspace": true,
+    "databaseIntegrity": true,
+    "liveExtensionHost": true,
+    "trustedFixture": true,
+    "diagnostics": true,
+    "oldProcessesExited": true,
+    "layoutPersisted": true,
+    "noHostErrors": true,
+    "pinnedVendors": true,
+    "sameRecord": true,
+    "claude.active": true,
+    "claude.discovered": true,
+    "claude.mcp": true,
+    "claude.edit": true,
+    "claude.reply": true,
+    "gatewayPeer": true,
+    "claude.continuity": true,
+    "antigravity.active": true,
+    "antigravity.discovered": true,
+    "antigravity.mcp": true,
+    "antigravity.edit": true,
+    "antigravity.reply": true,
+    "antigravity.continuity": true
+  }
+}

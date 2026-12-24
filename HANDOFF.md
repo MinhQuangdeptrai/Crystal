@@ -2,17 +2,17 @@
 
 ## Current checkpoint
 
-- **Milestone** M1 partially verified. The approved Crystal.exe has verified Workspace Trust, editor, Git/Source Control, integrated terminal, debugger, layout, registry, first-party diagnostics and isolated storage behavior.
-- **Crystal revision** Branch `m1-branding`, based on `m0-final`. The evidence checkpoint for the completed M1 checks is `m1-foundation-partial`. The M0 baseline remains on `main`.
+- **Milestone** M1 foundation verified. The approved Crystal.exe has verified Workspace Trust, editor, Git/Source Control, integrated terminal, debugger, layout, registry, first-party diagnostics and isolated storage behavior.
+- **Crystal revision** Branch `m1-branding`, based on `m0-final`. The final M1 checkpoint is `m1-final`. The earlier `m1-foundation-partial` tag remains historical. The M0 baseline remains on `main`.
 - **Upstream revision** Code - OSS `1.151.1` at `5333c1dd678257d8b3d71cbd683e0923ad2d3d0d` in `upstream/code-oss`.
 - **Completed** M0-01 through M0-08, including T01–T07 on the pinned baseline. See [TASKS.md](TASKS.md) for acceptance evidence.
-- **Pending** Live vendor tasks, Claude gateway, shared MCP and vendor session continuity. [M1 verification](M1_REPORT.md)
+- **Completed** M1-01 including real vendor tasks, Claude gateway, shared MCP and session continuity. [M1 verification](M1_REPORT.md)
 
 ## Decisions and current results
 
 Track stable upstream with a submodule. Keep Crystal identity and future product changes in the parent repository. Start Project Intelligence with local SQLite and source provenance. Probe shared MCP and supported vendor integration on the pinned executable before committing to orchestration or layout features.
 
-On M0 Code - OSS, both official extensions activated and made exact one-line fixture edits. Claude used the existing gateway, and both agents independently invoked the shared MCP probe. The restarted process restored both original conversations and both agents returned their original markers on new requests. M1 has verified installed vendor versions and the launcher setup. It still needs its own live evidence. Auto billing compatibility and manual approval behavior remain unverified.
+On M0 Code - OSS, both official extensions activated and made exact one-line fixture edits. Claude used the existing gateway, and both agents independently invoked the shared MCP probe. The restarted process restored both original conversations and both agents returned their original markers on new requests. The packaged M1 repeated both live workflows with two GUI submissions per vendor. The user approved the Claude MCP request. Auto billing compatibility and additional permission modes were outside this gate.
 
 | Path | Purpose |
 | --- | --- |
@@ -26,8 +26,8 @@ On M0 Code - OSS, both official extensions activated and made exact one-line fix
 
 ## Next action
 
-Use the existing packaged `Crystal.exe` and the isolated `.crystal-local/m1-runtime/user-data` profile. The user granted Workspace Trust only for `.crystal-local/m1-runtime/fixture`. The trusted diagnostics, Source Control and debugger checks passed. Claude Code requests separate native folder trust. This prompt requires the user and must not be bypassed.
+Start from `m1-final` and [M2 plan](M2_PLAN.md) when M2 is requested. No product code for Brain, Manager or Swarm has been added. Keep the approved branding unchanged. The unsigned installer remains for development only.
 
-The approved limit is two submissions per vendor, including the post-restart checks. On the first submission, ask each official extension to make one exact change to its assigned fixture file and invoke the shared `crystal_m1` tool. Verify both on disk, match the returned probe values, and correlate a real Claude request to the existing gateway without recording secrets. Exit Crystal, confirm the old process exits and reopen both sessions by supported UI. If budget allows, ask each to recall its original marker without repeating it. Record the verdict in the [M1 report](M1_REPORT.md) and create the final checkpoint after the remaining gates pass.
+The M1 budget is exhausted. Do not submit further agent turns without new authorization. Use the [efficient regression procedure](TEST_PLAN.md) and [sanitized final checks](evidence/m1/checks.json). Playwright returned a launcher PID on Windows. The verifier follows it to the real package and extension host. UI Automation alone left the Claude send button disabled. Playwright text input worked. If a vendor changes its UI, require a unique composer or use manual submission. Taskbar appearance remains unverified.
 
-Use [M2 plan](M2_PLAN.md) after M1 closes. The Open VSX verifier, first-party extension and gallery configuration can be reapplied to the same approved build with `rtk proxy node scripts/foundation-overlay.mjs`.
+The Open VSX verifier, first-party extension and gallery configuration can be reapplied to the same approved build with `rtk proxy node scripts/foundation-overlay.mjs`.

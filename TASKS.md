@@ -1,6 +1,6 @@
 # Crystal task board
 
-The final T01–T07 baseline results are in [Final M0 evidence](evidence/M0_FINAL.md). The packaged M1 results and pending live-agent gates are in [M1 report](M1_REPORT.md).
+The final T01–T07 baseline results are in [Final M0 evidence](evidence/M0_FINAL.md). The packaged M1 results and completed live-agent gates are in [M1 report](M1_REPORT.md).
 
 | ID | Priority | Depends on | Status | Acceptance criteria | Required evidence |
 | --- | --- | --- | --- | --- | --- |
@@ -12,7 +12,7 @@ The final T01–T07 baseline results are in [Final M0 evidence](evidence/M0_FINA
 | M0-06 | P0 | M0-05 | PASS | Verify both extensions read one local MCP probe and test the documented Claude gateway path with the existing settings and credential mechanism. | Verified the existing gateway and recorded exact tool results from both actual clients against the same persistent record. |
 | M0-07 | P0 | M0-05 | PASS | Verify supported view placement, scope of session and context actions, permission visibility, and orchestration limits. | T06 and T07 verified native view placement and restoration, session controls, and visible vendor permissions within the M0 scope. |
 | M0-08 | P0 | M0-01, M0-04 | PASS | Complete all requested documentation and create the bootstrap/audit checkpoint. | Documentation, M0 verdict, task board, reproducible evidence, and Git checkpoint. |
-| M1-01 | P0 | Cleared M0 | PARTIAL | Verify the packaged Windows x64 foundation. | Editor, isolation, diagnostics, Open VSX lifecycle, layout and native assets verified. Workspace Trust, integrated terminal, Git/Source Control and debugger passed. Live agents, gateway, MCP and agent continuity are open. [M1 report](M1_REPORT.md) |
+| M1-01 | P0 | Cleared M0 | PASS | Verify the packaged Windows x64 foundation. | Editor, isolation, diagnostics, Open VSX lifecycle, layout and native assets verified. Workspace Trust, integrated terminal, Git/Source Control and debugger passed. Both official agents edited files and recalled separate markers after restart. Verified existing Claude gateway peer and both MCP calls. Checkpoint `m1-final`. [M1 report](M1_REPORT.md) |
 | M2-01 | P0 | M1-01 | PLANNED | Implement Crystal Brain's local store, incremental index, retrieval, provenance, staleness and recovery. | T08–T14 and T16, fixture outputs and resource data. [M2 plan](M2_PLAN.md) |
 | M3-01 | P0 | M2-01, M0-06, M0-07 | NOT VERIFIED | Connect both official extensions to Crystal MCP and present supported orchestration and visibility in Crystal Manager. | T03–T05, T07, and T15 on the Crystal build. |
 | M4-01 | P1 | M1-01, M3-01 | NOT VERIFIED | Deliver Vibe Workspace, Developer Workspace, and a working layout switch. | T06 and T15 on the candidate. |

@@ -13,4 +13,21 @@ These checks used the approved Crystal.exe with the foundation overlay and isola
 - A fresh launch of the packaged fixture loaded the foundation overlay. Diagnostics reported `trusted: true`, `folderCount: 1`, and active Git, Claude Code and Antigravity extensions. The debugger was inactive in the fresh process. Extension activation alone does not establish a model response.
 - `scripts/verify-foundation-assets.ps1` matched the upstream notices, the approved EXE and native dependencies. Valid Authenticode was observed for OpenConsole, ConPTY and VC runtime. The original and packaged Inno updater both report `NotSigned`. The unsigned setup program was left uninstalled.
 
-The public registry verification, package install and the known-invalid-signature test used no agent-provider quota. Audit data remains local.
+The public registry verification, package install and the known-invalid-signature test used no agent-provider quota. Raw audit data remains local.
+
+## Live M1 gate on 2026-12-24
+
+[Final assertions](checks.json) · [Regression procedure](../../TEST_PLAN.md)
+
+The fixture ran on the approved package with separate profile paths. The diagnostics command and host logs confirmed both official extensions active. A UI Automation draft did not enable the Claude submit button. It was cleared without submission. Playwright Electron used visible vendor controls for four submissions in total. The user handled the Claude MCP approval. No model output was supplied by the test harness.
+
+| Extension | First turn | After full restart |
+| --- | --- | --- |
+| Claude Code 2.1.358 | One successful probe call at 10:36:29 UTC. Changed only the assigned export from `initial` to `m1-claude-verified`. The isolated client had established connections to the configured gateway address and port during the turn. | The original conversation was visible. The new reply contained its exact marker with the prefix `[N]`. |
+| Google Antigravity 1.14.0 | One successful probe call at 10:35:55 UTC. Changed the assigned export to `m1-antigravity-verified`. | Opening the Antigravity tab restored the original conversation. The new reply contained its exact marker. |
+
+Both replies matched the same random verification value, decision, summary and source. The second question contained no marker. Each client logged exactly one successful tool call across both turns. The peer check indicates the gateway route and does not inspect encrypted traffic or prove provider billing.
+
+Playwright launcher 43220 had Crystal process 25256 and extension host 8432. All three exited. Launcher 50988 started Crystal process 19592 and host 16164. The isolated workspace URI matched, read-only SQLite quick checks passed, and fingerprints of the workbench sidebar position and centered editor setting matched across restart. Session evidence came separately from the visible conversations and follow-up replies. The final checker returned exit 0. The test processes were closed. A further no-send smoke of the reusable launcher opened the workbench and exited cleanly.
+
+The fixture exercises the local stdio transport only. It does not establish M2 storage behavior or future Crystal MCP functionality.

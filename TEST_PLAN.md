@@ -2,9 +2,39 @@
 
 ## Test setup and evidence
 
-Start from the pinned Code - OSS submodule and record the Git commit, Windows build, tool versions, package identities and checksums, agent extension versions, and configuration mode. Use separate audit user-data and extension directories under `.crystal-local`, with disposable fixture repositories. Use synthetic markers for indexing and secret tests. Keep real-agent transcripts, logs, and screenshots sanitized.
+Start from the pinned Code - OSS submodule and record the Git commit, Windows build, tool versions, package identities and checksums, agent extension versions, and configuration mode. Use separate audit user-data and extension directories under `.crystal-local`, with disposable fixture repositories. Use synthetic markers for indexing and secret tests. Keep real-agent transcripts local and emit only sanitized evidence.
 
-For M0, use the upstream runner with explicit isolation flags. In the candidate release, repeat applicable rows with the packaged `Crystal.exe`. Start the resource-intensive build or test run after the previous one completes. For test statuses use **PASS**, **PARTIAL**, **FAIL**, or **NOT VERIFIED**. Save the command, timestamps, exit code, and sanitized output or screenshot for each run.
+For M0, use the upstream runner with explicit isolation flags. In the candidate release, repeat applicable rows with the packaged `Crystal.exe`. Start the resource-intensive build or test run after the previous one completes. For test statuses use **PASS**, **PARTIAL**, **FAIL**, or **NOT VERIFIED**. Save the command, timestamps, exit code, and sanitized output for each run.
+
+## Test selection from M1 onward
+
+Use CLI and deterministic checks first, then documented application and extension APIs, then automated integration tests. Reuse the pinned [upstream test suites](upstream/code-oss/test/README.md). When UI behavior matters, use Playwright Electron or Windows UI Automation with scoped assertions. Avoid screenshots, menu exploration, repeated discovery and dumping UI text. Ask for the smallest necessary manual action, including sign-in and permissions. Use Computer Use only as a last resort with an explicit justification.
+
+For official agent tests, use only the vendor's supported interface. Do not reverse-engineer private APIs, automate credential entry or permission grants, or replace an extension with its CLI. If automation cannot reliably submit to the intended conversation, give the exact prompt, then verify results programmatically. Never resend a submission with uncertain delivery. Reserve each turn against the user-approved cap before submission. Separate startup, activation, tool discovery, successful invocation, on-disk effect and actual model reply. Verify continuity with both a new host process and a fresh reply in the original conversation. An intact workbench database alone proves no agent continuity.
+
+### M1 packaged regression
+
+Use the existing M1 disposable profile, with its separate extensions and user-data directories, one trusted Git fixture, original `module.exports = "initial";` files, and the two stdio configurations for [the probe](evidence/m0-probe.py). Use a fresh fixture and probe value for a newly authorized run. Preserve prior receipts. Current M1 submissions are exhausted. Never delete the receipts to retry.
+
+From the repository root with the fixture closed, launch the pinned Playwright driver in the existing environment. It uses the [upstream Electron test pattern](upstream/code-oss/test/automation/src/playwrightElectron.ts) with tracing and video off. Default mode cannot send.
+
+~~~powershell
+rtk proxy pwsh -NoProfile -Command '. ./scripts/desktop-environment.ps1; Preserve-GitConfigForDesktop; Set-IsolatedClaudeSession .crystal-local/m1-runtime/claude-config; node scripts/m1-launch.cjs'
+~~~
+
+Run `diagnostics` once per launch after the workbench loads. Use `agy` or `claude` only if the corresponding view is absent. Use `status claude 1` or `status antigravity 1` for a scoped state check. Keep the app open during live checks. In a second shell use the following commands at the indicated stages.
+
+~~~powershell
+rtk proxy pwsh -NoProfile -File scripts/m1-peer.ps1 -Seconds 60
+rtk proxy uv run --offline --no-project --python 3.14 python scripts/m1-check.py status
+rtk proxy uv run --offline --no-project --python 3.14 python scripts/m1-check.py before
+rtk proxy uv run --offline --no-project --python 3.14 python scripts/m1-check.py after
+~~~
+
+1. For newly authorized live tests only, append `--live` to the Node command at launch. Start the peer sampler immediately before the first Claude request. It stores counts and time only. Use `draft claude 1`, verify exact text and enabled state, then `send claude 1`. Repeat with vendor `antigravity`. A send reserves its receipt exclusively. User decisions stay in the official UI. If delivery is uncertain, stop.
+2. After each idle response run `evidence claude 1` or `evidence antigravity 1`. Compare both answers with the known record and both edits with Git. Run `status` for a non-mutating partial check or `before` to seal the initial process IDs and layout fingerprint once all first-turn gates pass.
+3. Use `quit`, verify exit and relaunch the same profile. Run diagnostics, restore the original views, verify the prior text and repeat the draft, send and evidence commands with turn 2. The question omits both markers. Run `after` while the second process is live. It requires fresh replies, process replacement, matching layout values, database integrity and both original edits and tool calls. Exit 0 means all requested checks passed, 1 means a failed or pending check, and 2 means missing or invalid evidence. Keep [sanitized results](evidence/m1/checks.json) after exit.
+4. If UI input breaks, supply the exact prompt from [the view helper](scripts/m1-views.cjs) for manual submission only after ruling out delivery. Record a manual submission time and verified launch identity before the user sends. Recheck files, tool events and visible replies. If output cannot be observed reliably, mark the affected check unverified.
 
 ## Runtime and compatibility
 

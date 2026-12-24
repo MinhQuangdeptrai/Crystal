@@ -1,6 +1,6 @@
 # Crystal M1 branding and foundation
 
-**Verdict** PARTIAL. The approved Windows executable, editor, registry, first-party diagnostics, independent storage, native layout restoration, and checked native dependencies are verified. The trusted IDE checks passed. Live vendor gates remain open.
+**Verdict** PASS for all ten M1 foundation requirements on the packaged Windows x64 executable. [Machine checks](evidence/m1/checks.json) · [Live evidence and limits](evidence/m1/foundation.md). Taskbar appearance remains unverified. The unsigned development installer remains uninstalled.
 
 ## Approved identity
 
@@ -16,7 +16,7 @@ The three attached reference compositions were treated as visual assets. The sup
 | Welcome screen | PASS | The corrected header displays the entire stacked logo and tagline. The host's walkthrough says “Get started with Crystal.” [Live screenshot](evidence/m1/welcome.jpg) |
 | Installer | PASS | Built the user setup and opened the real wizard. It showed the horizontal logo, the C window icon, and Crystal 0.1 Alpha. Preview exited before installation. [Installer screenshot](evidence/m1/installer-welcome.jpg) |
 | Taskbar | PARTIAL | The running Windows package reports AppUserModelID `CrystalIDE.Crystal` and embeds the approved native icon. The shell's taskbar surface was unavailable to the window capture tool, so direct taskbar appearance remains unverified. |
-| Foundation smoke | PARTIAL | Crystal's CLI installed Claude Code 2.1.358, Antigravity 1.14.0, and EditorConfig 0.18.2 from the authorized cache. The editor saved a disposable fixture and applied its three-space EditorConfig rule. See the gate below for the current test coverage. |
+| Foundation smoke | PASS | Crystal's CLI installed Claude Code 2.1.358, Antigravity 1.14.0, and EditorConfig 0.18.2 from the authorized cache. The editor saved a disposable fixture and applied its three-space EditorConfig rule. See the gate below for the current test coverage. |
 
 ## Final foundation gate
 
@@ -24,9 +24,9 @@ The three attached reference compositions were treated as visual assets. The sup
 | --- | --- | --- | --- |
 | 1 | Workspace Trust | PASS | The user trusted only `m1-runtime/fixture` through the UI. On relaunch Crystal Diagnostics reported one folder and `trusted: true`. Claude Code has its own separate folder prompt. |
 | 2 | Editor, terminal, Git, Source Control and debugger | PASS | Saved a disposable file. Source Control listed five changes on `main` and displayed the saved comment in the working-tree diff. The Node debugger paused at entry on line 1, stepped to line 2, and printed `crystal-m1-smoke` in the integrated terminal on Continue. |
-| 3 | Official Claude Code and Antigravity tasks | BLOCKED | Both official extensions activated on startup in the packaged profile. Claude Code requested separate folder trust before the first submission. The approved limit is two turns per extension. |
-| 4 | Existing Claude gateway and shared MCP | BLOCKED | The launch environment matches the pre-existing gateway configuration and selects the isolated Claude config. Both fixture MCP descriptors exist. No M1 live model or MCP invocation was sent. |
-| 5 | Sessions across restart | PARTIAL | The diagnostics profile restarted in a new process, restoring the open file, split editor groups, and secondary sidebar. Vendor session persistence must be checked on M1 after both real requests. |
+| 3 | Official Claude Code and Antigravity tasks | PASS | Claude Code 2.1.358 and Antigravity 1.14.0 each changed their own CommonJS export from `initial` to the requested value. Verified exact one-line diffs and the final files after restart. |
+| 4 | Existing Claude gateway and shared MCP | PASS | The isolated Claude process connected to the configured gateway peer during the request. Each client independently initialized, discovered and called `crystal_m1.read_crystal_fixture` once. Both replies matched the same random value and three knowledge fields. The user approved the Claude MCP request. |
+| 5 | Sessions across restart | PASS | Verified process replacement, workbench SQLite integrity, preserved layout values and both original transcripts. Each extension recalled its distinct marker on a new turn without the marker in the question. Claude prefixed the correct marker with `[N]`. Total usage was two submissions per extension. |
 | 6 | Live Open VSX | PASS | Searched by exact extension ID in Crystal. The packaged CLI installed DavidAnson markdownlint 0.63.1 directly from the registry with signature verification successful. Opening Markdown activated the extension and emitted MD001. Uninstallation removed the package from the isolated profiles and the warning disappeared after restart. |
 | 7 | Isolated data, settings, extensions and identifiers | PASS | A clean default Crystal launch created `%APPDATA%/Crystal/User` and `~/.crystal/extensions`, with installed VS Code settings hash unchanged. Separate test profiles held different settings and extension inventories. App ID, URI scheme, mutex and installer IDs differ from upstream. |
 | 8 | Minimum first-party extension | PASS | `Crystal: Show Diagnostics` ran in the packaged extension host under Restricted Mode. The actual Output channel reported product, API version, URI scheme, workspace trust and extension presence. [Integration boundary](extensions/crystal-foundation/README.md) |

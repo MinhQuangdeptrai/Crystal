@@ -2,7 +2,7 @@
 
 ## Entry gate
 
-Begin M2 after the M1 workbench, official-extension, gateway, and shared MCP gates are cleared on `Crystal.exe`. Use the pinned Code - OSS revision and the first-party Crystal Foundation extension. Vendor extensions remain separate and authoritative for model and tool execution.
+The M1 workbench, official-extension, gateway, and shared MCP gates passed on packaged `Crystal.exe` at `m1-final`. Start with T08 when M2 is requested. Follow the [testing policy](TEST_PLAN.md) and keep the M1 live evidence separate from M2 storage tests. Use the pinned Code - OSS revision and the first-party Crystal Foundation extension. Vendor extensions remain separate and authoritative for model and tool execution.
 
 | Step | Work | Acceptance evidence |
 | --- | --- | --- |
