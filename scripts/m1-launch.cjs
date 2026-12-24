@@ -6,7 +6,7 @@ const root = path.resolve(__dirname, '../.crystal-local/m1-runtime');
 const fixture = path.join(root, 'fixture');
 const executablePath = path.resolve(root, '../VSCode-win32-x64/Crystal.exe');
 
-async function launch() {
+async function launch({ disableVendors = false } = {}) {
   if (path.resolve(process.env.CLAUDE_CONFIG_DIR || '') !== path.join(root, 'claude-config'))
     throw Error('Isolated environment missing');
   for (const p of [
@@ -30,6 +30,9 @@ async function launch() {
       path.join(root, 'user-data'),
       '--extensions-dir',
       path.join(root, 'extensions'),
+      ...(disableVendors
+        ? ['--disable-extension', 'anthropic.claude-code', '--disable-extension', 'google.google-antigravity']
+        : []),
       fixture,
     ],
   });

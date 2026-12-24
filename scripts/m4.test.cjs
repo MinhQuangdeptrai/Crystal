@@ -1,0 +1,45 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { compatible, leaves } = require('../extensions/crystal-foundation/workspace.cjs');
+
+test('geometry restoration never merges existing groups or recreates closed ones', () => {
+  const single = { groups: [{}] };
+  const split = { orientation: 0, groups: [{ size: 0.4 }, { size: 0.6 }] };
+  const stacked = { orientation: 1, groups: [{}, {}] };
+  const nested = { groups: [{}, stacked] };
+  assert.equal(leaves(nested), 3);
+  assert.ok(compatible(split, stacked));
+  for (const saved of [undefined, {}, single, nested, { groups: [] }]) assert.ok(!compatible(split, saved));
+  assert.ok(!compatible(undefined, undefined));
+});
+
+test('both workspace surfaces and the explicit attachment command are contributed', () => {
+  const { contributes } = require('../extensions/crystal-foundation/package.json');
+  const views = contributes.views['crystal-vibe'];
+  assert.deepEqual(
+    views.map((v) => v.id),
+    ['crystal.workspace', 'crystal.contextInspector'],
+  );
+  assert.ok(views.every((v) => v.when === 'crystal.vibeMode'));
+  assert.ok(contributes.views.explorer.some((v) => v.id === 'crystal.brain'));
+  const commands = contributes.commands.map((c) => c.command);
+  assert.equal(new Set(commands).size, commands.length);
+  for (const name of [
+    'switch',
+    'developer',
+    'vibe',
+    'claude',
+    'claudeSessions',
+    'antigravity',
+    'antigravitySessions',
+    'review',
+    'preview',
+  ])
+    assert.ok(commands.includes('crystal.workspace.' + name));
+  assert.ok(
+    contributes.menus['view/title'].some(
+      (m) => m.command === 'crystal.brain.manual' && m.when === 'view == crystal.contextInspector',
+    ),
+  );
+});

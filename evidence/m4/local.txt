@@ -1,0 +1,16 @@
+2026-12-24T19:19:17.6991619+07:00
+✔ MCP only registers one read-only tool without hook or rule changes (670.1242ms)
+✔ modular rule collisions and user edits survive grant and revocation (74.7526ms)
+✔ manual preview needs no grants and rechecks evidence before copying (622.8716ms)
+✔ Inspector historical counts agree with the archived blinded receipts (1.4453ms)
+✔ geometry restoration never merges existing groups or recreates closed ones (0.7498ms)
+✔ both workspace surfaces and the explicit attachment command are contributed (1.098ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1540.6007
+exit 0

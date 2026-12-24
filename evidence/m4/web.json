@@ -1,0 +1,14 @@
+[
+  {
+    "stage": "web",
+    "launcher": 5220,
+    "started": 1798114855223,
+    "checks": [
+      "Loopback HTTP request",
+      "Browser title"
+    ],
+    "host": 49064,
+    "initial": "developer",
+    "finished": 1798114860617
+  }
+]

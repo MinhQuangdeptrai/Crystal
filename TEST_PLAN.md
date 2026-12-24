@@ -100,3 +100,21 @@ Use the isolated M1 environment, a dedicated `m3-acceptance/explicit` directory 
 1. With Crystal closed, `prepare` fingerprints existing workspace settings and instructions, seeds a human-reviewed synthetic decision and adds a read-only MCP-only grant. Use `mcp --live` with status, send, check and close. Require a real tool call, current random value and correct supporting filename. Any vendor approval belongs to the user.
 2. Use `detach` to remove the grant, confirm byte equality and replace the verified value. Start `manual --live` in a new process. The preview action opens the local disclosure. Require specific clipboard and provider consent. Let the user approve the native copy action. Send only if the pasted payload equals the reviewed single-record selection. Verify the exact answer and provenance in a fresh session without Crystal calls.
 3. Close before `cleanup`. Verify the original files match and no temporary grant remains. Use `export` for sanitized receipts. These two checks do not discharge cross-vendor T05 or edit authorization T15.
+
+## M4 workspace checks
+
+Use the isolated trusted M1 fixture with two side-by-side editor groups, the pre-existing changed smoke.cjs, registry-smoke.md, and both installed official clients. Close its window before each run. Never run this harness in a production project. It opens native views, changes layouts in the fixture and never submits model requests. Keep the original workspace fingerprint from the explicit gate in private storage.
+
+~~~powershell
+rtk proxy node --test --test-concurrency=1 --test-name-pattern="geometry restoration|both workspace|MCP only|manual preview|modular rule collisions|Inspector historical" scripts/m4.test.cjs scripts/m3.test.cjs
+rtk proxy pwsh -NoProfile -Command 'Copy-Item -Path extensions/crystal-foundation/* -Destination .crystal-local/VSCode-win32-x64/resources/app/extensions/crystal-foundation/ -Recurse -Force'
+rtk proxy pwsh -NoProfile -Command '. ./scripts/desktop-environment.ps1; Preserve-GitConfigForDesktop; Set-IsolatedClaudeSession .crystal-local/m1-runtime/claude-config; node scripts/m4-workbench.cjs'
+rtk proxy pwsh -NoProfile -Command '. ./scripts/desktop-environment.ps1; Preserve-GitConfigForDesktop; Set-IsolatedClaudeSession .crystal-local/m1-runtime/claude-config; node scripts/m4-workbench.cjs compact'
+rtk proxy pwsh -NoProfile -Command '. ./scripts/desktop-environment.ps1; Preserve-GitConfigForDesktop; Set-IsolatedClaudeSession .crystal-local/m1-runtime/claude-config; node scripts/m4-workbench.cjs web'
+rtk proxy node scripts/m3-explicit.cjs verify
+rtk proxy pwsh -NoProfile -File scripts/verify-foundation-assets.ps1
+~~~
+
+The default run checks two restarts, the native session lists, simultaneous in-window vendor composer coordinates, diff and Source Control, Markdown preview, web URL prompt, terminal and manual controls. The fourth launch disables both vendors using process flags. Verify both are shown unavailable. Restore two columns after the temporary empty third group. The compact check restores the original window bounds. The web check binds a random loopback port, verifies a unique request and page title, closes the test tab and stops the server.
+
+For release, keep M3 PARTIAL and automatic hooks experimental. Require T05 with both clients and T15 with live user decisions under separately approved budgets. Check interrupted mode switching and native view restoration after user customization. Do not substitute the M4 diff test for vendor edit approval.

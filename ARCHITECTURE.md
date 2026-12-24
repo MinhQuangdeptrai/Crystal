@@ -45,9 +45,11 @@ Index only within trusted workspace roots. Canonicalize paths on access and reje
 
 ## Workspaces
 
-The **Vibe Workspace** prioritizes agent views, code and diff review, Crystal Brain inspection, and session and permission visibility. M0 confirmed native vendor view placement and restoration in an isolated profile. Claude Sessions stayed in the primary sidebar, the Claude conversation stayed in an editor group, and Antigravity stayed in the secondary sidebar across a full restart. A dedicated Crystal container can present Crystal-owned views via the extension API.
+Crystal Foundation 0.4.0 contributes a **Vibe Workspace** activity bar container, native navigation tree, Context Inspector and status-bar switch. [Workspace implementation](extensions/crystal-foundation/workspace.cjs) uses [Tree Views](https://code.visualstudio.com/api/extension-guides/tree-view) and [built-in commands](https://code.visualstudio.com/api/references/commands). The Inspector shares its provider state with the Explorer Brain view. No duplicate worker, chat client or conversation storage is involved.
 
-The **Developer Workspace** preserves the conventional editor, Explorer, Source Control, terminal, and debugger. Confirm that switching layouts keeps open work and standard commands available. [Custom layout](https://code.visualstudio.com/docs/configure/custom-layout) · [Tree view API](https://code.visualstudio.com/api/extension-guides/tree-view)
+The packaged fixture places Claude's native view in the secondary sidebar. Antigravity, Claude Sessions and Crystal use the primary sidebar in turn. This differs from the customized M0 profile. Crystal opens vendor-contributed views and conversation controls. Installation and activation come from the local extension host. No command changes vendor permissions, sends a prompt or infers account state.
+
+**Developer Mode** selects Explorer and hides the secondary sidebar. A workspace memento records the selected mode, Vibe navigation visibility and outgoing editor group layout. Crystal applies saved geometry only when the group count agrees, with a guard against overlapping transitions. Native Code - OSS persistence owns tabs, panel state, sizes and user-moved views. Switching presets does not snapshot arbitrary sidebar customization. [Workspace guide](extensions/crystal-foundation/README.md) · [M4 evidence](M4_REPORT.md)
 
 ## Upstream updates, branding, and distribution
 
@@ -63,7 +65,7 @@ The M1 test harness lives outside the desktop application. It uses the upstream 
 
 ## M3 agent context boundary
 
-Crystal Foundation owns the trusted-folder grant, two per-agent local named pipes and the Inspector. The extension host uses the same single-folder worker and branch-keyed SQLite store as M2. Grants persist in Crystal profile storage for this folder. Random live capability paths rotate on open and are never written to workspace configuration. No network listener, account access, vendor database reader or additional model client is involved.
+Crystal Foundation owns trusted-folder grants, local named pipes and the Inspector. Read-only MCP-only grants create one lookup endpoint with no hook endpoint, proposal tool or rule. Automatic hooks remain experimental. The extension host uses the same single-folder worker and branch-keyed SQLite store as M2. Grants persist in Crystal profile storage for this folder. Random live capability paths rotate on open and are never written to workspace configuration. No network listener, account access, vendor database reader or additional model client is involved.
 
 A short-lived hook adapter filters event type, working directory, workspace and subagent scope, drops slash commands and recognized secrets, and forwards at most 240 normalized characters for local ranking. A separate stdio adapter exposes only task lookup plus an optional proposal tool. Project rules recommend a lookup. The client decides whether to call. Both routes check authority before and after retrieval, revalidate candidate files and return bounded untrusted evidence. A provider may retain the evidence once delivered. This is a local trust boundary, not a sandbox against processes running as the same OS user.
 

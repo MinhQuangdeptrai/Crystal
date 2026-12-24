@@ -1,0 +1,68 @@
+[
+  {
+    "stage": "enter",
+    "launcher": 55080,
+    "started": 1798114748776,
+    "checks": [
+      "Vibe layout",
+      "claude native composer",
+      "Vibe layout",
+      "claude native composer",
+      "Claude sessions view opened",
+      "antigravity native composer",
+      "claude native composer",
+      "Antigravity native conversation picker",
+      "Developer explorer",
+      "Vibe layout",
+      "claude native composer"
+    ],
+    "host": 23260,
+    "initial": "vibe",
+    "finished": 1798114759383
+  },
+  {
+    "stage": "restore",
+    "launcher": 8248,
+    "started": 1798114761952,
+    "checks": [
+      "Vibe layout",
+      "claude native composer",
+      "Project Brain",
+      "Git working tree diff",
+      "Web preview URL prompt cancelled",
+      "Source Control",
+      "Markdown preview",
+      "Integrated terminal",
+      "Developer restored"
+    ],
+    "host": 40524,
+    "initial": "vibe",
+    "finished": 1798114772451
+  },
+  {
+    "stage": "developer",
+    "launcher": 17540,
+    "started": 1798114774892,
+    "checks": [
+      "Developer restart"
+    ],
+    "host": 12032,
+    "initial": "developer",
+    "finished": 1798114777756
+  },
+  {
+    "stage": "offline",
+    "launcher": 4268,
+    "started": 1798114780458,
+    "checks": [
+      "Vibe layout",
+      "Both disabled vendors shown unavailable",
+      "Manual lookup available without agents",
+      "Per-mode editor orientation round trip",
+      "Different editor group count preserved"
+    ],
+    "host": 19832,
+    "initial": "developer",
+    "finished": 1798114786901
+  }
+]

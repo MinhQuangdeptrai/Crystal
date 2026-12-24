@@ -698,5 +698,15 @@ function install(context) {
       ),
     );
   });
+  // Both surfaces share the same folder grants, observations and review state.
+  return {
+    ...provider,
+    getChildren(t) {
+      if (t || !ws.isTrusted || !roots.size) return provider.getChildren(t);
+      const entries = (s) => (s.panel ? inspector(s).children : rows(s));
+      if (roots.size === 1) return entries(roots.values().next().value);
+      return [...roots.values()].map((s) => item(s.folder.name, '', entries(s), true));
+    },
+  };
 }
 module.exports = { install };

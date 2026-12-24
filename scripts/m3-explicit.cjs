@@ -219,6 +219,11 @@ async function session() {
   }
 }
 if (['prepare', 'detach', 'cleanup'].includes(phase)) prepare();
+else if (phase === 'verify') {
+  check(snapshot() === read('original').fingerprint, 'Configuration or instructions changed');
+  check(!fs.readdirSync(storage).some(name => name.startsWith('integration-')), 'Unexpected grant');
+  console.log('Workspace configuration and instructions match. No agent grants.');
+}
 else if (['mcp', 'manual'].includes(phase))
   session().catch((e) => {
     console.error(e.name);

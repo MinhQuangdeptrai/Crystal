@@ -1,0 +1,14 @@
+{
+  "at": "2026-12-24T19:21:18.6364754+07:00",
+  "branch": "m4-workspace",
+  "upstream": "5333c1dd678257d8b3d71cbd683e0923ad2d3d0d",
+  "os": "10.0.26200.0",
+  "node": "v26.13.1",
+  "extension": "0.4.0",
+  "matchedFiles": 20,
+  "config": "Workspace configuration and instructions match. No agent grants.",
+  "executable": "39B14A08F09302266335AEEC9DE64754C48080336B2174A6DDC5E06F90CE1501",
+  "nativeCount": 4,
+  "noticeCount": 2,
+  "isolatedProcesses": 0
+}

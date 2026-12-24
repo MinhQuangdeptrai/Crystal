@@ -1,10 +1,10 @@
 # Crystal M4 · Workspace layout review
 
-**Planning only.** M3 remains PARTIAL. Keep the existing Developer Workspace available. No layout changes, vendor requests or new provider integrations are part of this checkpoint.
+**Authorized and implemented.** The user accepted M3's PARTIAL status for layout work after the [explicit gate](evidence/m3/explicit.json). [M4 results](M4_REPORT.md) describe the actual packaged placements, tests and limitations. This plan preserves the original acceptance criteria.
 
 ## Entry decision
 
-Review [M3 results](M3_REPORT.md) and the [task board](TASKS.md). Resolve the M3 dependency or explicitly accept its documented limitations for layout work. Keep candidate T05 and T15 open until tested. Layout viability must not depend on automatic hook delivery.
+The [M3 results](M3_REPORT.md) and [task board](TASKS.md) retain the vendor limitations. Keep candidate T05 and T15 open until tested. Layout viability must not depend on automatic hook delivery.
 
 ## Proposed work
 

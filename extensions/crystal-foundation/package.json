@@ -1,8 +1,8 @@
 {
   "name": "crystal-foundation",
   "displayName": "Crystal Foundation",
-  "description": "Workbench diagnostics and local project intelligence.",
-  "version": "0.3.0",
+  "description": "Crystal workspaces, local project intelligence and workbench diagnostics.",
+  "version": "0.4.0",
   "publisher": "crystal",
   "license": "MIT",
   "engines": {
@@ -19,7 +19,25 @@
     }
   },
   "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "crystal-vibe",
+          "title": "Crystal",
+          "icon": "crystal.svg"
+        }
+      ]
+    },
     "commands": [
+      { "command": "crystal.workspace.switch", "category": "Crystal", "title": "Switch Workspace Mode", "icon": "$(arrow-swap)" },
+      { "command": "crystal.workspace.vibe", "category": "Crystal", "title": "Vibe Mode" },
+      { "command": "crystal.workspace.developer", "category": "Crystal", "title": "Developer Mode" },
+      { "command": "crystal.workspace.claude", "category": "Crystal", "title": "Open Claude Code" },
+      { "command": "crystal.workspace.claudeSessions", "category": "Crystal", "title": "Claude Sessions" },
+      { "command": "crystal.workspace.antigravity", "category": "Crystal", "title": "Open Antigravity" },
+      { "command": "crystal.workspace.antigravitySessions", "category": "Crystal", "title": "Antigravity Conversations" },
+      { "command": "crystal.workspace.review", "category": "Crystal", "title": "Review Active File" },
+      { "command": "crystal.workspace.preview", "category": "Crystal", "title": "Preview" },
       {
         "command": "crystal.diagnostics",
         "title": "Show Diagnostics",
@@ -75,6 +93,10 @@
       }
     ],
     "views": {
+      "crystal-vibe": [
+        { "id": "crystal.workspace", "name": "Vibe Workspace", "when": "crystal.vibeMode", "initialSize": 22 },
+        { "id": "crystal.contextInspector", "name": "Context Inspector", "when": "crystal.vibeMode", "initialSize": 10 }
+      ],
       "explorer": [
         {
           "id": "crystal.brain",
@@ -84,6 +106,9 @@
     },
     "menus": {
       "view/title": [
+        { "command": "crystal.workspace.switch", "when": "view == crystal.workspace", "group": "navigation@0" },
+        { "command": "crystal.brain.manual", "when": "view == crystal.contextInspector", "group": "navigation@0" },
+        { "command": "crystal.brain.agents", "when": "view == crystal.contextInspector", "group": "navigation@1" },
         {
           "command": "crystal.brain.search",
           "when": "view == crystal.brain",

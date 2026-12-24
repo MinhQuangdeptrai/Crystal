@@ -10,6 +10,8 @@ The approved attachments supplied the geometric C, the two wordmark compositions
 
 Each master has a transparent PNG export. The About and Welcome views use the respective dark PNGs for consistent wordmark contrast across workbench themes. The [native-size icon comparison](../evidence/m1/icon-grid.png) shows all seven frames at their intended resolution.
 
+The [Crystal activity bar mask](../extensions/crystal-foundation/crystal.svg) uses the outer path of the standalone symbol. The workbench supplies its monochrome theme color.
+
 [export.mjs](export.mjs) renders the masters with the canvas dependency already pinned by Code - OSS. Its installer mode writes the 14 DPI-specific Inno bitmaps and two Windows tile sizes to the M1 staging checkout. [apply.mjs](apply.mjs) maps the resources to the pinned build, sets the Crystal product identity, and adjusts the two existing workbench surfaces. The isolated M0 checkout stays pristine. The overlay preserves upstream copyright and license notices.
 
 From the repository root, after the frozen Code - OSS install:

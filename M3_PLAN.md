@@ -1,6 +1,6 @@
 # Crystal M3 engineering review plan
 
-M2 provides a trusted, local, read-only project knowledge service. The next milestone tests supported delivery and feedback in both official clients. No M3 automation is active yet.
+Historical plan. [M3 results](M3_REPORT.md) retain PARTIAL status. Automatic hooks are experimental and Claude hook experiments are closed. Explicit MCP and manual attachment passed the narrower [entry gate](evidence/m3/explicit.json) for [M4](M4_REPORT.md). No budget is implied by this plan.
 
 ## Scope and review gates
 

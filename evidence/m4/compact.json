@@ -1,0 +1,21 @@
+[
+  {
+    "stage": "compact",
+    "launcher": 22056,
+    "started": 1798114821309,
+    "checks": [
+      "Vibe layout",
+      "claude native composer",
+      "Find a file picker",
+      "Recent workspaces picker",
+      "Narrow window mode switch"
+    ],
+    "host": 20560,
+    "initial": "developer",
+    "bounds": [
+      1101,
+      781
+    ],
+    "finished": 1798114827479
+  }
+]
