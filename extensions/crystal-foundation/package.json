@@ -2,7 +2,7 @@
   "name": "crystal-foundation",
   "displayName": "Crystal Foundation",
   "description": "Crystal workspaces, local project intelligence and workbench diagnostics.",
-  "version": "0.8.1",
+  "version": "0.9.0",
   "enabledApiProposals": ["browser"],
   "publisher": "crystal",
   "license": "MIT",
@@ -35,6 +35,8 @@
       ]
     },
     "commands": [
+      { "command":"crystal.snapshots.restore","title":"Rollback this change","icon":"$(discard)" },
+      { "command":"crystal.snapshots.refresh","title":"Refresh Snapshots","icon":"$(refresh)" },
       { "command":"crystal.workspace.embedded","category":"Crystal","title":"Embedded Mode","icon":"$(circuit-board)" },
       { "command":"crystal.embedded.boards","category":"Crystal","title":"Board Manager" },
       { "command":"crystal.embedded.libraries","category":"Crystal","title":"Library Manager" },
@@ -133,6 +135,7 @@
         { "id": "crystal.sessions", "name": "Crystal", "type": "webview", "when": "crystal.vibeMode" }
       ],
       "crystal-review": [
+        { "id": "crystal.snapshots", "name": "Snapshots", "initialSize": 18 },
         { "id": "crystal.review", "name": "Changed Files", "when": "crystal.vibeMode", "initialSize": 22 },
         { "id": "crystal.permissions", "name": "Pending Permissions", "when": "crystal.vibeMode", "initialSize": 9 },
         { "id": "crystal.contextInspector", "name": "Context Inspector", "when": "crystal.vibeMode", "initialSize": 10 }
@@ -145,7 +148,17 @@
       ]
     },
     "menus": {
+      "editor/title": [
+        { "command":"crystal.snapshots.restore","when":"resourceScheme == crystal-snapshot","group":"navigation@1" }
+      ],
+      "commandPalette": [
+        { "command":"crystal.snapshots.restore","when":"false" }
+      ],
+      "view/item/context": [
+        { "command":"crystal.snapshots.restore","when":"view == crystal.snapshots && viewItem == snapshot","group":"inline@1" }
+      ],
       "view/title": [
+        { "command":"crystal.snapshots.refresh","when":"view == crystal.snapshots","group":"navigation@1" },
         { "command": "crystal.review.openSCM", "when": "view == crystal.review", "group": "navigation@0" },
         { "command": "crystal.brain.manual", "when": "view == crystal.contextInspector", "group": "navigation@0" },
         { "command": "crystal.brain.agents", "when": "view == crystal.contextInspector", "group": "navigation@1" },
@@ -194,6 +207,10 @@
     "configuration": {
       "title": "Crystal Brain",
       "properties": {
+        "crystal.snapshots.enabled": {
+          "type": "boolean", "default": true, "scope": "machine",
+          "description": "Keep automatic local source snapshots in trusted single-folder workspaces. Uses Crystal Brain exclusions. Disabling stops capture and leaves existing local history on disk."
+        },
         "crystal.brain.exclude": {
           "type": "array",
           "items": {

@@ -2,6 +2,8 @@
 
 ## Current checkpoint
 
+**M9 c-12 · PARTIAL**. [Snapshots report](M9_REPORT.md). 45 automated checks passed. Use c-13 or later for new stages. When visible testing and separate model requests are authorized, open a disposable trusted project, wait for the tracked count, make one change per official agent, inspect Before and After and roll back from the editor and timestamp. Verify bytes, inverse entries and persistence after reopening. Never attribute a batch to a vendor solely by its timestamp.
+
 **M8 c-11 · PARTIAL**. Use [Arduino Activity Bar update](M8_REPORT.md) in place of c-10. Check the infinity icon from Developer and Vibe when desktop testing is permitted, then verify saved sketch reopening and Output. 42 automated tests passed. Preserve c-11 and stage future work in c-12 or later.
 
 **M8 c-10 · PARTIAL**. See [report and reproduction steps](M8_REPORT.md) and [automated results](evidence/m8/regression.txt). Private portable executable at `D:\Crystal\.crystal-local\m7\package-c-10\Crystal.exe`. Close other 0.2 Alpha instances normally before switching builds. Preserve c-6 for pinned Browser launchers. Stage future changes in a new directory.

@@ -27,7 +27,7 @@ test('both workspace surfaces and the explicit attachment command are contribute
   assert.ok(views.every((v) => v.when === 'crystal.vibeMode'));
   assert.deepEqual(
     contributes.views['crystal-review'].map((v) => v.id),
-    ['crystal.review', 'crystal.permissions', 'crystal.contextInspector'],
+    ['crystal.snapshots', 'crystal.review', 'crystal.permissions', 'crystal.contextInspector'],
   );
   assert.equal(contributes.viewsContainers.secondarySidebar[0].id, 'crystal-review');
   assert.ok(contributes.views.explorer.some((v) => v.id === 'crystal.brain'));

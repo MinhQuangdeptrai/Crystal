@@ -1,5 +1,9 @@
 # Crystal test plan
 
+## M9 snapshots
+
+Run [M9 regression](M9_REPORT.md) and use the desktop sequence in [handoff](HANDOFF.md) when permitted. Include an uncommitted baseline, a deletion, a new file and a conflicting later edit. Compare restored bytes and Git index. Confirm dirty buffers block rollback and undo restores the prior change.
+
 ## Embedded gates
 
 Run the [M8 reproduction commands](M8_REPORT.md) against a verified private stage. Record CLI, cores, library versions, build artifacts and intentional error locations. Keep simulated serial results separate from hardware evidence. Scripted host state reload and MCP adapters cover integration logic only.

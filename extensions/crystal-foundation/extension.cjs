@@ -31,9 +31,10 @@ function activate(context) {
   context.subscriptions.push(output, command);
   const windowId = require('node:crypto').randomUUID();
   const embedded = require('./embedded.cjs').install(context);
+  const checkpoint = require('./snapshots.cjs').install(context);
   const inspector = require('./panel.cjs').install(context, windowId, embedded);
   require('./usage.cjs').install(context, windowId);
-  return require('./workspace.cjs').install(context, inspector);
+  return require('./workspace.cjs').install(context, inspector, checkpoint);
 }
 
 module.exports = { activate };

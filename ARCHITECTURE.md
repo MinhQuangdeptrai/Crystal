@@ -1,5 +1,9 @@
 # Crystal architecture
 
+## Snapshots
+
+A workspace worker keeps a local SQLite baseline and before/after groups separate from Brain and provider configuration. Crystal handoffs await a scan. File events trigger background reconciliation for edits from any process. A native Review tree and read-only content provider supply historical diffs. Restore checks disk and unsaved documents before writing and schedules an inverse snapshot. See [M9 limits](M9_REPORT.md).
+
 ## Embedded development
 
 Since c-11 the Arduino Activity Bar container owns the Embedded webview. Its visibility activates Embedded Mode and scopes discovery. The view sends allowlisted action IDs to Foundation. Editing, output, diagnostics, board pickers and upload confirmation stay native.

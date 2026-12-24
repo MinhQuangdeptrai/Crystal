@@ -5,7 +5,7 @@ const { randomBytes } = require('node:crypto');
 const catalog = require('./catalog.cjs');
 const { projectKey } = catalog;
 
-function install(context, agents, agentState, openAgent, register, visibility) {
+function install(context, agents, agentState, openAgent, register, visibility, checkpoint = async () => {}) {
   const v = require('vscode');
   const { window: w, workspace: ws, Uri } = v;
   const run = (...args) => v.commands.executeCommand(...args);
@@ -236,6 +236,8 @@ function install(context, agents, agentState, openAgent, register, visibility) {
       if (!autoFor(dir)) return openAgent(intent.agent, 'create');
       const options = catalog.cliOptions(intent.agent, dir, true);
       if (!options) return warn('Official CLI unavailable. No session started.');
+      await checkpoint();
+      if (!local() || !current(dir)) return;
       const term = w.createTerminal({ ...options, location: v.TerminalLocation.Editor });
       term.show();
       return;
@@ -245,12 +247,15 @@ function install(context, agents, agentState, openAgent, register, visibility) {
       if (!row) return warn('Conversation unavailable. Refresh history or use the provider picker.');
       const existing = terminals.get(intent.key);
       if (existing) {
+        await checkpoint();
         existing.show();
         return;
       }
       if (row.busy) return warn('Antigravity reports this conversation is open. Use its current window.');
       const options = catalog.resumeOptions(row, dir, autoFor(dir));
       if (!options) return openAgent(row.provider, 'sessions');
+      await checkpoint();
+      if (!local() || !current(dir)) return;
       const term = w.createTerminal({ ...options, location: v.TerminalLocation.Editor });
       terminals.set(intent.key, term);
       term.show();
@@ -306,6 +311,7 @@ function install(context, agents, agentState, openAgent, register, visibility) {
     Object.entries({
       brain: 'crystal.brain.inspect',
       review: 'crystal.review.focus',
+      snapshots: 'crystal.snapshots.focus',
       extensions: 'workbench.view.extensions',
       usage: 'crystal.workspace.usage',
       settings: 'workbench.action.openSettings',

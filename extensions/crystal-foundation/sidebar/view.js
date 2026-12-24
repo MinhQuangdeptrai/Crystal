@@ -32,6 +32,7 @@ for (const [action, label, icon] of [
   ['embedded', 'Embedded', 0xeabe],
   ['brain', 'Project Brain', 0xeace],
   ['review', 'Code Review', 0xeae1],
+  ['snapshots', 'Snapshots', 0xea82],
   ['extensions', 'Extensions', 0xeae6],
 ])
   shortcut(nav, action, label, icon);

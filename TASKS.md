@@ -1,5 +1,10 @@
 # Crystal task board
 
+## M9 · c-12 · PARTIAL
+
+- [x] Local snapshots, handoff scans, historical diff, individual and group restore, inverse entries and automated checks.
+- [ ] Desktop watcher and native controls with authorized real agent edits. [Evidence](M9_REPORT.md)
+
 ## M8 · c-10 · PARTIAL
 
 - [x] Managed Arduino CLI, package and library operations, Uno and ESP32 builds and compiler errors. [Evidence](M8_REPORT.md)

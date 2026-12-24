@@ -29,7 +29,7 @@ const agents = {
   },
 };
 
-function install(context, inspector) {
+function install(context, inspector, checkpoint = async () => {}) {
   const vscode = require('vscode');
   const { window, commands, extensions, workspace } = vscode;
   const execute = (command, ...args) => commands.executeCommand(command, ...args);
@@ -52,7 +52,7 @@ function install(context, inspector) {
   const viewKey = 'crystal.workspace.navigationVisible';
   const handoff = require('./sidebar.cjs').install(context, agents, agentState, openAgent, register, visible => {
     if (!switching && state.mode === 'vibe') void context.workspaceState.update(viewKey, visible);
-  });
+  }, checkpoint);
   own(bar, window.registerTreeDataProvider('crystal.contextInspector', inspector));
   async function createProject() {
     const [parent] = (await window.showOpenDialog({
@@ -98,6 +98,7 @@ function install(context, inspector) {
     const action = client[intent] || client.open;
     try {
       if (!(await commands.getCommands(true)).includes(action)) throw Error();
+      await checkpoint();
       await execute(action);
     } catch {
       window.showWarningMessage(
