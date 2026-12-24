@@ -2,7 +2,7 @@
   "name": "crystal-foundation",
   "displayName": "Crystal Foundation",
   "description": "Crystal workspaces, local project intelligence and workbench diagnostics.",
-  "version": "0.9.1",
+  "version": "0.10.0",
   "enabledApiProposals": ["browser"],
   "publisher": "crystal",
   "license": "MIT",
@@ -119,12 +119,16 @@
     ],
     "configurationDefaults": {
       "workbench.startupEditor": "none",
+      "window.commandCenter": false,
+
+      "workbench.layoutControl.enabled": false,
+      "workbench.secondarySideBar.defaultVisibility": "hidden",
       "chat.disableAIFeatures": true,
       "workbench.browser.dataStorage": "workspace",
       "workbench.browser.enableChatTools": false,
       "workbench.colorCustomizations": {
-        "[Dark Modern]": { "focusBorder": "#A38AFF", "activityBar.activeBorder": "#70E5FF" },
-        "[Light Modern]": { "focusBorder": "#5542B2", "activityBar.activeBorder": "#086579" }
+        "[Dark Modern][Dark 2026]": { "sideBar.background": "#101011", "editor.background": "#151516", "titleBar.activeBackground": "#101011", "titleBar.inactiveBackground": "#101011", "tab.activeBackground": "#151516", "editorGroupHeader.tabsBackground": "#151516", "list.inactiveSelectionBackground": "#262628", "button.background": "#5946CC", "button.hoverBackground": "#6957DB", "focusBorder": "#A38AFF", "activityBar.activeBorder": "#70E5FF" },
+        "[Light Modern][Light 2026]": { "focusBorder": "#5542B2", "activityBar.activeBorder": "#086579" }
       }
     },
     "views": {
@@ -147,6 +151,11 @@
         }
       ]
     },
+    "keybindings": [
+      { "command":"crystal.workspace.vibe","key":"ctrl+alt+1" },
+      { "command":"crystal.workspace.developer","key":"ctrl+alt+2" },
+      { "command":"crystal.workspace.embedded","key":"ctrl+alt+3" }
+    ],
     "menus": {
       "editor/title": [
         { "command":"crystal.snapshots.restore","when":"resourceScheme == crystal-snapshot","group":"navigation@1" }

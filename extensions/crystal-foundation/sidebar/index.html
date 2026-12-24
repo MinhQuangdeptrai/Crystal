@@ -40,7 +40,7 @@
         align-items: center;
         gap: 9px;
         border-radius: 7px;
-        min-height: 31px;
+        min-height: 33px;
         padding: 5px 8px;
         text-align: left;
         cursor: pointer;
@@ -72,7 +72,7 @@
         white-space: nowrap;
       }
       header {
-        padding: 9px 9px 0;
+        padding: 10px 9px 0;
       }
       header > div,
       footer,
@@ -111,7 +111,7 @@
         overflow-y: auto;
         overflow-x: hidden;
         scrollbar-width: thin;
-        padding: 2px 9px 14px;
+        padding: 3px 9px 14px;
       }
       nav button {
         width: 100%;
@@ -120,7 +120,7 @@
         padding-left: 10px;
       }
       section {
-        margin: 18px 0 3px;
+        margin: 24px 0 3px;
         padding: 0 0 0 8px;
         min-height: 25px;
       }
@@ -209,6 +209,15 @@
       .line[data-active='true'] * {
         color: inherit;
       }
+      #changes {
+        margin: 4px 9px;
+        padding: 8px;
+        background: var(--vscode-list-hoverBackground);
+        border-radius: 8px;
+      }
+      #changes div { display:flex; flex-wrap:wrap; }
+      #changes button { padding: 4px; min-height: 26px; font-size: .94em; }
+      #changes small { display:block; overflow-wrap:anywhere; }
       footer {
         padding: 6px 9px 8px;
         border-top: 1px solid var(--vscode-sideBarSectionHeader-border, var(--vscode-widget-border));
@@ -248,6 +257,7 @@
       <nav aria-label="Workspace"></nav>
       <main aria-label="Conversations"><p>Loading history…</p></main>
     </div>
+    <aside id="changes" hidden aria-label="Latest snapshot"></aside>
     <footer></footer>
     <script nonce="%nonce%" src="%script%"></script>
   </body>

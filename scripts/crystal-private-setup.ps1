@@ -16,8 +16,8 @@ $exe = Join-Path $root 'Crystal.exe'
 $cli = Join-Path $root 'bin/crystal.cmd'
 $product = Get-Content -LiteralPath (Join-Path $root 'resources/app/product.json') -Raw | ConvertFrom-Json
 $extension = Get-Content -LiteralPath (Join-Path $root 'resources/app/extensions/crystal-foundation/package.json') -Raw | ConvertFrom-Json
-if ($product.win32AppUserModelId -ne 'CrystalIDE.Crystal.Alpha02' -or
-    $extension.version -notin @('0.5.1', '0.6.0', '0.6.1', '0.6.2', '0.6.3','0.8.0','0.8.1','0.9.0',$candidate.foundation) -or !(Test-Path -LiteralPath $cli -PathType Leaf)) {
+if ($product.win32AppUserModelId -notin @('CrystalIDE.Crystal.Alpha02','CrystalIDE.Crystal.Alpha03') -or
+    $extension.version -notin @('0.5.1', '0.6.0', '0.6.1', '0.6.2', '0.6.3','0.8.0','0.8.1','0.9.0','0.9.1','0.10.0',$candidate.foundation) -or !(Test-Path -LiteralPath $cli -PathType Leaf)) {
     throw 'Select the Crystal native workbench package or its private installation.'
 }
 $pins = @(

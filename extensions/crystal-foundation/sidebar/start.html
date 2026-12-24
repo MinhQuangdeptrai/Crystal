@@ -14,9 +14,11 @@
       * {
         box-sizing: border-box;
       }
+      [hidden] { display: none !important; }
       body {
         margin: 0;
-        padding: 0 4% 16px;
+        padding: 24px 5%;
+        justify-content: safe center;
         height: 100vh;
         display: flex;
         flex-direction: column;
@@ -25,25 +27,25 @@
         font: var(--vscode-font-size) var(--vscode-font-family);
       }
       main {
-        flex: 1;
+        flex: none;
         display: grid;
         place-content: center;
         justify-items: center;
-        min-height: 126px;
+        margin-bottom: 12px;
         text-align: center;
       }
       img {
-        width: 46px;
-        height: 46px;
+        width: 34px;
+        height: 34px;
       }
       h1 {
-        font-weight: 500;
+        font-weight: 550;
         letter-spacing: -0.025em;
-        font-size: clamp(21px, 3vw, 29px);
+        font-size: clamp(19px, 2.6vw, 25px);
         margin: 16px 0;
       }
       section {
-        width: min(100%, 738px);
+        width: min(100%, 644px);
         align-self: center;
       }
       header,
@@ -54,10 +56,9 @@
         gap: 8px;
       }
       header {
-        border-radius: 15px 15px 0 0;
-        background: color-mix(in srgb, var(--vscode-foreground) 7%, var(--vscode-editor-background));
-        margin: 0 13px;
-        padding: 4px 11px 9px;
+        margin: 0 0 5px;
+        padding: 0 4px;
+        font-size: 0.97em;
         color: var(--vscode-descriptionForeground);
       }
       i {
@@ -101,9 +102,9 @@
       }
       article {
         position: relative;
-        margin-top: -5px;
+        margin: 0;
         border-radius: 19px;
-        background: color-mix(in srgb, var(--vscode-foreground) 11%, var(--vscode-editor-background));
+        background: color-mix(in srgb, var(--vscode-foreground) 6%, var(--vscode-editor-background));
         border: 1px solid
           var(--vscode-widget-border, color-mix(in srgb, var(--vscode-foreground) 15%, transparent));
         padding: 10px;
@@ -115,7 +116,7 @@
         display: block;
         width: 100%;
         resize: none;
-        min-height: 54px;
+        min-height: 68px;
         max-height: 28vh;
         field-sizing: content;
         padding: 4px 6px 8px;
@@ -126,9 +127,10 @@
         color: var(--vscode-descriptionForeground);
       }
       footer {
-        justify-content: space-between;
+        justify-content: flex-end;
         flex-wrap: wrap;
       }
+      #attach { margin-right: auto; }
       #launch {
         background: var(--vscode-button-background);
         color: var(--vscode-button-foreground);
@@ -162,7 +164,7 @@
           display: none;
         }
         body {
-          justify-content: flex-end;
+          justify-content: safe center;
         }
       }
     </style>
@@ -174,10 +176,10 @@
     </main>
     <section>
       <header>
-        <i aria-hidden="true">&#xea7a;</i><span id="computer">This computer</span>
         <button id="folder">
-          <i aria-hidden="true">&#xeaf7;</i><span id="project">Choose project</span>
+          <i aria-hidden="true">&#xeaf7;</i><span id="project">Choose project</span><i aria-hidden="true">&#xeab4;</i>
         </button>
+        <span id="computer">· &nbsp; This computer</span>
       </header>
       <article>
         <textarea
@@ -187,6 +189,7 @@
           spellcheck="false"
         ></textarea>
         <footer>
+          <button id="attach" hidden title="Inspect project context" aria-label="Inspect project context"><i aria-hidden="true">&#xea60;</i></button>
           <select id="agent" aria-label="Coding agent">
             <option value="claude">Claude Code</option>
             <option value="antigravity">Antigravity</option>
@@ -214,7 +217,15 @@
             ? 'CLI · Auto Edits on'
             : '';
       }
-      agent.onchange = draft.oninput = update;
+      const saved = host.getState();
+      if (['claude', 'antigravity'].includes(saved?.agent)) agent.value = saved.agent;
+      agent.onchange = () => { host.setState({ agent: agent.value }); update(); };
+      draft.oninput = update;
+      draft.onkeydown = (e) => {
+        if (e.ctrlKey && e.key === 'Enter' && !e.isComposing) { e.preventDefault(); launch.click(); }
+      };
+      launch.title = 'Open in the selected agent (Ctrl+Enter)';
+      document.querySelector('#attach').onclick = () => host.postMessage({ action: 'context' });
       folder.onclick = () => host.postMessage({ action: 'choose' });
       launch.onclick = () => {
         if (launch.disabled) return;
@@ -227,6 +238,7 @@
           project.textContent = data.project;
           folder.title = data.dir;
         }
+        document.querySelector('#attach').hidden = !data.current;
         cli = data.cli;
         update();
         if (data.notice) hint.textContent = data.notice;

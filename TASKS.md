@@ -1,5 +1,11 @@
 # Crystal task board
 
+## M10 · c-17 · PARTIAL
+
+- [x] Centered chat, compact project navigation, mode switching and snapshot actions. [Desktop captures and tests](M10_REPORT.md).
+- [x] Verify 50 automated checks, both official view titles and the portable payload.
+- [ ] Confirm visual acceptance, authenticated resume across restart, vendor command availability and trusted desktop snapshot rollback. Keep M3, device, signing and redistribution limits in force.
+
 ## c-13 stabilization
 
 The [acceptance ledger](C13_REPORT.md) supersedes older unverified M8 and M9 desktop entries only for the specific cases exercised. Keep hardware, signing and distribution gates open. Use [current-candidate.json](release/current-candidate.json) for the private portable package.

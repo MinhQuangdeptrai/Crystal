@@ -1,14 +1,14 @@
 {
-  "stage": "c-13",
-  "baseline": "c-12",
-  "product": "Crystal 0.2 Alpha",
-  "foundation": "0.9.1",
+  "stage": "c-17",
+  "baseline": "c-13",
+  "product": "Crystal 0.3 Alpha",
+  "foundation": "0.10.0",
   "platform": "win32-x64",
   "distribution": "private unsigned portable evaluation only",
-  "executable": ".crystal-local/m7/package-c-13/Crystal.exe",
+  "executable": ".crystal-local/m7/package-c-17/Crystal.exe",
   "executableSha256": "39b14a08f09302266335aeec9de64754c48080336b2174a6ddc5e06f90ce1501",
-  "inventory": ".crystal-local/m7/payload-c-13.json",
-  "inventorySha256": "fae5bd1176877116a9edb6bdbe1b6e6ebda257502ddf17f082b4d87cee9e8573",
-  "files": 2883,
-  "report": "C13_REPORT.md"
+  "inventory": ".crystal-local/m7/payload-c-17.json",
+  "inventorySha256": "2b394dd090d527458e2930f6e21ad802362ff3790e7ac3b8aec00ccf9e278acb",
+  "files": 2884,
+  "report": "M10_REPORT.md"
 }

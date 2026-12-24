@@ -39,6 +39,12 @@ function install(context, inspector, checkpoint = async () => {}) {
   let state = previousState || { mode: 'vibe', layouts: {} };
   let switching = false;
   const bar = window.createStatusBarItem('crystal.mode', vscode.StatusBarAlignment.Left, 99);
+  const chat = window.createStatusBarItem('crystal.chat', vscode.StatusBarAlignment.Left, 100);
+  chat.name = 'Return to Crystal Chat';
+  chat.text = '$(comment-discussion) Chat';
+  chat.tooltip = 'Return to Chat (Ctrl+Alt+1)';
+  chat.command = 'crystal.workspace.vibe';
+  own(chat);
   bar.name = 'Crystal workspace mode';
   bar.command = 'crystal.workspace.switch';
   const register = (id, callback) => own(commands.registerCommand('crystal.workspace.' + id, callback));
@@ -88,6 +94,7 @@ function install(context, inspector, checkpoint = async () => {}) {
     bar.text = vibe ? '$(sparkle) Vibe Mode' : mode==='embedded'?'$(circuit-board) Embedded Mode':'$(code) Developer Mode';
     bar.tooltip = 'Switch Crystal workspace mode';
     bar.show();
+    if (vibe) chat.hide(); else chat.show();
   }
   async function openAgent(key, intent = 'open') {
     const client = agents[key];

@@ -70,8 +70,9 @@ function install(context, agents, agentState, openAgent, register, visibility, c
       terminal && w.tabGroups.activeTabGroup.activeTab?.input instanceof v.TabInputTerminal
         ? terminal[0]
         : undefined;
-    view?.webview.postMessage({ projects, rows, issues, active, trusted: local() });
+    view?.webview.postMessage({ latest: checkpoint.latest?.(), projects, rows, issues, active, trusted: local() });
   }
+  if (checkpoint.onChange) own(checkpoint.onChange(publish));
   async function refresh() {
     const ticket = ++epoch;
     const next = [],
@@ -176,6 +177,7 @@ function install(context, agents, agentState, openAgent, register, visibility, c
       web.postMessage({
         project: dir && (path.basename(dir) || dir),
         dir,
+        current: !!dir && current(dir),
         cli: !!dir && autoFor(dir),
         notice,
       });
@@ -193,6 +195,7 @@ function install(context, agents, agentState, openAgent, register, visibility, c
       if (!panel.active) return;
       busy = true;
       try {
+        if (message.action === 'context' && dir && current(dir)) return await run('crystal.brain.inspect');
         if (message.action === 'choose' || !dir) {
           await refresh();
           dir = (await chooseProject()) || dir;
@@ -319,6 +322,8 @@ function install(context, agents, agentState, openAgent, register, visibility, c
       browserAgents: 'crystal.browser.agents',
       mode: 'crystal.workspace.switch',
       embedded: 'crystal.workspace.embedded',
+      code: 'crystal.workspace.developer',
+      edits: 'crystal.workspace.toggleAutoEdits',
       explorer: 'workbench.view.explorer',
     }),
   );
@@ -330,6 +335,7 @@ function install(context, agents, agentState, openAgent, register, visibility, c
       return;
     }
     if (!local()) return warn('Conversation history requires a trusted local workspace.');
+    if ((action === 'compare' || action === 'rollback') && view?.visible) return checkpoint.act?.(id, action);
     if (action === 'new') return start();
     if (action === 'refresh') return refresh();
     if (action === 'picker' && Object.hasOwn(agents, key)) return openAgent(key, 'sessions');

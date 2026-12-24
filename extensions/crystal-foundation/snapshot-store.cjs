@@ -151,6 +151,10 @@ if (!isMainThread && workerData?.snapshots) {
   const history = new History(workerData);
   parentPort.on('message', ({ id, query, created }) => {
     try {
+      if (query?.counts) {
+        const result = require('./snapshot-lines.cjs').totals(history.get(query));
+        return parentPort.postMessage({ id, result });
+      }
       if (query?.restore) history.scan();
       parentPort.postMessage({ id, result: query ? history.get(query) : history.scan(created) });
     } catch {

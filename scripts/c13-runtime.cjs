@@ -3,7 +3,7 @@ const assert = require('node:assert/strict'),
   fs = require('node:fs'),
   path = require('node:path');
 const root = path.resolve('.crystal-local/m1-code-oss/node_modules');
-const manifest = require('../release/current-candidate.json');
+const manifest = require('../release/c13.json');
 const sha = (f) => require('node:crypto').createHash('sha256').update(fs.readFileSync(f)).digest('hex');
 assert.equal(sha(manifest.inventory), manifest.inventorySha256);
 assert.equal(sha(manifest.executable), manifest.executableSha256);

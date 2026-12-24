@@ -1,0 +1,49 @@
+Default {
+  sidebar: 260,
+  activitybar: 0,
+  statusbar: 0,
+  auxiliarybar: 0,
+  panel: 0
+} rgb(21, 21, 22)
+Code {
+  sidebar: 264,
+  activitybar: 44,
+  statusbar: 1376,
+  auxiliarybar: 0,
+  panel: 0
+}
+Arduino {
+  sidebar: 264,
+  activitybar: 44,
+  statusbar: 1376,
+  auxiliarybar: 0,
+  panel: 0
+}
+Browser {
+  sidebar: 260,
+  activitybar: 0,
+  statusbar: 0,
+  auxiliarybar: 0,
+  panel: 0
+}
+Review {
+  sidebar: 260,
+  activitybar: 0,
+  statusbar: 0,
+  auxiliarybar: 292,
+  panel: 0
+}
+Light Modern {
+  sidebar: 260,
+  activitybar: 0,
+  statusbar: 0,
+  auxiliarybar: 0,
+  panel: 0
+} rgb(255, 255, 255)
+Default High Contrast {
+  sidebar: 260,
+  activitybar: 0,
+  statusbar: 0,
+  auxiliarybar: 0,
+  panel: 0
+} rgb(0, 0, 0)

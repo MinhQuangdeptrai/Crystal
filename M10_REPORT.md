@@ -1,0 +1,39 @@
+# Crystal 0.3 Alpha · M10 A–F
+
+Private unsigned Windows x64 portable candidate **c-17**. Overall **PARTIAL**. [Candidate hashes](release/current-candidate.json) · [Previous c-13](release/c13.json).
+
+| Scope | Result | Evidence |
+| --- | --- | --- |
+| A. Centered starting screen | PASS for layout | [Dark](evidence/m10/chat.png), [light](evidence/m10/Light.png), [high contrast](evidence/m10/contrast.png). The prototype became the shipped webview. Final user visual acceptance remains open. |
+| B. Navigation | PASS for exercised paths | [Desktop](evidence/m10/desktop.txt) shows 260 CSS px sidebar at 1376 × 864. Activity and status bars hide in Chat, reappear in Code and Arduino. Alt reveals the menu. Search and Escape tested. Native editor tabs remain visible for switching and closing work. |
+| C. Agents and sessions | PARTIAL | [Official titles and activation starts](evidence/m10/vendors.txt). Claude Code 2.1.358 and Antigravity 1.14.0 installed from hash-pinned local VSIX in separate 0.3 storage. [Headless sidebar](evidence/m10/sidebar.txt) read 15 real Claude fixture rows and the Antigravity CLI list. Tested collapse, search, nested rows, recents and resume dispatch at 240/300/410 px. Antigravity project linking stays explicit. |
+| D. Workspace switching | PASS for navigation | Code and return with draft retained, [Arduino empty state](evidence/m10/arduino.png), Chat return button and [Browser beside](evidence/m10/browser.png). Ctrl+Alt+1/2/3 select Chat/Code/Arduino. No physical hardware, firmware upload or model-driven browser operation tested here. |
+| E. Changes and Brain | PARTIAL | Review opens a 292 px secondary sidebar. More exposes Brain, review, snapshots, extensions, CLI edit mode, Explorer, browser agents and vendor history. Component checks cover snapshot action dispatch and hiding after trust loss. Host harness with real worker and disk checks stale selection, diff arguments, rollback and inverse restore. Trusted desktop end-to-end verification of the new controls remains open. |
+| F. Regression and packaging | PASS for portable candidate | [50 passed, zero skipped](evidence/m10/tests.txt). [2,884 hashes verified](evidence/m10/integrity.txt). Eleven changed or added paths relative to c-13. No removed files. The executable, private SDK, dependencies and notices retain their original bytes. |
+
+## Boundaries and findings
+
+- The centered editor drafts text. Copy & open writes to the clipboard, then the user pastes and sends in the official client. Ctrl+Enter follows the same handoff. No paid turns, login actions or permission changes. Existing 0.2 profiles and project links were not migrated.
+- The isolated Antigravity renderer logged a command listing endpoint error after opening. Native title visibility and host activation do not establish authentication, functional commands or session continuity. The workbench also logged "No default agent contributed" with built-in chat disabled. No uncaught page errors in the three layout runs. Live model use, authenticated resume after restart and hardware remain NOT VERIFIED.
+- A snapshot covers the latest retained disk batch, possibly including manual edits. Multi-file Review opens the timeline. Rollback targets the displayed batch, subject to the existing dirty-file, scope and content checks. Counts use bounded line comparison and may be omitted. Reverting a batch creates another snapshot. Keep external backups.
+- Early c-14 Foundation activation failed on a misplaced worker condition. c-15 sidebar updates referenced an out-of-scope variable. Both were corrected. c-16 exposed an obsolete snapshot display on trust loss during review. c-17 clears it before rendering restricted navigation. Intermediate packages are excluded from acceptance.
+- The scoped Code OSS overlay in scripts/m10-stage.mjs validates the c-13 inventory, matches unique layout anchors and regenerates the upstream workbench checksum. Revalidate on upstream changes. No vendor patch, installer or public distribution. M3 automatic context remains experimental. Use explicit MCP or reviewed manual attachment. Signing and distribution rights remain open.
+
+## Reproduction from D:\Crystal with the local c-13 payload and pinned tools
+
+Use an unused stage number for a rebuild, for example `node scripts/m10-stage.mjs c-18`. The commands below target the recorded candidate. The two desktop scripts open isolated windows. The vendor check requires the authorized VSIX cache.
+
+```powershell
+$env:PLAYWRIGHT_BROWSERS_PATH = "$PWD\.crystal-local\c13\browsers"
+$env:PLAYWRIGHT_SKIP_BROWSER_GC = '1'
+$env:CRYSTAL_TEST_EXTENSION = (Resolve-Path .crystal-local/m7/package-c-17/resources/app/extensions/crystal-foundation).Path
+node scripts/m7-release.mjs verify c-17
+node --test scripts/*.test.cjs
+node scripts/sidebar-audit.cjs c-17
+. ./scripts/desktop-environment.ps1
+Preserve-GitConfigForDesktop
+node scripts/m10-desktop.cjs c-17
+node scripts/m10-vendors.cjs c-17
+```
+
+For a separate authorized private installation, run `pwsh -NoProfile -File scripts/crystal-private-setup.ps1` with the approved VSIX cache. It leaves installed versions in place. The portable folder must remain together.

@@ -1,0 +1,1 @@
+{"stage":"c-17","claudeFixtureRows":15,"gravityListReadable":true,"gravityProjectInferred":false,"nested":true,"recents":true,"collapse":true,"search":true,"resumeMessageOnly":true,"widths":[240,300,410],"desktop":false}

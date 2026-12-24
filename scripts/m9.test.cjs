@@ -195,4 +195,15 @@ test('M9 host harness, real worker and external write, native diff arguments and
   api.window.activeTextEditor = { document: { uri: opened[2] } };
   await commands['crystal.snapshots.restore'](opened[2]);
   assert.equal(f.read('main.js'), 'two');
+  if (checkpoint.latest) {
+    const latest = checkpoint.latest();
+    assert.equal(latest.file, 'main.js');
+    await checkpoint.act(group.query.batch, 'rollback');
+    assert.equal(f.read('main.js'), 'two', 'stale card has no authority');
+    await checkpoint.act(latest.batch, 'compare');
+    assert.equal(opened[0], 'vscode.diff');
+    assert.equal(await docs.provideTextDocumentContent(opened[2]), 'two');
+    await checkpoint.act(latest.batch, 'rollback');
+    assert.equal(f.read('main.js'), 'local edit');
+  }
 });

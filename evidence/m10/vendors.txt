@@ -1,0 +1,4 @@
+Claude Code native title visible
+Antigravity native title visible
+anthropic.claude-code { started: true, failed: false }
+google.google-antigravity { started: true, failed: false }

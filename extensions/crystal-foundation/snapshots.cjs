@@ -13,10 +13,26 @@ function install(context) {
     summary,
     message,
     restoring = false;
+  const latestChanged = new v.EventEmitter();
+  context.subscriptions.push(latestChanged);
+  let latest;
   const publish = (text, data) => {
     summary = data;
     message = text;
     changed.fire();
+    const batch = data?.rows[0]?.batch;
+    if (latest && latest.batch === batch && latest.key === data?.key) return;
+    latest = undefined;
+    if (batch) {
+      const rows = data.rows.filter(r => r.batch === batch);
+      const item = latest = { batch, key: data.key, count: rows.length, file: rows.length === 1 ? rows[0].file : undefined };
+      current.call({ key: data.key, batch, counts: true }).then(counts => {
+        if (latest !== item) return;
+        item.counts = counts;
+        latestChanged.fire();
+      }).catch(() => {});
+    }
+    latestChanged.fire();
   };
   function start() {
     current?.dispose();
@@ -263,10 +279,21 @@ function install(context) {
   safeStart();
   // Crystal entry points await a fresh on-disk baseline before agent handoff.
   // Already open vendor tabs continue to use the rolling filesystem baseline.
-  return async () => {
+  const checkpoint = async () => {
     if (!current) return;
     const data = await current.scan(true);
     if (!data || data.skipped) w.setStatusBarMessage('Snapshot coverage incomplete · see Snapshots', 8000);
   };
+  checkpoint.onChange = latestChanged.event;
+  checkpoint.latest = () => latest;
+  checkpoint.act = async (batch, action) => {
+    if (!latest || batch !== latest.batch || !valid(latest)) return;
+    const rows = summary.rows.filter(r => r.batch === batch);
+    const row = entry(batch, rows, rows.length === 1);
+    if (action === 'rollback') return rollback(row);
+    if (rows.length === 1) return diff(row.query);
+    return commands.executeCommand('crystal.snapshots.focus');
+  };
+  return checkpoint;
 }
 module.exports = { install };

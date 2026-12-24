@@ -2,6 +2,12 @@
 
 ## Current checkpoint
 
+**M10 A–F · Crystal 0.3 Alpha c-17 · PARTIAL**. [Current candidate](release/current-candidate.json) and [evidence](M10_REPORT.md). Open `.crystal-local/m7/package-c-17/Crystal.exe`. The new profile has separate extension storage. Alt reveals the menu. Ctrl+Alt+1/2/3 switch Chat, Developer and Arduino. Keep c-13 intact and ignore intermediate c-14 through c-16.
+
+Next, verify native session resume after restart and sidebar rollback on a trusted disposable project. Investigate the Antigravity command listing error with supported vendor diagnostics. No live submissions authorized. Preserve c-13 SketchLab decisions and settings. Do not reuse 0.2 installer scripts for 0.3.
+
+## Previous c-13 checkpoint
+
 **c-13 stabilization · PARTIAL**. Read [current candidate](release/current-candidate.json) and [engineering report](C13_REPORT.md) before selecting a package. Use the manifest executable and `pwsh -NoProfile -File scripts/c13-verify.ps1 -Restore`. C: browser cache showed SideBySide launch failures. The verified runtime is in the isolated project cache. The earlier c-13-preflight directory is forensic evidence only. No new milestone is authorized.
 
 One Claude and two Antigravity turns consumed. No remaining authorized submissions. Browser protocol and both live firmware workflows passed after manual consent. Antigravity initially reported missing tools. A separately approved fresh session with explicit project tool names passed. Do not assume reliable first-turn discovery. The marked edit was on disk at verification and native review remained open. Leave that choice to the user. Keep the grants isolated in SketchLab. The desktop driver closes its test window on timeout.

@@ -28,12 +28,9 @@ const nav = document.querySelector('nav');
 const footer = document.querySelector('footer');
 const shortcut = (parent, action, label, icon) => button(parent, label, icon, () => send(action), label);
 for (const [action, label, icon] of [
+  ['code', 'Code', 0xeac4],
+  ['embedded', 'Arduino', 0xeabe],
   ['browser', 'Browser', 0xeb01],
-  ['embedded', 'Embedded', 0xeabe],
-  ['brain', 'Project Brain', 0xeace],
-  ['review', 'Code Review', 0xeae1],
-  ['snapshots', 'Snapshots', 0xea82],
-  ['extensions', 'Extensions', 0xeae6],
 ])
   shortcut(nav, action, label, icon);
 const more = button(
@@ -51,6 +48,11 @@ more.setAttribute('aria-expanded', 'false');
 const extra = node(nav, 'div');
 extra.id = 'extra';
 extra.hidden = true;
+shortcut(extra, 'brain', 'Project Brain', 0xeace);
+shortcut(extra, 'review', 'Code Review', 0xeae1);
+shortcut(extra, 'snapshots', 'Snapshots', 0xea82);
+shortcut(extra, 'extensions', 'Extensions', 0xeae6);
+shortcut(extra, 'edits', 'Toggle CLI Auto Edits', 0xea73);
 shortcut(extra, 'explorer', 'Explorer', 0xea83);
 shortcut(extra, 'browserAgents', 'Browser Agents', 0xeb15);
 for (const [key, label] of Object.entries(vendors))
@@ -117,6 +119,18 @@ function section(title) {
 }
 function render() {
   if (!model) return;
+  const change = model.trusted && model.latest;
+  const box = document.querySelector('#changes');
+  box.hidden = !change;
+  box.replaceChildren();
+  if (change) {
+    const totals = change.counts;
+    const stats = totals ? '  +' + totals.plus + ' −' + totals.minus : '';
+    node(box, 'small', 'Snapshot · ' + (change.file || change.count + ' files') + stats);
+    const actions = node(box, 'div');
+    button(actions, 'Review latest snapshot', 0xeae1, () => send('compare', change.batch), 'Review');
+    button(actions, 'Restore ' + (change.file || change.count + ' files'), 0xea82, () => send('rollback', change.batch), 'Rollback');
+  }
   const pos = main.parentElement.scrollTop;
   const focused = main.contains(document.activeElement) ? document.activeElement.title : null;
   main.replaceChildren();
@@ -128,7 +142,7 @@ function render() {
     return;
   }
   const query = input.value.trim().toLowerCase();
-  if (!model.projects.length) node(main, 'p', 'Open a project to see its conversations.');
+  if (!model.projects.length) button(main, 'Choose a project', 0xeaf7, () => send('folder'), 'Open folder…');
   let count = 0;
   for (const p of model.projects) {
     const rows = model.rows.filter(
@@ -176,9 +190,8 @@ function render() {
   }
   if (query && !count) node(main, 'p', 'No matching conversations.');
   if (!query) {
-    section('Recents');
+    if (model.rows.length) section('Recents');
     model.rows.slice(0, 6).forEach((r) => conversation(main, r, true));
-    if (!model.rows.length) node(main, 'p', 'No recent conversations.');
   }
   model.issues.forEach((text) => node(main, 'p', text));
   if (focused)

@@ -1,5 +1,7 @@
 # Crystal
 
+For the current Windows private preview see [Crystal 0.3 Alpha](M10_REPORT.md) and the [candidate manifest](release/current-candidate.json). The older RC1 and c-13 packages remain separate.
+
 Crystal is a Windows x64 AI-native IDE project based on Microsoft Code - OSS. Its first release is planned as **Crystal 0.1 Alpha**, with **Crystal.exe** as the Windows executable.
 
 **Crystal Brain** retains local project knowledge across sessions. **Crystal MCP** gives authorized agents access to that knowledge. **Crystal Manager** remains planned. The current workbench uses official agent views and vendor-owned sessions.

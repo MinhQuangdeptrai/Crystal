@@ -97,6 +97,18 @@ async function check() {
         'overflow at ' + width,
       );
     }
+    if (html.includes('id="changes"')) {
+      const latest = { batch: 'test', file: 'main.js', count: 1, counts: { plus: 2, minus: 1 } };
+      await page.evaluate(data => window.postMessage(data, '*'), {rows, projects, latest, issues:[], trusted:true});
+      await page.locator('#changes').waitFor();
+      assert.match(await page.locator('#changes').innerText(), /main\.js.*\+2 −1/);
+      for (const [label,action] of [['Review','compare'],['Rollback','rollback']]) {
+        await page.locator('#changes').getByText(label).click();
+        assert.equal(await page.evaluate(()=>window.sent.at(-1)), action);
+      }
+      await page.evaluate(data => window.postMessage(data, '*'), {rows:[], projects:[], issues:[], trusted:false});
+      await page.locator('#changes').waitFor({state:'hidden',timeout:1500});
+    }
     assert.equal(errors.length, 0);
     console.log(
       JSON.stringify({
