@@ -145,9 +145,9 @@ function install(context) {
     if (!port || !(await fw.devices()).some((d) => d.port === port))
       throw Error('Select a currently connected serial port.');
   }
-  async function selectSketch() {
+  async function selectSketch(create = false) {
     const folder = root();
-    const files = await ws.findFiles('**/*.ino', '**/{node_modules,.git,build,.crystal-local}/**', 500);
+    const files = create ? [] : await ws.findFiles('**/*.ino', '**/{node_modules,.git,build,.crystal-local}/**', 500);
     const entries = files
       .map((u) => path.relative(folder, u.fsPath))
       .filter((file) => {
@@ -157,7 +157,7 @@ function install(context) {
           return false;
         }
       });
-    const choice = await w.showQuickPick(['New sketch…', ...entries], {
+    const choice = create ? 'New sketch…' : await w.showQuickPick(['New sketch…', ...entries], {
       title: 'Select a sketch · folder and file names must match',
     });
     if (!choice || root() !== folder) return;
@@ -387,6 +387,8 @@ function install(context) {
     board: async () => save(await manager.selectBoard(w)),
     options: async () => save(await manager.options(w, config())),
     sketch: selectSketch,
+    create: () => selectSketch(true),
+    reopen: () => w.showTextDocument(v.Uri.file(fw.sketch(root(), config().sketch))),
     port: selectPort,
     verify: () => build(),
     upload: () => build(true),
@@ -417,6 +419,7 @@ function install(context) {
       commands.registerCommand('crystal.embedded.' + name, async () => {
         try {
           root();
+          if (name === 'output') return action();
           await exclusive(action);
         } catch (e) {
           fail(e);
@@ -424,65 +427,65 @@ function install(context) {
       }),
     );
   }
-  const row = (label, icon, id, description) => {
-    const item = new v.TreeItem(label);
-    item.iconPath = new v.ThemeIcon(icon);
-    item.description = description;
-    item.command = { title: label, command: id.includes('.') ? id : 'crystal.embedded.' + id };
-    return item;
-  };
-  const view = w.createTreeView('crystal.embedded', {
-    treeDataProvider: {
-      onDidChangeTreeData: change.event,
-      getTreeItem: (x) => x,
-      getChildren() {
-        let c;
-        try {
-          c = config();
-        } catch {
-          return [row('Open one trusted project', 'folder-opened', 'workbench.action.files.openFolder')];
+  const links = new Map(Object.entries({
+    files: 'workbench.view.explorer', folder: 'workbench.action.files.openFolder',
+    claude: 'crystal.workspace.claude', antigravity: 'crystal.workspace.antigravity',
+    brain: 'crystal.brain.inspect', review: 'crystal.brain.buildRecord',
+    memory: 'crystal.brain.memory', agents: 'crystal.brain.agents',
+  }));
+  function snapshot() {
+    try {
+      const c = config();
+      return {
+        sketch: c.sketch, board: c.board, port: c.port, count: devices.length,
+        offline: !!c.port && !devices.some(d => d.port === c.port),
+        options: Object.values(c.options || {}).join(', '), busy, status,
+        result: last ? (last.success ? 'Passed' : 'Failed') : '',
+      };
+    } catch { return { unavailable: true }; }
+  }
+  const provider = w.registerWebviewViewProvider('crystal.embedded', {
+    resolveWebviewView(view) {
+      const web = view.webview;
+      web.options = { enableScripts: true, localResourceRoots: [] };
+      const refresh = () => { if (view.visible) void web.postMessage(snapshot()); };
+      const show = async () => {
+        visibility(view.visible);
+        if (!view.visible) return;
+        refresh();
+        await commands.executeCommand('crystal.workspace.embedded');
+        if (!view.visible || snapshot().unavailable) return;
+        out.show(true);
+        if (config().sketch) {
+          try { await actions.reopen(); }
+          catch { out.appendLine('Select an existing sketch or create a new one.'); }
         }
-        return [
-          row('Sketch', 'file-code', 'sketch', c.sketch || 'Choose or create'),
-          row('Board', 'circuit-board', 'board', c.board || 'Select board'),
-          row(
-            'Port',
-            'plug',
-            'port',
-            c.port
-              ? c.port + (devices.some((d) => d.port === c.port) ? '' : ' · offline')
-              : devices.length + ' detected',
-          ),
-          row('Board options', 'settings-gear', 'options', Object.values(c.options || {}).join(', ')),
-          row(
-            'Verify / Compile',
-            'check',
-            'verify',
-            busy ? 'Working…' : last?.success ? 'Passed' : last ? 'Failed' : '',
-          ),
-          row('Upload', 'arrow-up', 'upload'),
-          row('Build output', 'output', 'output'),
-          row('Serial Monitor & Plotter', 'graph', 'serial', status),
-          row('Board Manager', 'circuit-board', 'boards'),
-          row('Library Manager', 'library', 'libraries'),
-          row('Sketch dependencies', 'references', 'deps'),
-          row('Review build for Brain','book','crystal.brain.buildRecord'),
-          row('Setup / refresh indexes', 'refresh', 'setup'),
-          row('Check drivers and tools', 'pulse', 'drivers'),
-          row('Project files', 'files', 'workbench.view.explorer'),
-          row('Claude Code', 'sparkle', 'crystal.workspace.claude'),
-          row('Antigravity', 'comment-discussion', 'crystal.workspace.antigravity'),
-          row('Crystal Brain', 'database', 'crystal.brain.inspect'),
-          row('Review hardware decisions', 'book', 'crystal.brain.memory'),
-          row('Agent connections', 'plug', 'crystal.brain.agents'),
-        ];
-      },
+      };
+      const handlers = [
+        change.event(refresh),
+        view.onDidChangeVisibility(() => show().catch(fail)),
+        web.onDidReceiveMessage(id => {
+          if (!view.visible || typeof id !== 'string') return;
+          if (id === 'ready') return refresh();
+          const command = Object.hasOwn(actions, id) ? 'crystal.embedded.' + id : links.get(id);
+          if (command && (id === 'folder' || !snapshot().unavailable))
+            return commands.executeCommand(command).then(undefined, fail);
+        }),
+      ];
+      view.onDidDispose(() => {
+        visibility(false);
+        handlers.forEach(h => h.dispose());
+      });
+      web.html = fs.readFileSync(path.join(__dirname, 'arduino.html'), 'utf8')
+        .replaceAll('%n%', crypto.randomBytes(18).toString('hex'));
+      void show().catch(fail);
     },
   });
   function visibility(shown) {
     clearInterval(watch);
     visible = shown;
     if (!visible) return;
+    if (snapshot().unavailable) return;
     scan();
     watch = setInterval(scan, 10000);
   }
@@ -490,8 +493,7 @@ function install(context) {
     out,
     problems,
     change,
-    view,
-    view.onDidChangeVisibility((e) => visibility(e.visible)),
+    provider,
     ws.onDidChangeWorkspaceFolders(() => {
       disconnect();
       log.clear();
@@ -511,7 +513,7 @@ function install(context) {
       },
     },
   );
-  if (view.visible) visibility(true);
+
   return async (folder, agent, name, args, valid) => {
     if (folder !== root() || !valid()) throw Error();
     const c = config();

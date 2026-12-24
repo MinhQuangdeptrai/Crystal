@@ -2,6 +2,8 @@
 
 ## Embedded development
 
+Since c-11 the Arduino Activity Bar container owns the Embedded webview. Its visibility activates Embedded Mode and scopes discovery. The view sends allowlisted action IDs to Foundation. Editing, output, diagnostics, board pickers and upload confirmation stay native.
+
 Foundation contributes Embedded Mode alongside Vibe and Developer. `embedded.cjs` coordinates the native view, discovery, project selection, Problems and build output. One trusted local folder scopes project settings in workspaceState. `embedded-manager.cjs` manages board and library packages shared across Crystal projects. `arduino.cjs` runs the verified CLI directly with isolated data, cache, downloads and sketchbook under `%LOCALAPPDATA%\Crystal\Arduino`. See [M8](M8_REPORT.md) for pins and index sources.
 
 Builds use the selected sketch, FQBN and board options. Dependency snapshots and diagnostic proposals describe historical builds. Users review them before verification in Brain. Upload requires a fresh build, port checks, a disconnected monitor and confirmation. The hidden PowerShell serial helper owns the port during a connection. The monitor and plot share bounded history. Connecting can reset a device and every manual line requires confirmation.

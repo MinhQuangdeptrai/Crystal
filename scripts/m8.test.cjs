@@ -9,6 +9,30 @@ const { BufferLog, values } = require(path.join(ext, 'serial.cjs'));
 const { parse, targets } = require(path.join(ext, 'brain/parse.cjs'));
 const { projectSettings } = require(path.join(ext, 'embedded.cjs'));
 const tools = require(path.join(ext, 'embedded-tools.cjs'));
+test('Arduino sidebar toolbar dispatch, project gate and narrow layout', async t => {
+  const browser = await require('../.crystal-local/m1-code-oss/node_modules/playwright').chromium.launch({headless:true});
+  t.after(() => browser.close());
+  const page = await browser.newPage({viewport:{width:220,height:650}});
+  await page.evaluate(() => {
+    window.calls = [];
+    window.acquireVsCodeApi = () => ({postMessage:id => window.calls.push(id)});
+  });
+  await page.setContent(fs.readFileSync(path.join(ext,'arduino.html'),'utf8').replaceAll('%n%','dGVzdG5vbmNl'));
+  const emit = data => page.evaluate(s => window.postMessage(s,'*'),data);
+  await emit({unavailable:true});
+  await page.locator('#empty button').waitFor({timeout:2500});
+  assert.equal(await page.locator('header').isVisible(),false);
+  await emit({board:'ESP32-S3 Dev Module with a long description',port:'COM5',offline:true,sketch:'a'.repeat(50)+'.ino'});
+  await page.locator('header').waitFor({timeout:2500});
+  assert.match(await page.locator('#port').innerText(),/offline/);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  const actions=['create','sketch','board','port','verify','upload','serial','output','boards','libraries'];
+  for (const id of actions) await page.locator('[data-action='+id+']').first().click({timeout:1800});
+  assert.deepEqual(await page.evaluate(()=>window.calls),['ready',...actions]);
+  await emit({busy:true});
+  await page.waitForSelector('[data-action=upload]:disabled',{timeout:2000});
+  assert.ok(await page.locator('[data-action=output]').isEnabled());
+});
 test('SIMULATED serial stream is bounded and line-oriented', () => {
   const data = new BufferLog();
   for (let i = 0; i < 300; i++) data.push('x:-1.4 y=2e2\n'.repeat(100));

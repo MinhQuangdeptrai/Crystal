@@ -2,7 +2,7 @@
   "name": "crystal-foundation",
   "displayName": "Crystal Foundation",
   "description": "Crystal workspaces, local project intelligence and workbench diagnostics.",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "enabledApiProposals": ["browser"],
   "publisher": "crystal",
   "license": "MIT",
@@ -27,7 +27,8 @@
           "id": "crystal-vibe",
           "title": "Crystal",
           "icon": "crystal.svg"
-        }
+        },
+        { "id": "crystal-arduino", "title": "Arduino", "icon": "arduino.svg" }
       ],
       "secondarySidebar": [
         { "id": "crystal-review", "title": "Review", "icon": "crystal.svg" }
@@ -125,8 +126,10 @@
       }
     },
     "views": {
+      "crystal-arduino": [
+        { "id": "crystal.embedded", "name": "Arduino", "type": "webview", "canToggleVisibility": false }
+      ],
       "crystal-vibe": [
-        { "id": "crystal.embedded", "name": "Embedded", "when": "crystal.embeddedMode" },
         { "id": "crystal.sessions", "name": "Crystal", "type": "webview", "when": "crystal.vibeMode" }
       ],
       "crystal-review": [
@@ -143,9 +146,6 @@
     },
     "menus": {
       "view/title": [
-        { "command":"crystal.embedded.verify","when":"view == crystal.embedded","group":"navigation@1" },
-        { "command":"crystal.embedded.upload","when":"view == crystal.embedded","group":"navigation@2" },
-        { "command":"crystal.embedded.serial","when":"view == crystal.embedded","group":"navigation@3" },
         { "command": "crystal.review.openSCM", "when": "view == crystal.review", "group": "navigation@0" },
         { "command": "crystal.brain.manual", "when": "view == crystal.contextInspector", "group": "navigation@0" },
         { "command": "crystal.brain.agents", "when": "view == crystal.contextInspector", "group": "navigation@1" },

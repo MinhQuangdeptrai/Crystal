@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-%n%'; script-src 'nonce-%n%'">
+<style nonce="%n%">
+*{box-sizing:border-box}
+body{padding:0 10px 16px;color:var(--vscode-sideBar-foreground);font:var(--vscode-font-size) var(--vscode-font-family)}
+[hidden]{display:none!important}
+button,summary{cursor:pointer;color:inherit;background:none;border:0;font:inherit;border-radius:4px;text-align:left;padding:7px;width:100%}
+button:hover,summary:hover{background:var(--vscode-list-hoverBackground)}
+:focus-visible{outline:1px solid var(--vscode-focusBorder)}
+button:disabled{opacity:.55;cursor:default}
+header{display:flex;gap:4px;justify-content:space-between;margin:6px 0 12px}
+header button{display:grid;justify-items:center;gap:5px;padding:4px 0;font-size:11px}
+svg{width:32px;height:32px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;padding:5px}
+.primary svg{background:var(--vscode-button-background);color:var(--vscode-button-foreground);border-radius:50%}
+.primary:hover svg{background:var(--vscode-button-hoverBackground)}
+.select{display:flex;align-items:center;gap:5px;border:1px solid var(--vscode-dropdown-border,var(--vscode-panel-border));background:var(--vscode-dropdown-background);color:var(--vscode-dropdown-foreground);margin:5px 0}
+.select:after{content:'⌄';margin-left:auto}
+.select svg{padding:0;width:16px;height:16px;flex:none}
+span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+section,details{margin-top:12px;padding-top:8px;border-top:1px solid var(--vscode-panel-border)}
+h2{font-size:1em;margin:6px 7px;color:var(--vscode-descriptionForeground)}
+small{display:block;color:var(--vscode-descriptionForeground);overflow-wrap:anywhere;margin-top:3px;font-size:.92em}
+#sketch{display:block;font-weight:600}
+#result{float:right}
+.pair{display:flex;gap:4px}
+.pair button,#empty button{text-align:center;background:var(--vscode-button-secondaryBackground);color:var(--vscode-button-secondaryForeground)}
+.pair button:hover,#empty button:hover{background:var(--vscode-button-secondaryHoverBackground)}
+</style>
+</head>
+<body>
+<div id="empty" hidden><p>Open one trusted local folder to work on Arduino sketches.</p><button data-action="folder">Open folder…</button></div>
+<main hidden>
+<header>
+<button class="primary" data-action="verify" title="Verify / Compile"><svg viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></svg>Verify</button>
+<button class="primary" data-action="upload" title="Compile and confirm upload"><svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>Upload</button>
+<button data-action="serial" title="Serial Monitor and Plotter"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M6 10h2l2-3 2 6 2-3"/></svg>Serial</button>
+<button data-action="output"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m6 9 3 3-3 3m6 0h5"/></svg>Output</button>
+</header>
+<button class="select" data-action="board"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg><span id="board"></span></button>
+<button class="select" data-action="port"><svg viewBox="0 0 24 24"><path d="M8 3v6m8-6v6M5 9h14v3a7 7 0 0 1-14 0zM12 19v3"/></svg><span id="port"></span></button>
+<button data-action="options">Board options<small id="options"></small></button>
+<section>
+<h2>Sketchbook <span id="result" role="status"></span></h2>
+<button data-action="reopen"><span id="sketch"></span></button>
+<div class="pair"><button data-action="create">New sketch</button><button data-action="sketch">Open…</button></div>
+<button data-action="files">Project files</button>
+<button data-action="deps">Sketch dependencies</button>
+</section>
+<section>
+<button data-action="boards">Board Manager</button>
+<button data-action="libraries">Library Manager</button>
+<button data-action="serial">Serial Monitor &amp; Plotter<small id="status"></small></button>
+</section>
+<details><summary>Tools</summary>
+<button data-action="setup">Setup / refresh indexes</button>
+<button data-action="drivers">Check drivers and tools</button>
+</details>
+<details><summary>Crystal Brain &amp; agents</summary>
+<button data-action="brain">Crystal Brain</button>
+<button data-action="review">Review build for Brain</button>
+<button data-action="memory">Review hardware decisions</button>
+<button data-action="claude">Claude Code</button>
+<button data-action="antigravity">Antigravity</button>
+<button data-action="agents">Agent connections</button>
+</details>
+</main>
+<script nonce="%n%">
+const api=acquireVsCodeApi(), find=s=>document.querySelector(s);
+for(const button of document.querySelectorAll('button')) button.onclick=()=>api.postMessage(button.dataset.action);
+window.addEventListener('message',({data:s})=>{
+  find('main').hidden=!!s.unavailable;
+  find('#empty').hidden=!s.unavailable;
+  if(s.unavailable)return;
+  const set=(id,text)=>{const el=find('#'+id);el.title=el.textContent=text||''};
+  set('board',s.board||'Select board');
+  set('port',s.port?s.port+(s.offline?' · offline':''):'Select port · '+s.count+' detected');
+  set('sketch',s.sketch);
+  find('[data-action=reopen]').hidden=!s.sketch;
+  set('options',s.options);
+  set('status',s.status);
+  set('result',s.busy?'Working…':s.result);
+  for(const b of document.querySelectorAll('main button'))b.disabled=!!s.busy&&b.dataset.action!=='output';
+});
+api.postMessage('ready');
+</script>
+</body></html>

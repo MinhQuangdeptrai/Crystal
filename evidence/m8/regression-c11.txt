@@ -1,0 +1,51 @@
+✔ one click toggles CLI edits without a prompt, resets on folder change and never persists consent (4.7902ms)
+✔ claude launch and resume only pass the explicit edit preset (2309.9115ms)
+✔ antigravity launch and resume only pass the explicit edit preset (1918.3671ms)
+✔ Only fixed browser tools and bounded arguments are accepted (1.1941ms)
+✔ Declined actions cannot open a tab or access another tab (0.6486ms)
+✔ claude project MCP stdio → headless CDP → revoke (2779.437ms)
+✔ antigravity project MCP stdio → headless CDP → revoke (2456.103ms)
+✔ cold, warm, offline reconciliation, bounded single edit and rename (3499.9161ms)
+✔ symbol provenance, resolved imports, overview and size bounds (547.445ms)
+✔ notes persist, require review, expire and retain provenance (1519.6774ms)
+✔ Git branches, detached HEAD, worktrees, independent roots (2734.0644ms)
+✔ ignore, sensitive values, configured patterns, traversal and links (548.5919ms)
+✔ plain folder ignore rules and branch-independent workspace identity (410.9015ms)
+✔ concurrent workers with separate SQLite connections and forced interruption (2065.3603ms)
+✔ two real stdio clients share read-only results through the scoped pipe (818.2613ms)
+✔ sensitive replacement removes previously resolved links and content (1422.5107ms)
+✔ bounded work, byte budgets, resource counters and a busy reader (1041.527ms)
+✔ native adapter contracts, no unrelated prompt logging, bounded verified data, restart, changed evidence (3490.0579ms)
+✔ opt-in embedded MCP stdio for both agents, real library inventory and unverified fixes (6103.2857ms)
+✔ real stdio proposal is never trusted without review, unsupported mutations rejected (712.3759ms)
+✔ MCP only registers one read-only tool without hook or rule changes (840.932ms)
+✔ explicit configuration, native names, vendor merge and path boundaries (160.0079ms)
+Crystal Brain operation failed deliver Error undefined undefined     at Brain.guard
+✔ preserve preexisting GEMINI rules and fail closed across branch switch (1429.0808ms)
+✔ modular rule collisions and user edits survive grant and revocation (72.4884ms)
+✔ manual preview needs no grants and rechecks evidence before copying (706.8024ms)
+✔ Inspector historical counts agree with the archived blinded receipts (1.92ms)
+✔ geometry restoration never merges existing groups or recreates closed ones (0.941ms)
+✔ both workspace surfaces and the explicit attachment command are contributed (2.9472ms)
+✔ the project creator rejects paths and reserved Windows file names (1.6363ms)
+✔ changed-file counts preserve file names and identify binary changes (2.017ms)
+✔ open local preview accepts only explicit loopback HTTP and HTTPS addresses (3.5784ms)
+✔ usage counts only bounded completed MCP results and filters by scope and window (2.2165ms)
+✔ provider reporting never projects local counts into costs or tokens (32.5776ms)
+✔ Arduino sidebar toolbar dispatch, project gate and narrow layout (2862.486ms)
+✔ SIMULATED serial stream is bounded and line-oriented (36.6167ms)
+✔ project config survives state serialization without leaking into another folder (0.8467ms)
+✔ Brain indexes sketches, includes, C++ and hardware metadata (1.9203ms)
+✔ embedded contract has no hardware-write operation or arbitrary build arguments (0.1476ms)
+✔ SIMULATED serial webview filters, pauses, resumes and requests bounded exports (1425.7413ms)
+✔ Claude metadata is scoped to the exact directory and strips unrelated fields (1.7842ms)
+✔ CLI columns preserve activity and title but never assume workspace ownership (1.8365ms)
+✔ resume rejects cross-project bindings, malformed IDs and unknown providers (0.2346ms)
+ℹ tests 42
+ℹ suites 0
+ℹ pass 42
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14711.065

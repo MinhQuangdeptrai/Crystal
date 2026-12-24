@@ -1,5 +1,13 @@
 # Crystal Embedded · M8 private engineering report
 
+## Arduino Activity Bar update · c-11
+
+Launch `D:\Crystal\.crystal-local\m7\package-c-11\Crystal.exe` with other Alpha instances closed. Foundation 0.8.1 adds a dedicated **Arduino** infinity icon on the left Activity Bar independent of the current mode. It opens Embedded Mode with a compact toolbar, board and port pickers, Sketchbook, managers and serial tools. A saved sketch reopens in the native editor with Output below by default. Otherwise select New sketch or Open. No Arduino IDE installation required.
+
+**PASS** for [42 automated tests](evidence/m8/regression-c11.txt), including headless toolbar dispatch and a 220 px sidebar. The packaged host harness compiled Uno through the view message handler and selected COM8 without connecting. Verified 2,880 files with inventory SHA-256 `ed95790b3073970f739882c904479eacc01b3defd8ba0500a54ab32f4f8d9047`. **NOT VERIFIED** for native desktop placement, actual icon click, physical upload and live serial. Reproduce with the commands below using the existing c-11 package, skipping staging. Use c-12 for a new stage.
+
+## Original c-10 results
+
 **PARTIAL**. M7 was accepted for private use before work started. M8 adds Embedded Mode to Crystal 0.2 Alpha, with Foundation 0.8.0. Real Windows CLI builds passed. Native window checks, vendor model calls and hardware operation are outstanding. RC1, c-9, existing user Arduino15 packages and ClaudeBase 2.0 were left in place. No Arduino IDE, system driver, PATH change or administrator privilege was needed.
 
 ## Use the candidate

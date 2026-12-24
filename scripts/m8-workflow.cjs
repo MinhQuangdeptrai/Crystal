@@ -9,19 +9,20 @@ fs.mkdirSync(dir,{recursive:true});
 const root=fs.realpathSync.native(fs.mkdtempSync(path.join(dir,'flow-')));
 const state=path.join(root,'workspace-state.json');
 const commands={},messages=[],prompts=[];
-let tree;
+let provider,receive,latest;
+const dispatched=[];
 const context={subscriptions:[],workspaceState:{
  get(key,fallback){return fs.existsSync(state)?JSON.parse(fs.readFileSync(state,'utf8'))[key]??fallback:fallback},
  update(key,value){fs.writeFileSync(state,JSON.stringify({[key]:value}))}
 }};
 const api={
- EventEmitter:class{fire(){}},ThemeIcon:class{},TreeItem:class{constructor(label){this.label=label;}},
+ EventEmitter:class{event(fn){this.fn=fn;return {dispose:noop}}fire(){this.fn?.()}},
  Uri:{file:fsPath=>({fsPath})},env:{},languages:{createDiagnosticCollection:()=>({clear:noop,set:noop})},
  workspace:{isTrusted:true,workspaceFolders:[{uri:{scheme:'file',fsPath:root}}],findFiles:async()=>[],textDocuments:[],onDidChangeWorkspaceFolders:noop},
- commands:{registerCommand:(key,fn)=>{commands[key]=fn}},
+ commands:{registerCommand:(key,fn)=>{commands[key]=fn},executeCommand:async key=>{dispatched.push(key);return commands[key]?.()}},
  window:{
   createOutputChannel:()=>({append:noop,appendLine:noop,show:noop,clear:noop}),
-  createTreeView:(id,options)=>{tree=options.treeDataProvider;return {visible:false,onDidChangeVisibility:noop}},
+  registerWebviewViewProvider:(id,p)=>{assert.equal(id,'crystal.embedded');provider=p},
   showQuickPick:async(items,{title})=>{
     if(title.startsWith('Select a sketch'))return items[0];
     if(title==='Select board')return items.find(x=>x.description==='arduino:avr:uno');
@@ -43,13 +44,21 @@ function start(){
 function close(){for(const item of context.subscriptions.splice(0))item?.dispose?.()}
 async function main(){
  start();
- for(const action of ['sketch','board','port','verify'])await commands['crystal.embedded.'+action]();
+ const webview={postMessage:s=>{latest=s},onDidReceiveMessage:fn=>{receive=fn}};
+ provider.resolveWebviewView({visible:true,webview,onDidChangeVisibility:noop,onDidDispose:noop});
+ await receive('ready');
+ assert.ok(webview.html.includes('Sketchbook'));
+ assert.ok(dispatched.includes('crystal.workspace.embedded'));
+ await receive('workbench.action.quit');
+ assert.ok(!dispatched.includes('workbench.action.quit'));
+ for(const action of ['sketch','board','port','verify'])await receive(action);
  assert.deepEqual(messages,[]);
  const store=embedded.projectSettings(context.workspaceState,root);
  const before=store.read();
  assert.equal(before.fqbn,'arduino:avr:uno');
  assert.ok(before.port&&before.buildTime);
- assert.equal(tree.getChildren().find(x=>x.label==='Verify / Compile').description,'Passed');
+ assert.equal(latest.result,'Passed');
+ assert.equal(latest.sketch,before.sketch);
  close();
  const run=start();
  const cfg=await run(root,'claude','firmware_configuration',{},()=>true);
