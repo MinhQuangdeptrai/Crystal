@@ -29,6 +29,7 @@ function activate(context) {
     return state;
   });
   context.subscriptions.push(output, command);
+  require('./panel.cjs').install(context);
 }
 
 module.exports = { activate };

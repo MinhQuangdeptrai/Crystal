@@ -1,21 +1,124 @@
 {
   "name": "crystal-foundation",
   "displayName": "Crystal Foundation",
-  "description": "Read-only diagnostics for the Crystal workbench.",
-  "version": "0.1.0",
+  "description": "Workbench diagnostics and local project intelligence.",
+  "version": "0.2.0",
   "publisher": "crystal",
   "license": "MIT",
-  "engines": { "vscode": "^1.151.0" },
+  "engines": {
+    "vscode": "^1.151.0"
+  },
   "main": "./extension.cjs",
-  "activationEvents": ["onCommand:crystal.diagnostics"],
-  "capabilities": { "untrustedWorkspaces": { "supported": true } },
+  "activationEvents": [
+    "onCommand:crystal.diagnostics",
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
   "contributes": {
     "commands": [
       {
         "command": "crystal.diagnostics",
         "title": "Show Diagnostics",
         "category": "Crystal"
+      },
+      {
+        "command": "crystal.brain.inspect",
+        "category": "Crystal Brain",
+        "title": "Inspect Project Knowledge"
+      },
+      {
+        "command": "crystal.brain.search",
+        "category": "Crystal Brain",
+        "title": "Search Project Knowledge",
+        "icon": "$(search)"
+      },
+      {
+        "command": "crystal.brain.refresh",
+        "category": "Crystal Brain",
+        "title": "Refresh Project Index",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "crystal.brain.rebuild",
+        "category": "Crystal Brain",
+        "title": "Rebuild Project Index"
+      },
+      {
+        "command": "crystal.brain.clear",
+        "category": "Crystal Brain",
+        "title": "Clear Project Index"
+      },
+      {
+        "command": "crystal.brain.memory",
+        "category": "Crystal Brain",
+        "title": "Manage Project Memory",
+        "icon": "$(notebook)"
+      },
+      {
+        "command": "crystal.brain.share",
+        "category": "Crystal Brain",
+        "title": "Toggle Read-Only MCP Sharing"
       }
-    ]
+    ],
+    "views": {
+      "explorer": [
+        {
+          "id": "crystal.brain",
+          "name": "Crystal Brain"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "crystal.brain.search",
+          "when": "view == crystal.brain",
+          "group": "navigation@0"
+        },
+        {
+          "command": "crystal.brain.refresh",
+          "when": "view == crystal.brain",
+          "group": "navigation@1"
+        },
+        {
+          "command": "crystal.brain.memory",
+          "when": "view == crystal.brain",
+          "group": "navigation@2"
+        },
+        {
+          "command": "crystal.brain.rebuild",
+          "when": "view == crystal.brain",
+          "group": "brain@3"
+        },
+        {
+          "command": "crystal.brain.clear",
+          "when": "view == crystal.brain",
+          "group": "brain@4"
+        },
+        {
+          "command": "crystal.brain.share",
+          "when": "view == crystal.brain",
+          "group": "brain@5"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Crystal Brain",
+      "properties": {
+        "crystal.brain.exclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "scope": "machine",
+          "description": "Additional project-relative paths or glob patterns to exclude from local indexing."
+        }
+      }
+    }
   }
 }

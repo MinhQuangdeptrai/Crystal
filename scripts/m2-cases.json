@@ -1,0 +1,86 @@
+{
+  "Crystal": [
+    [
+      "extension activation diagnostics",
+      "extensions/crystal-foundation/extension.cjs"
+    ],
+    [
+      "Open VSX signature verification",
+      "registry/open-vsx-sign/README.md"
+    ],
+    [
+      "desktop git config",
+      "scripts/desktop-environment.ps1"
+    ],
+    [
+      "application branding overlay",
+      "branding/apply.mjs"
+    ],
+    [
+      "launch packaged smoke",
+      "scripts/m1-launch.cjs"
+    ],
+    [
+      "runtime session continuity",
+      "M1_REPORT.md"
+    ],
+    [
+      "foundation assets hashes",
+      "scripts/verify-foundation-assets.ps1"
+    ],
+    [
+      "MCP probe fixture",
+      "evidence/m0-probe.py"
+    ],
+    [
+      "release identity",
+      "release/identity.json"
+    ],
+    [
+      "extension gallery",
+      "scripts/foundation-overlay.mjs"
+    ]
+  ],
+  "Under": [
+    [
+      "save migration",
+      "scripts/persistence/save_migrations.gd"
+    ],
+    [
+      "colonist needs",
+      "scripts/colony/colonist_needs.gd"
+    ],
+    [
+      "simulation driver",
+      "scripts/app/simulation_driver.gd"
+    ],
+    [
+      "stockpile filter",
+      "scripts/app/set_stockpile_filter_command.gd"
+    ],
+    [
+      "grid coords",
+      "scripts/core/grid_coords.gd"
+    ],
+    [
+      "construction blueprint",
+      "scripts/jobs/construction_blueprint.gd"
+    ],
+    [
+      "autonomous job selector",
+      "scripts/colony/autonomous_job_selector.gd"
+    ],
+    [
+      "validate save",
+      "scripts/persistence/save_validator.gd"
+    ],
+    [
+      "smoke main",
+      "tests/smoke/smoke_main.gd"
+    ],
+    [
+      "inventory hud",
+      "scripts/ui/inventory_hud_helper.gd"
+    ]
+  ]
+}
