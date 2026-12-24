@@ -106,11 +106,17 @@ function install(context, inspector, checkpoint = async () => {}) {
     try {
       if (!(await commands.getCommands(true)).includes(action)) throw Error();
       await checkpoint();
+      if (intent === 'create') {
+        // A new conversation command alone can leave the vendor view hidden.
+        await execute(client.editor || client.open);
+      }
       await execute(action);
+      return true;
     } catch {
       window.showWarningMessage(
         client.label + ' is unavailable. Check Workspace Trust and the official extension.',
       );
+      return false;
     }
   }
   for (const key of Object.keys(agents)) {

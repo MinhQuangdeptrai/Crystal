@@ -212,24 +212,27 @@
         const hasText = !!draft.value.trim();
         launch.firstChild.textContent = hasText ? 'Copy & open' : cli ? 'Open CLI' : 'Open chat';
         hint.textContent = hasText
-          ? 'Copies your draft. Paste it in ' + agent.selectedOptions[0].textContent + ' to send.'
+          ? 'Enter copies your draft. Paste it in ' + agent.selectedOptions[0].textContent + ' to send.'
           : cli
             ? 'CLI · Auto Edits on'
-            : '';
+            : 'Enter opens chat · Shift+Enter adds a line';
       }
       const saved = host.getState();
       if (['claude', 'antigravity'].includes(saved?.agent)) agent.value = saved.agent;
       agent.onchange = () => { host.setState({ agent: agent.value }); update(); };
       draft.oninput = update;
       draft.onkeydown = (e) => {
-        if (e.ctrlKey && e.key === 'Enter' && !e.isComposing) { e.preventDefault(); launch.click(); }
+        if (e.key !== 'Enter' || e.shiftKey || e.altKey || e.isComposing || e.keyCode === 229) return;
+        e.preventDefault();
+        if (!e.repeat) launch.click();
       };
-      launch.title = 'Open in the selected agent (Ctrl+Enter)';
+      launch.title = 'Open chat (Enter) · New line (Shift+Enter)';
       document.querySelector('#attach').onclick = () => host.postMessage({ action: 'context' });
       folder.onclick = () => host.postMessage({ action: 'choose' });
       launch.onclick = () => {
         if (launch.disabled) return;
         launch.disabled = true;
+        hint.textContent = 'Opening ' + agent.selectedOptions[0].textContent + '…';
         host.postMessage({ action: 'launch', agent: agent.value, draft: draft.value });
       };
       window.addEventListener('message', ({ data }) => {

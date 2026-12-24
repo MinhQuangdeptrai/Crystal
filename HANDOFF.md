@@ -2,6 +2,10 @@
 
 ## Current checkpoint
 
+**Chat hotfix c-18**. Open [Crystal.exe](.crystal-local/m7/package-c-18/Crystal.exe). Enter and the button open the selected official view without a project picker in an empty window. Shift+Enter inserts a line. Drafts still require paste and send in the vendor UI. See [validation](M10_REPORT.md). Keep the c-17 limitations below.
+
+## Previous c-17 checkpoint
+
 **M10 A–F · Crystal 0.3 Alpha c-17 · PARTIAL**. [Current candidate](release/current-candidate.json) and [evidence](M10_REPORT.md). Open `.crystal-local/m7/package-c-17/Crystal.exe`. The new profile has separate extension storage. Alt reveals the menu. Ctrl+Alt+1/2/3 switch Chat, Developer and Arduino. Keep c-13 intact and ignore intermediate c-14 through c-16.
 
 Next, verify native session resume after restart and sidebar rollback on a trusted disposable project. Investigate the Antigravity command listing error with supported vendor diagnostics. No live submissions authorized. Preserve c-13 SketchLab decisions and settings. Do not reuse 0.2 installer scripts for 0.3.

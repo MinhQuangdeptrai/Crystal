@@ -21,7 +21,27 @@ async function run(){
       await page.waitForTimeout(3500);
     }
     for(const [title,needle] of [['Crystal: Open Claude Code','Claude Code'],['Crystal: Open Antigravity','Antigravity']]){
-      await command(title);
+      if (!process.argv.includes('--composer')) await command(title);
+      else {
+        const tab=page.locator('.part.editor .tab').filter({hasText:'New chat'}).first();
+        await tab.click();
+        let frame;
+        for (const f of page.frames()) if(await f.locator('#launch').isVisible().catch(()=>false)) frame=f;
+        assert.ok(frame);
+        const draft=frame.locator('textarea');
+        if(needle==='Claude Code'){
+          await draft.fill('yo');
+          await draft.press('Shift+Enter');
+          assert.equal(await draft.inputValue(),'yo\n');
+          await draft.fill('');
+          await draft.press('Enter');
+        }else{
+          await frame.locator('#agent').selectOption('antigravity');
+          await frame.locator('#launch').click();
+        }
+        await page.waitForTimeout(3500);
+        console.log(needle, 'native tabs',await page.locator('.part.editor .tab').count());
+      }
       const location=page.locator('.part.sidebar .title-label, .part.auxiliarybar .title-label, .part.editor .tab, .part.auxiliarybar [role=tab]').filter({hasText:needle});
       const visible=await location.evaluateAll(els=>els.some(e=>e.getBoundingClientRect().width>0));
       assert.ok(visible,needle);

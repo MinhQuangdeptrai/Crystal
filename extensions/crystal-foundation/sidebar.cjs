@@ -189,17 +189,19 @@ function install(context, agents, agentState, openAgent, register, visibility, c
     const url = (root, name) => web.asWebviewUri(Uri.joinPath(root, name)).toString();
     const nonce = randomBytes(18).toString('hex');
     web.onDidReceiveMessage(async (message) => {
-      if (busy || home?.panel !== panel) return;
+      if (home?.panel !== panel) return;
+      if (busy) return update('A chat action is already in progress.');
       if (message.action === 'ready') return update();
       if (!local()) return update('Open a trusted local folder first.');
-      if (!panel.active) return;
+      if (!panel.active) return update('Return to New chat to try again.');
       busy = true;
       try {
         if (message.action === 'context' && dir && current(dir)) return await run('crystal.brain.inspect');
-        if (message.action === 'choose' || !dir) {
+        if (message.action === 'choose' || (!dir && ws.workspaceFolders?.length)) {
           await refresh();
           dir = (await chooseProject()) || dir;
-          return update();
+          if (message.action === 'choose' || !dir) return update();
+          if (!panel.active || !local()) return update('Check the selected project and try again.');
         }
         const { agent, draft } = message;
         if (
@@ -209,13 +211,14 @@ function install(context, agents, agentState, openAgent, register, visibility, c
           draft.length > 24000
         )
           return;
-        if (!autoFor(dir) && agentState(agents[agent]) === 'Unavailable') {
+        if ((!dir || !autoFor(dir)) && agentState(agents[agent]) === 'Unavailable') {
           update('Install ' + agents[agent].label + ' first.');
           return run('workbench.extensions.search', '@id:' + agents[agent].id);
         }
         if (draft.trim()) await v.env.clipboard.writeText(draft);
+        const result = dir ? await route(dir, { agent }) : await openAgent(agent, 'create');
+        if (result === false) return update('Could not open ' + agents[agent].label + '. Check the extension and try again.');
         update(draft.trim() ? 'Draft copied. Paste in the agent to send.' : '');
-        await route(dir, { agent });
       } catch {
         update('Could not open this project or agent. Your draft is still here.');
       } finally {

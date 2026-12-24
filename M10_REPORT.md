@@ -1,5 +1,13 @@
 # Crystal 0.3 Alpha · M10 A–F
 
+## c-18 composer fix
+
+The previous composer only bound Ctrl+Enter. Launching without a directory stopped at the project picker. Plain Enter now shares the button action and an empty local window can launch either official view directly. Shift+Enter inserts a newline. IME composition and key repeat do not launch. Selecting a different project explicitly still switches workspaces. Draft text is copied for manual paste and send.
+
+Verified 2,884 files with `node scripts/m7-release.mjs verify c-18`. The 50 previous tests and sidebar audit passed. With CRYSTAL_TEST_EXTENSION pointing at c-18, `node --test scripts/chat-launch.test.cjs` separately verified typed draft dispatch, double Enter protection, IME, Shift+Enter and the button in Chromium. `node scripts/m10-vendors.cjs c-18 --composer` exercised Enter for Claude Code and a click for Antigravity in an empty packaged window. Both native titles appeared and activation started without a host activation failure. Desktop launches used empty drafts to avoid replacing clipboard contents. No paid requests or authentication checks. The following screenshots and broader results remain specific to c-17.
+
+## c-17 baseline
+
 Private unsigned Windows x64 portable candidate **c-17**. Overall **PARTIAL**. [Candidate hashes](release/current-candidate.json) · [Previous c-13](release/c13.json).
 
 | Scope | Result | Evidence |
