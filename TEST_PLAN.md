@@ -68,3 +68,14 @@ M2 uses [engine and transport tests](scripts/m2.test.cjs), [packaged panel check
 | T17 · Packaging | Build the Windows x64 candidate with release identity, verify manifest, file details, notices, checksums, and signing status. Install, launch, relaunch, and uninstall in a disposable environment. Repeat smoke and extension checks on the installed binary. | Release name is Crystal 0.1 Alpha, executable is Crystal.exe, installation state is isolated, and uninstall removes the candidate cleanly. |
 
 The retrieval fixture threshold operationalizes the initial accuracy check. Establish the performance budgets from upstream and fixture measurements during M1 before running T14 as a release gate.
+
+## M3 reproducible checks
+
+Run `node --test --test-timeout=60000 --test-concurrency=1 scripts/m2.test.cjs scripts/m3.test.cjs` and `./scripts/verify-foundation-assets.ps1`. The expected branch-denial diagnostic in the negative test is not a live-model error.
+
+For a newly authorized live run use a private, trusted disposable profile from M1. Stage only the current first-party extension. Apply the isolated environment from `scripts/desktop-environment.ps1` as in M1. Never use a production workspace. Preserve all prior receipts. The scripts do not request models on startup.
+
+1. With the fixture closed, run `node scripts/m3-fixture.cjs STAGE` once each for control, enabled, updated and stale in order. This seeds, reviews, updates and finally invalidates only the generated sample. Verify the same opaque scope each time.
+2. Run `node scripts/m3-live.cjs STAGE --live` manually at each stage. An operator creates a single JSON action in the ignored profile under `m3-acceptance/action.json` by atomic rename. For example `{"op":"status","agent":"antigravity"}`. Inspect result.json before proceeding. Supported actions are status, peek, send, check, inspector and close. Send costs quota, uses only the visible vendor composer and requires separate prior approval. Never send on a reserved slot. Use check after a user decision. Close before moving stages. Optional extra rule and repeat sessions require separate Antigravity budget. The confirmed session requires a separate Claude budget. All three reuse the updated record before stale. Review multi-declaration results in the accessible UI. The first declaration is the strict benchmark result.
+3. Use `node scripts/m3-evidence.cjs` to export metadata only. Require a successful event and an exact answer, or verified exclusion and null for stale. A lookup alone is insufficient. Preserve interrupted slots as unverified. Keep all workspace text, model bodies and credentials out of the report.
+4. After stale, close and run `node scripts/m3-fixture.cjs cleanup`. Verify both grants are gone, M1 servers remain, and no fixture process is left. Run `node scripts/m2-workbench.cjs` under the same launch environment.

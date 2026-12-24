@@ -2,7 +2,7 @@
   "name": "crystal-foundation",
   "displayName": "Crystal Foundation",
   "description": "Workbench diagnostics and local project intelligence.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publisher": "crystal",
   "license": "MIT",
   "engines": {
@@ -62,6 +62,11 @@
         "command": "crystal.brain.share",
         "category": "Crystal Brain",
         "title": "Toggle Read-Only MCP Sharing"
+      },
+      {
+        "command": "crystal.brain.agents",
+        "category": "Crystal Brain",
+        "title": "Configure Agent Context"
       }
     ],
     "views": {
@@ -103,6 +108,11 @@
           "command": "crystal.brain.share",
           "when": "view == crystal.brain",
           "group": "brain@5"
+        },
+        {
+          "command": "crystal.brain.agents",
+          "when": "view == crystal.brain",
+          "group": "brain@6"
         }
       ]
     },

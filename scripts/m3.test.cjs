@@ -1,0 +1,276 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs'),
+  path = require('node:path'),
+  os = require('node:os');
+const { once } = require('node:events');
+const { spawn, execFileSync } = require('node:child_process');
+const { createInterface } = require('node:readline');
+const dir = path.resolve(__dirname, '../extensions/crystal-foundation/brain');
+const { Client } = require(dir + '/client.cjs');
+const { configure } = require(dir + '/configure.cjs');
+const { descriptor, connect, agents } = require(dir + '/integration.cjs');
+const { input } = require(dir + '/agent.cjs');
+const { randomUUID } = require('node:crypto');
+const node = process.env.ELECTRON_RUN_AS_NODE
+  ? path.join(process.env.ProgramFiles, 'nodejs/node.exe')
+  : process.execPath;
+function setup(t) {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'crystal-agent-'));
+  const root = path.join(home, 'fixture'),
+    storage = path.join(home, 'data');
+  fs.mkdirSync(root);
+  fs.mkdirSync(storage);
+  const file = path.join(root, 'invoice.ts');
+  fs.writeFileSync(file, 'export const invoice = 0');
+  execFileSync('git', ['-C', root, 'init', '-q', '--template=', '-b', 'main']);
+  const options = { root, storage, trusted: true };
+  const connections = [],
+    events = [];
+  let client,
+    active = true;
+  const grant = (agent, enable = true) =>
+    configure({ ...options, agent, node, enable, feedback: true, fallback: true });
+  const close = async () => {
+    for (const c of connections.splice(0)) c.dispose();
+    if (client) await client.dispose();
+  };
+  t.after(async () => {
+    await close();
+    fs.rmSync(home, { recursive: true, force: true, maxRetries: 4 });
+  });
+  const run = async () => {
+    client = new Client(options);
+    const state = await client.call('scan');
+    for (const agent of agents) {
+      const c = await connect({
+        ...options,
+        agent,
+        client,
+        active: () => active,
+        observe: (e) => events.push(e),
+      });
+      if (c) connections.push(c);
+    }
+    return state;
+  };
+  const write = (args) => client.call('write', args);
+  const call = async (
+    agent,
+    prompt = 'Implement the invoice label',
+    cwd = root,
+    conversationId = randomUUID(),
+  ) => {
+    const data =
+      agent === 'claude'
+        ? { cwd, hook_event_name: 'UserPromptSubmit', prompt }
+        : {
+            cwd,
+            hookEventName: 'PreInvocation',
+            workspacePaths: [root],
+            conversationId,
+            lastUserInput: prompt,
+          };
+    const proc = spawn(node, [path.join(dir, 'agent.cjs'), 'hook', descriptor(storage, root, agent)], {
+      cwd,
+      windowsHide: true,
+      env: { ...process.env, ELECTRON_RUN_AS_NODE: '' },
+    });
+    const exit = once(proc, 'exit');
+    proc.stdin.end(JSON.stringify(data));
+    let result = '';
+    for await (const chunk of proc.stdout) result += chunk;
+    assert.equal((await exit)[0], 0);
+    return JSON.parse(result);
+  };
+  return {
+    home,
+    root,
+    storage,
+    grant,
+    call,
+    run,
+    close,
+    events,
+    write,
+    file,
+    stop: () => {
+      active = false;
+    },
+    get client() {
+      return client;
+    },
+  };
+}
+test('native adapter contracts, no unrelated prompt logging, bounded verified data, restart, changed evidence', async (t) => {
+  const s = setup(t);
+  agents.forEach((a) => s.grant(a));
+  await s.run();
+  const hooks = JSON.parse(fs.readFileSync(path.join(s.root, '.agents/hooks.json')));
+  assert.equal(hooks.crystal_brain.PreInvocation[0].type, 'command');
+  if (process.platform === 'win32') {
+    const proc = spawn('cmd.exe', ['/d', '/c', hooks.crystal_brain.PreInvocation[0].command], {
+      cwd: s.root,
+      windowsVerbatimArguments: true,
+      windowsHide: true,
+    });
+    const done = once(proc, 'exit');
+    proc.stdin.end(
+      JSON.stringify({
+        hookEventName: 'PreInvocation',
+        lastUserInput: 'invoice',
+        cwd: s.root,
+        workspacePaths: [s.root],
+      }),
+    );
+    let output = '';
+    for await (const chunk of proc.stdout) output += chunk;
+    assert.equal((await done)[0], 0);
+    assert.ok(JSON.parse(output).injectSteps.length);
+  }
+  const marker = randomUUID();
+  const create = {
+    action: 'create',
+    kind: 'decision',
+    paths: ['invoice.ts'],
+    body: 'Invoice tag ' + marker,
+  };
+  const state = await s.write(create);
+  const id = state.notes[0].id;
+  for (const a of agents) assert.ok(!JSON.stringify(await s.call(a)).includes(marker));
+  const reviewed = await s.write({ action: 'verify', id });
+  assert.equal(reviewed.meta.updated, state.meta.updated);
+  const claude = await s.call('claude', 'Invoice label ONLY_LOCAL_PROMPT');
+  assert.ok(claude.hookSpecificOutput.additionalContext.includes(marker));
+  const agy = await s.call('antigravity', undefined, s.root, 'same');
+  assert.ok(agy.injectSteps[0].systemMessage.systemMessage.includes(marker));
+  assert.deepEqual(await s.call('antigravity', undefined, s.root, 'same'), {});
+  assert.equal(new Set(s.events.map((e) => e.event.scope)).size, 1);
+  assert.ok(s.events.every((e) => e.event.bytes <= 4096));
+  for (const a of agents) {
+    assert.deepEqual(await s.call(a, 'invoice', s.home), {});
+    assert.deepEqual(await s.call(a, 'Invoice password="testsecret"'), {});
+  }
+  const log = fs.readFileSync(path.join(s.storage, 'brain-events.jsonl'), 'utf8');
+  assert.ok(!log.includes(marker) && !log.includes('ONLY_LOCAL_PROMPT') && !log.includes(s.root));
+  await s.close();
+  assert.equal((await s.run()).meta.parsed, 0);
+  const next = randomUUID();
+  await s.write({ ...create, id, action: 'update', body: 'Invoice tag ' + next });
+  const changed = await s.write({ action: 'verify', id });
+  assert.equal(changed.meta.parsed, 0);
+  assert.ok(JSON.stringify(await s.call('antigravity', undefined, s.root, 'repeat')).includes(next));
+  await s.write({ ...create, id, action: 'update', body: 'Invoice tag changed ' + next });
+  await s.write({ action: 'verify', id });
+  assert.ok(
+    JSON.stringify(await s.call('antigravity', undefined, s.root, 'repeat')).includes('changed ' + next),
+  );
+  for (const a of agents) {
+    const out = JSON.stringify(await s.call(a));
+    assert.ok(out.includes(next) && !out.includes(marker));
+  }
+  fs.writeFileSync(s.file, 'export const invoice = 1');
+  assert.ok(!JSON.stringify(await s.call('claude')).includes(next));
+  assert.ok(s.events.at(-1).event.excluded > 0);
+  const stale = await s.client.call('scan', { paths: ['invoice.ts'] });
+  assert.equal(stale.stats.stale, 1);
+  assert.ok(!JSON.stringify(await s.call('antigravity')).includes(next));
+  assert.equal(s.events.at(-1).event.stale, 1);
+  s.stop();
+  assert.deepEqual(await s.call('claude'), {});
+});
+test('real stdio proposal is never trusted without review, unsupported mutations rejected', async (t) => {
+  const s = setup(t);
+  s.grant('antigravity');
+  await s.run();
+  const proc = spawn(
+    node,
+    [path.join(dir, 'agent.cjs'), 'mcp', descriptor(s.storage, s.root, 'antigravity')],
+    { cwd: s.root, windowsHide: true },
+  );
+  const exit = once(proc, 'exit');
+  const stream = createInterface({ input: proc.stdout })[Symbol.asyncIterator]();
+  let id = 0;
+  const request = async (method, params = {}) => {
+    proc.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: ++id, method, params }) + '\n');
+    return JSON.parse((await stream.next()).value);
+  };
+  try {
+    await request('initialize');
+    assert.equal((await request('tools/list')).result.tools.length, 2);
+    const call = (name, args) => request('tools/call', { name, arguments: args });
+    assert.ok((await call('verify', {})).error);
+    const args = { kind: 'test', body: 'Invoice tests passed for ZETA', paths: ['invoice.ts'] };
+    assert.ok((await call('propose_knowledge', { ...args, action: 'verify' })).error);
+    assert.equal(
+      JSON.parse((await call('propose_knowledge', args)).result.content[0].text).status,
+      'proposal',
+    );
+    const read = async () => JSON.stringify(await call('build_task_context', { query: 'invoice' }));
+    assert.ok(!(await read()).includes('ZETA'));
+    const pending = (await s.client.call('panel')).notes[0];
+    assert.equal(pending.origin, 'agent');
+    await s.write({ action: 'verify', id: pending.id });
+    assert.ok((await read()).includes('ZETA'));
+    s.grant('antigravity', false);
+    assert.ok((await call('build_task_context', { query: 'invoice' })).result.isError);
+  } finally {
+    proc.stdin.end();
+    await s.close();
+    await exit;
+  }
+});
+test('explicit configuration, native names, vendor merge and path boundaries', async (t) => {
+  const s = setup(t);
+  const old = { mcpServers: { original: { command: 'unchanged' } } };
+  const p = path.join(s.root, '.mcp.json');
+  fs.writeFileSync(p, JSON.stringify(old));
+  assert.deepEqual(await s.call('claude'), {});
+  s.grant('claude');
+  assert.throws(() => s.grant('claude'));
+  const settings = JSON.parse(fs.readFileSync(path.join(s.root, '.claude/settings.local.json')));
+  assert.ok(settings.hooks.UserPromptSubmit[0].hooks[0].command.includes('agent.cjs'));
+  s.grant('claude', false);
+  assert.deepEqual(JSON.parse(fs.readFileSync(p)), old);
+  assert.ok(!fs.existsSync(descriptor(s.storage, s.root, 'claude')));
+  fs.symlinkSync(
+    s.storage,
+    path.join(s.root, '.agents'),
+    process.platform === 'win32' ? 'junction' : 'dir',
+  );
+  assert.throws(() => s.grant('antigravity'));
+  assert.equal(
+    input(
+      'antigravity',
+      { hookEventName: 'PreInvocation', lastUserInput: 'x', workspacePaths: [s.home], cwd: s.root },
+      s.root,
+    ),
+    undefined,
+  );
+});
+test('preserve preexisting GEMINI rules and fail closed across branch switch', async (t) => {
+  const s = setup(t);
+  const existing = path.join(s.root, 'GEMINI.md');
+  fs.writeFileSync(existing, 'Existing project rules');
+  s.grant('antigravity');
+  const managed = path.join(s.root, '.agents/rules/crystal-brain.md');
+  assert.match(fs.readFileSync(managed, 'utf8'), /^---\ntrigger: always_on/);
+  await s.run();
+  const marker = randomUUID();
+  const note = await s.write({
+    action: 'create',
+    kind: 'issue',
+    paths: ['invoice.ts'],
+    body: 'Invoice ' + marker,
+  });
+  await s.write({ action: 'verify', id: note.notes[0].id });
+  assert.ok(JSON.stringify(await s.call('antigravity')).includes(marker));
+  execFileSync('git', ['-C', s.root, 'symbolic-ref', 'HEAD', 'refs/heads/other']);
+  assert.deepEqual(await s.call('antigravity'), {});
+  await s.client.call('scan');
+  assert.ok(!JSON.stringify(await s.call('antigravity')).includes(marker));
+  s.grant('antigravity', false);
+  assert.ok(!fs.existsSync(managed));
+  assert.equal(fs.readFileSync(existing, 'utf8'), 'Existing project rules');
+});

@@ -1,0 +1,30 @@
+[
+  {
+    "variable": "parcelEast",
+    "count": 3,
+    "lastNull": true,
+    "firstNullString": true,
+    "lastHex": false
+  },
+  {
+    "variable": "parcelRose",
+    "count": 1,
+    "lastNull": true,
+    "firstNullString": false,
+    "lastHex": false
+  },
+  {
+    "variable": "parcelBlue",
+    "count": 1,
+    "lastNull": false,
+    "firstNullString": false,
+    "lastHex": true
+  },
+  {
+    "variable": "parcelNorth",
+    "count": 1,
+    "lastNull": true,
+    "firstNullString": false,
+    "lastHex": false
+  }
+]

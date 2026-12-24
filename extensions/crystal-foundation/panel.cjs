@@ -2,12 +2,16 @@
 const vscode = require('vscode');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const fs = require('node:fs');
+const { agents, connect, descriptor } = require('./brain/integration.cjs');
+const { configure } = require('./brain/configure.cjs');
 const { Client } = require('./brain/client.cjs');
 const { types } = require('./brain/store.cjs');
 const { serve } = require('./brain/mcp.cjs');
 const { allowed } = require('./brain/scope.cjs');
 
 function install(context) {
+  const storage = context.globalStorageUri.fsPath;
   const ws = vscode.workspace,
     ui = vscode.window;
   const changed = new vscode.EventEmitter();
@@ -49,6 +53,7 @@ function install(context) {
         stats.verified + ' verified · ' + stats.proposals + ' proposals · ' + stats.stale + ' stale',
       ),
     ];
+    list.push(inspector(s));
     if (meta)
       list.push(
         item(
@@ -129,7 +134,15 @@ function install(context) {
     s.paths.clear();
     s.full = false;
     try {
+      const prior = s.panel?.meta?.branch;
       s.panel = await s.client.call('scan', { paths, force });
+      for (const a of Object.values(s.agents)) {
+        a.result = null;
+        if (prior && prior !== s.panel.meta?.branch) {
+          a.event = null;
+          a.success = null;
+        }
+      }
       s.results = null;
       if (s.panel.meta?.parsed || s.panel.meta?.removed) log.appendLine(JSON.stringify(s.panel.stats));
     } catch (e) {
@@ -170,6 +183,7 @@ function install(context) {
   function closeAll() {
     for (const s of roots.values()) {
       clearTimeout(s.timer);
+      for (const a of Object.values(s.agents)) a.connection?.dispose();
       s.watcher.dispose();
       s.share?.dispose();
       s.client.dispose();
@@ -201,12 +215,13 @@ function install(context) {
           exclude,
         });
         const watcher = ws.createFileSystemWatcher(new vscode.RelativePattern(folder, '**/*'));
-        const s = { folder, client, watcher, exclude, paths: new Set(), full: true };
+        const s = { folder, client, watcher, exclude, paths: new Set(), full: true, agents: {} };
         roots.set(folder.uri.toString(), s);
         watcher.onDidChange((u) => schedule(s, u));
         watcher.onDidCreate((u) => schedule(s, u));
         watcher.onDidDelete((u) => schedule(s, u));
         void scan(s);
+        for (const agent of agents) void bind(s, agent);
       }
     }
     notify();
@@ -298,6 +313,11 @@ function install(context) {
       s.cleared = false;
       s.full = true;
       await scan(s, cmd === 'rebuild');
+      for (const agent of agents)
+        if (!s.agents[agent]?.connection || s.agents[agent]?.client !== s.client) {
+          s.agents[agent]?.connection?.dispose();
+          await bind(s, agent);
+        }
       await vscode.commands.executeCommand('crystal.brain.focus');
     });
   command('clear', async (s) => {
@@ -312,6 +332,11 @@ function install(context) {
       return;
     s.panel = await s.client.call('clear');
     s.cleared = true;
+    for (const a of Object.values(s.agents)) {
+      a.result = null;
+      a.event = null;
+      a.success = null;
+    }
     s.results = null;
     notify();
   });
@@ -377,10 +402,163 @@ function install(context) {
       return;
     if (valid(s)) {
       s.panel = await s.client.call('write', args);
+      for (const a of Object.values(s.agents)) a.result = null;
       s.results = null;
       notify();
     }
   });
+
+  async function bind(s, agent) {
+    const state = (s.agents[agent] = {});
+    try {
+      const connection = await connect({
+        root: s.folder.uri.fsPath,
+        storage,
+        agent,
+        client: s.client,
+        ready: () => !s.scanning && !s.timer && !s.error,
+        active: () => valid(s) && s.agents[agent] === state && !s.cleared,
+        observe: ({ event, result, panel }) => {
+          if (!valid(s) || s.agents[agent] !== state) return;
+          if (panel) {
+            s.panel = panel;
+            s.results = null;
+          }
+          if (event) {
+            state.event = event;
+            state.result = result;
+            if (event.status === 'retrieved') state.success = event.at;
+          }
+          notify();
+        },
+      });
+      if (!valid(s) || s.agents[agent] !== state) {
+        connection?.dispose();
+        return;
+      }
+      state.connection = connection;
+      state.client = s.client;
+    } catch {
+      state.error = 'Failed · check registration';
+    }
+    notify();
+  }
+  function inspector(s) {
+    const entries = agents.map((agent) => {
+      const a = s.agents[agent] || {};
+      const e = a.event;
+      const label = agent === 'claude' ? 'Claude Code' : 'Antigravity';
+      const children = [];
+      if (a.connection) {
+        children.push(
+          item(
+            agent === 'claude' ? 'UserPromptSubmit' : 'PreInvocation',
+            a.connection.fallback ? 'MCP rule fallback' : 'Hook configured',
+          ),
+        );
+        children.push(item('Proposal tool', a.connection.feedback ? 'Enabled' : 'Off'));
+      }
+      if (e) {
+        children.push(
+          item(
+            e.mode === 'hook' ? 'Pre-prompt retrieval' : 'Agent MCP retrieval',
+            e.status + ' · ' + e.bytes + ' bytes',
+          ),
+        );
+        children.push(
+          item('Last successful retrieval', a.success ? new Date(a.success).toLocaleString() : 'None'),
+        );
+        if (e.elapsedMs !== undefined) children.push(item('Retrieval time', e.elapsedMs + ' ms'));
+        if (e.stale !== undefined)
+          children.push(
+            item('Stale records excluded', String(e.stale) + ' · ' + e.excluded + ' additional mismatches'),
+          );
+        for (const row of a.result?.items || []) {
+          if (row.verified)
+            children.push(
+              item(
+                row.kind + ' · ' + row.verified.slice(0, 90),
+                'Reviewed',
+                row.sources.map((p) => ref(s, { path: p })),
+              ),
+            );
+          else children.push(ref(s, row));
+        }
+      }
+      return item(
+        label,
+        a.error || (!a.connection ? 'Off' : e?.status || 'Configured · no retrieval'),
+        children,
+      );
+    });
+    const pending = s.panel.notes.filter((n) => n.origin === 'agent' && n.status === 'proposal');
+    entries.push(
+      item(
+        'Agent proposals',
+        String(pending.length) + ' in latest records',
+        pending.map((n) =>
+          item(
+            n.kind + ' · ' + n.body.slice(0, 90),
+            'Needs review',
+            n.sources.map((r) => ref(s, r)),
+          ),
+        ),
+      ),
+    );
+    return item('Context Inspector', 'Local retrieval', entries);
+  }
+  command('agents', async (s) => {
+    const choice = await ui.showQuickPick(
+      agents.map((agent) => ({
+        agent,
+        label: agent === 'claude' ? 'Claude Code' : 'Antigravity',
+        description: s.agents[agent]?.connection ? 'Enabled' : 'Off',
+      })),
+      { title: 'Configure agent context for ' + s.folder.name },
+    );
+    if (!choice) return;
+    const agent = choice.agent;
+    const enable = !fs.existsSync(descriptor(storage, s.folder.uri.fsPath, agent));
+    let fallback = false,
+      feedback = false;
+    if (enable) {
+      const mode = await ui.showQuickPick(
+        ['Hook only', 'Hook and optional MCP retrieval rule', 'Hook, MCP rule and reviewed proposals'],
+        { title: 'Select integration mode' },
+      );
+      if (!mode) return;
+      fallback = mode !== 'Hook only';
+      feedback = mode.endsWith('proposals');
+    }
+    const action = enable ? 'Enable' : 'Disable';
+    const detail = enable
+      ? 'Only this trusted folder, including future visits. Project hooks will read the current request locally. Bounded project references may reach the selected provider. ' +
+        (fallback
+          ? agent === 'claude'
+            ? 'Adds workspace MCP and a Claude rule. '
+            : 'Adds workspace MCP and a new GEMINI.md or modular rule if that file exists. '
+          : '') +
+        (feedback ? 'Allows unverified proposals. ' : '') +
+        'Configuration files include local paths. Keep them out of version control.'
+      : 'Revoke this folder grant and remove matching Crystal entries. Restart the vendor session to unload cached settings.';
+    if (
+      (await ui.showWarningMessage(
+        action + ' ' + choice.label + ' in ' + s.folder.uri.fsPath + '?',
+        { modal: true, detail },
+        action,
+      )) !== action ||
+      !valid(s)
+    )
+      return;
+    const node = path.join(process.env.ProgramFiles || 'C:\\Program Files', 'nodejs', 'node.exe');
+    s.agents[agent]?.connection?.dispose();
+    s.agents[agent] = {};
+    notify();
+    configure({ root: s.folder.uri.fsPath, storage, agent, node, enable, feedback, fallback });
+    await bind(s, agent);
+    ui.showInformationMessage('Crystal integration updated. Reload this window and review vendor prompts.');
+  });
+
   command('share', async (s) => {
     if (s.share) {
       s.share.dispose();

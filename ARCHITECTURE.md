@@ -13,7 +13,7 @@ Crystal targets Windows x64 and uses Microsoft Code - OSS as its editor and work
 | Official Claude Code and Google Antigravity extensions | Vendor lifecycle, configuration, authentication, permissions, and native views. Public commands, workspace context, and MCP are the integration points. | M1 verified real edits, native conversations after restart, shared MCP and the existing Claude gateway in the packaged product. [Evidence](evidence/m1/foundation.md) |
 | Crystal Brain | Local store, incremental indexing, source provenance, context retrieval, and reviewable project knowledge | Implemented in M2. See [results](M2_REPORT.md). |
 | Crystal Manager | Agent selection, session links and labels, permission visibility, and handoff context where vendor APIs expose them | Proposed. Vendor systems remain authoritative for their state and approvals. |
-| Crystal MCP | Shared local entry point to Crystal Brain through documented MCP transports and tool schemas | M2 verified two protocol clients. Official vendor integration is pending M3. |
+| Crystal MCP | Shared local entry point to Crystal Brain through documented MCP transports and tool schemas | M2 verified two protocol clients. See M3 evidence for the separate opt-in vendor adapters. |
 
 [VS Code extension API](https://code.visualstudio.com/api/references/vscode-api) · [Claude Code for VS Code](https://code.claude.com/docs/en/vs-code) · [Google Antigravity for VS Code](https://antigravity.google/docs/ide/extensions/vscode/)
 
@@ -60,3 +60,13 @@ Crystal uses its own default application data, settings and extension directorie
 The M1 test harness lives outside the desktop application. It uses the upstream Playwright dependency for necessary interactions with visible controls, diagnostics from the extension host, read-only checks of workbench layout keys, and a disposable MCP probe. No vendor database or private API is part of the integration. The harness keeps approval decisions with the user. [Testing policy](TEST_PLAN.md)
 
 [Release identity](release/identity.json) defines all Crystal names. The Windows build uses upstream `product.nameShort` as the executable basename. During M1, apply Crystal branding at the product configuration boundary. Assign isolated data directories, app IDs, installer IDs, shell associations, and mutexes. During M6, check the packaged executable name, file metadata, installer identity, and release notes together. [Upstream Windows setup tasks](https://github.com/microsoft/vscode/blob/5333c1dd678257d8b3d71cbd683e0923ad2d3d0d/build/gulpfile.vscode.win32.ts) · [Marketplace policy](https://code.visualstudio.com/docs/supporting/faq)
+
+## M3 agent context boundary
+
+Crystal Foundation owns the trusted-folder grant, two per-agent local named pipes and the Inspector. The extension host uses the same single-folder worker and branch-keyed SQLite store as M2. Grants persist in Crystal profile storage for this folder. Random live capability paths rotate on open and are never written to workspace configuration. No network listener, account access, vendor database reader or additional model client is involved.
+
+A short-lived hook adapter filters event type, working directory, workspace and subagent scope, drops slash commands and recognized secrets, and forwards at most 240 normalized characters for local ranking. A separate stdio adapter exposes only task lookup plus an optional proposal tool. Project rules recommend a lookup. The client decides whether to call. Both routes check authority before and after retrieval, revalidate candidate files and return bounded untrusted evidence. A provider may retain the evidence once delivered. This is a local trust boundary, not a sandbox against processes running as the same OS user.
+
+The log retains operation metadata, opaque project scope, status, counts, bytes and service timing. Prompt bodies, raw responses and project text are absent. Inspector details are in memory. Proposal writes require existing evidence, use the agent origin and remain unverified. The service rate limits proposals. Only the local review command can promote them through the UI. Verification rechecks source fingerprints. M2 read-only sharing keeps its original schema.
+
+See [operating instructions](extensions/crystal-foundation/BRAIN.md) and [M3 verification](M3_REPORT.md) for client-specific limits.

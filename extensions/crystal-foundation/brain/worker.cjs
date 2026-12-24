@@ -20,7 +20,8 @@ function panel() {
 parentPort.on('message', ({ id, op, args }) => {
   try {
     let result;
-    if (op === 'query') result = query(brain, args.name, args.params);
+    if (op === 'deliver') result = require('./delivery.cjs').deliver(brain, args);
+    else if (op === 'query') result = query(brain, args.name, args.params);
     else if (op === 'path') {
       brain.guard();
       const file = scope.safeFile(brain.root, args.path, brain.exclude);

@@ -1,0 +1,252 @@
+{
+  "scope": "8d2ece5df5528e318a375dbdd969e117f97d0b9122f307a315ff5ae423617e58",
+  "records": [
+    {
+      "agent": "claude",
+      "stage": "control",
+      "serial": 307,
+      "models": [
+        "Default (recommended)",
+        "High",
+        "Auto"
+      ],
+      "submittedAt": 1798110948562,
+      "elapsedMs": 99218,
+      "answer": "null",
+      "events": [],
+      "verifiedUse": false
+    },
+    {
+      "agent": "claude",
+      "stage": "enabled",
+      "serial": 341,
+      "models": [
+        "Default (recommended)",
+        "High",
+        "Auto"
+      ],
+      "submittedAt": 1798111133332,
+      "elapsedMs": 34007,
+      "answer": "exact",
+      "events": [
+        {
+          "mode": "hook",
+          "status": "retrieved",
+          "count": 6,
+          "stale": 0,
+          "excluded": 0,
+          "bytes": 726,
+          "elapsedMs": 8.84,
+          "offsetMs": 225
+        }
+      ],
+      "verifiedUse": true
+    },
+    {
+      "agent": "claude",
+      "stage": "updated",
+      "serial": 375,
+      "models": [
+        "Default (recommended)",
+        "High",
+        "Auto"
+      ],
+      "submittedAt": 1798111286870,
+      "answer": "not verified",
+      "events": [
+        {
+          "mode": "hook",
+          "status": "retrieved",
+          "count": 6,
+          "stale": 0,
+          "excluded": 0,
+          "bytes": 726,
+          "elapsedMs": 9.16,
+          "offsetMs": 215
+        }
+      ],
+      "verifiedUse": false
+    },
+    {
+      "agent": "claude",
+      "stage": "confirmed",
+      "serial": 511,
+      "models": [
+        "Default (recommended)",
+        "High",
+        "Auto"
+      ],
+      "submittedAt": 1798111717740,
+      "elapsedMs": 6865,
+      "answer": "null",
+      "events": [
+        {
+          "mode": "hook",
+          "status": "retrieved",
+          "count": 6,
+          "stale": 0,
+          "excluded": 0,
+          "bytes": 726,
+          "elapsedMs": 7.23,
+          "offsetMs": 167
+        }
+      ],
+      "verifiedUse": false
+    },
+    {
+      "agent": "claude",
+      "stage": "stale",
+      "serial": 409,
+      "models": [
+        "Default (recommended)",
+        "High",
+        "Auto"
+      ],
+      "submittedAt": 1798111783589,
+      "elapsedMs": 7511,
+      "answer": "other",
+      "events": [
+        {
+          "mode": "hook",
+          "status": "retrieved",
+          "count": 5,
+          "stale": 1,
+          "excluded": 0,
+          "bytes": 470,
+          "elapsedMs": 13.36,
+          "offsetMs": 165
+        }
+      ],
+      "verifiedUse": false
+    },
+    {
+      "agent": "antigravity",
+      "stage": "control",
+      "serial": 324,
+      "models": [
+        "Gemini Hydrogen Medium"
+      ],
+      "submittedAt": 1798110775485,
+      "elapsedMs": 10473,
+      "answer": "null",
+      "events": [],
+      "verifiedUse": false
+    },
+    {
+      "agent": "antigravity",
+      "stage": "enabled",
+      "serial": 358,
+      "models": [
+        "Gemini Hydrogen Medium"
+      ],
+      "submittedAt": 1798111108377,
+      "elapsedMs": 10662,
+      "answer": "null",
+      "events": [],
+      "verifiedUse": false
+    },
+    {
+      "agent": "antigravity",
+      "stage": "updated",
+      "serial": 392,
+      "models": [
+        "Gemini Hydrogen Medium"
+      ],
+      "submittedAt": 1798111264601,
+      "elapsedMs": 7607,
+      "answer": "null",
+      "events": [],
+      "verifiedUse": false
+    },
+    {
+      "agent": "antigravity",
+      "stage": "rule",
+      "serial": 460,
+      "models": [
+        "Gemini Hydrogen Medium"
+      ],
+      "submittedAt": 1798111602956,
+      "elapsedMs": 11399,
+      "answer": "exact",
+      "events": [
+        {
+          "mode": "mcp",
+          "status": "tools-listed",
+          "count": 2,
+          "offsetMs": 353
+        },
+        {
+          "mode": "mcp",
+          "status": "retrieved",
+          "count": 1,
+          "stale": 0,
+          "excluded": 0,
+          "bytes": 359,
+          "elapsedMs": 4.99,
+          "offsetMs": 7030
+        }
+      ],
+      "verifiedUse": true
+    },
+    {
+      "agent": "antigravity",
+      "stage": "repeat",
+      "serial": 494,
+      "models": [
+        "Gemini Hydrogen Medium"
+      ],
+      "submittedAt": 1798111652976,
+      "elapsedMs": 10652,
+      "answer": "exact",
+      "events": [
+        {
+          "mode": "mcp",
+          "status": "tools-listed",
+          "count": 2,
+          "offsetMs": 371
+        },
+        {
+          "mode": "mcp",
+          "status": "retrieved",
+          "count": 1,
+          "stale": 0,
+          "excluded": 0,
+          "bytes": 359,
+          "elapsedMs": 4.98,
+          "offsetMs": 4489
+        }
+      ],
+      "verifiedUse": true
+    },
+    {
+      "agent": "antigravity",
+      "stage": "stale",
+      "serial": 426,
+      "models": [
+        "Gemini Hydrogen Medium"
+      ],
+      "submittedAt": 1798111762623,
+      "elapsedMs": 13578,
+      "answer": "null",
+      "events": [
+        {
+          "mode": "mcp",
+          "status": "tools-listed",
+          "count": 2,
+          "offsetMs": 345
+        },
+        {
+          "mode": "mcp",
+          "status": "empty",
+          "count": 0,
+          "stale": 1,
+          "excluded": 0,
+          "bytes": 104,
+          "elapsedMs": 4.05,
+          "offsetMs": 4958
+        }
+      ],
+      "verifiedUse": false
+    }
+  ]
+}

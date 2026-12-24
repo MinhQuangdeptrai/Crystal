@@ -21,7 +21,7 @@ const list = Object.entries(tools).map(([name, [description, field]]) => ({
     required: field ? [field] : [],
   },
 }));
-function session(run) {
+function session(run, custom) {
   let initialized = false;
   return async (req) => {
     const { id, method, params } = req || {};
@@ -48,13 +48,14 @@ function session(run) {
     }
     if (method === 'ping') return { ...reply, result: {} };
     if (!initialized) return fail(-32600);
-    if (method === 'tools/list') return { ...reply, result: { tools: list } };
+    if (method === 'tools/list') custom?.onList?.();
+    if (method === 'tools/list') return { ...reply, result: { tools: custom?.list ?? list } };
     if (method !== 'tools/call') return fail(-32601);
     const name = params?.name,
       args = params?.arguments ?? {};
     try {
       if (typeof name !== 'string') return fail(-32602);
-      validate(name, args);
+      (custom?.validate ?? validate)(name, args);
     } catch {
       return fail(-32602);
     }
@@ -78,12 +79,12 @@ function endpoint(key) {
     ? '\\\\.\\pipe\\crystal-brain-' + key
     : require('node:path').join(require('node:os').tmpdir(), 'cb-' + key);
 }
-function serve(key, run) {
+function serve(key, run, custom) {
   const clients = new Set();
   const server = net.createServer(async (socket) => {
     clients.add(socket);
     socket.on('close', () => clients.delete(socket));
-    const dispatch = session(run);
+    const dispatch = session(run, custom);
     let buffer = '';
     socket.setEncoding('utf8');
     try {
@@ -121,7 +122,7 @@ function serve(key, run) {
     },
   };
 }
-module.exports = { serve, endpoint };
+module.exports = { serve, endpoint, list };
 if (require.main === module) {
   const socket = net.connect(endpoint(process.argv[2]));
   socket.on('error', () => {
