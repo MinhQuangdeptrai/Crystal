@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'nonce-%nonce%'; font-src %source%; script-src 'nonce-%nonce%'"
+    />
+    <style nonce="%nonce%">
+      @font-face {
+        font-family: codicon;
+        src: url('%font%') format('truetype');
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        padding: 0;
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        color: var(--vscode-sideBar-foreground, var(--vscode-foreground));
+        background: var(--vscode-sideBar-background);
+        font: var(--vscode-font-size) var(--vscode-font-family);
+      }
+      header,
+      footer {
+        padding: 6px 10px;
+        flex: none;
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+        background: transparent;
+        border: 0;
+        border-radius: 3px;
+        min-width: 0;
+      }
+      button {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        text-align: left;
+        padding: 4px 6px;
+        min-height: 26px;
+        cursor: pointer;
+      }
+      button:hover,
+      .line:hover {
+        background: var(--vscode-list-hoverBackground);
+        color: var(--vscode-list-hoverForeground, inherit);
+      }
+      :focus-visible,
+      input:focus-within {
+        outline: 1px solid var(--vscode-focusBorder);
+        outline-offset: -1px;
+      }
+      i {
+        font: 16px codicon;
+        flex: none;
+      }
+      #new {
+        width: 100%;
+        justify-content: center;
+        background: var(--vscode-button-background);
+        color: var(--vscode-button-foreground);
+        border: 1px solid var(--vscode-button-border, transparent);
+        min-height: 29px;
+      }
+      #new:hover {
+        background: var(--vscode-button-hoverBackground);
+      }
+      label {
+        display: flex;
+        align-items: center;
+        margin: 7px 0;
+        background: var(--vscode-input-background);
+        border: 1px solid var(--vscode-input-border, transparent);
+        color: var(--vscode-input-foreground);
+        border-radius: 3px;
+        padding-left: 6px;
+      }
+      input {
+        width: 100%;
+        padding: 5px;
+      }
+      input::placeholder {
+        color: var(--vscode-input-placeholderForeground);
+      }
+      main {
+        overflow: auto;
+        flex: 1;
+        padding: 0 6px;
+        min-height: 50px;
+      }
+      section,
+      .line,
+      .tools {
+        display: flex;
+        align-items: center;
+      }
+      section {
+        margin-top: 8px;
+        padding-left: 7px;
+        min-height: 26px;
+      }
+      strong {
+        font-size: 11px;
+        letter-spacing: 0.45px;
+        text-transform: uppercase;
+        flex: 1;
+        color: var(--vscode-sideBarSectionHeader-foreground);
+      }
+      span {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        flex: 1;
+      }
+      .line {
+        border-radius: 3px;
+      }
+      .line .grow,
+      .tools button {
+        flex: 1;
+        min-width: 0;
+      }
+      .tools button {
+        justify-content: center;
+      }
+      .tools button:first-child i,
+      .claude {
+        color: var(--vscode-charts-purple, var(--vscode-focusBorder));
+      }
+      .tools button:last-child i,
+      .antigravity {
+        color: var(--vscode-charts-blue, var(--vscode-focusBorder));
+      }
+      .line[data-current='true'] .grow {
+        font-weight: 600;
+      }
+      .line[data-active='true'] {
+        background: var(--vscode-list-activeSelectionBackground);
+        color: var(--vscode-list-activeSelectionForeground);
+        outline: 1px solid var(--vscode-contrastActiveBorder, transparent);
+      }
+      .line[data-active='true'] i {
+        color: inherit;
+      }
+      .nested {
+        margin-left: 16px;
+        border-left: 1px solid var(--vscode-tree-indentGuidesStroke);
+        padding-left: 4px;
+      }
+      small,
+      p,
+      time {
+        color: var(--vscode-descriptionForeground);
+        font-size: 11px;
+      }
+      time {
+        flex: none;
+      }
+      p {
+        margin: 4px 9px 8px;
+        line-height: 1.5;
+      }
+      footer {
+        border-top: 1px solid var(--vscode-sideBarSectionHeader-border, var(--vscode-widget-border));
+        padding: 5px 7px;
+      }
+      footer button {
+        width: 100%;
+      }
+      footer button:last-child {
+        margin-top: 5px;
+        border-top: 1px solid var(--vscode-widget-border);
+      }
+      @media (max-height: 520px) {
+        footer {
+          display: flex;
+          flex-wrap: wrap;
+        }
+        footer button {
+          width: auto;
+          flex: 1;
+          justify-content: center;
+        }
+        footer span {
+          display: none;
+        }
+        footer button:last-child {
+          margin: 0;
+          border: 0;
+        }
+      }
+      @media (max-width: 230px) {
+        .tools span,
+        time {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <button id="new"><i aria-hidden="true">&#xea60;</i>New conversation</button>
+      <label
+        ><i aria-hidden="true">&#xea6d;</i
+        ><input type="search" placeholder="Search conversations" aria-label="Search conversations"
+      /></label>
+      <div class="tools"></div>
+    </header>
+    <main aria-label="Conversations"><p>Loading history…</p></main>
+    <footer></footer>
+    <script nonce="%nonce%" src="%script%"></script>
+  </body>
+</html>

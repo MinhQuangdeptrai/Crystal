@@ -1,5 +1,7 @@
 # Crystal task board
 
+**M7-A · PARTIAL** [Conversation sidebar](M7A_REPORT.md). Desktop verification, Antigravity project association checks and explicit user visual approval remain open.
+
 The final T01–T07 baseline results are in [Final M0 evidence](evidence/M0_FINAL.md). The packaged M1 results and completed live-agent gates are in [M1 report](M1_REPORT.md).
 
 | ID | Priority | Depends on | Status | Acceptance criteria | Required evidence |

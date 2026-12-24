@@ -33,6 +33,13 @@ for (const file of Object.keys(approved)) {
   cpSync(join(rc, file), join(temp, file), { errorOnExist: true, force: false });
 }
 await applyFoundation(temp);
+if (process.argv.includes('--private-sidebar')) {
+  const sdk = 'node_modules/@anthropic-ai/claude-agent-sdk';
+  const source = join(lab, 'sidebar-sdk', sdk);
+  const pin = JSON.parse(readFileSync('scripts/sidebar-sdk/package.json','utf8')).dependencies['@anthropic-ai/claude-agent-sdk'];
+  assert.equal(JSON.parse(readFileSync(join(source,'package.json'),'utf8')).version,pin);
+  cpSync(source,join(temp,'resources/app/extensions/crystal-foundation',sdk),{recursive:true});
+}
 const productFile = 'resources/app/product.json';
 const productPath = join(temp, productFile);
 const product = JSON.parse(readFileSync(productPath, 'utf8'));

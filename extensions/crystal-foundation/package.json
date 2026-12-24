@@ -2,7 +2,7 @@
   "name": "crystal-foundation",
   "displayName": "Crystal Foundation",
   "description": "Crystal workspaces, local project intelligence and workbench diagnostics.",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "publisher": "crystal",
   "license": "MIT",
   "engines": {
@@ -115,8 +115,7 @@
     },
     "views": {
       "crystal-vibe": [
-        { "id": "crystal.sessions", "name": "Sessions", "when": "crystal.vibeMode", "initialSize": 12 },
-        { "id": "crystal.workspace", "name": "Project", "when": "crystal.vibeMode", "initialSize": 22 }
+        { "id": "crystal.sessions", "name": "Conversations", "type": "webview", "when": "crystal.vibeMode" }
       ],
       "crystal-review": [
         { "id": "crystal.review", "name": "Changed Files", "when": "crystal.vibeMode", "initialSize": 22 },
@@ -132,9 +131,7 @@
     },
     "menus": {
       "view/title": [
-        { "command": "crystal.workspace.switch", "when": "view == crystal.workspace", "group": "navigation@0" },
-        { "command": "crystal.workspace.newConversation", "when": "view == crystal.sessions", "group": "navigation@0" },
-        { "command": "crystal.workspace.searchConversations", "when": "view == crystal.sessions", "group": "navigation@1" },
+        { "command": "crystal.workspace.switch", "when": "view == crystal.sessions", "group": "navigation@0" },
         { "command": "crystal.review.openSCM", "when": "view == crystal.review", "group": "navigation@0" },
         { "command": "crystal.brain.manual", "when": "view == crystal.contextInspector", "group": "navigation@0" },
         { "command": "crystal.brain.agents", "when": "view == crystal.contextInspector", "group": "navigation@1" },

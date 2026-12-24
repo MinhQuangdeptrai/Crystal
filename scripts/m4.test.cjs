@@ -19,11 +19,14 @@ test('both workspace surfaces and the explicit attachment command are contribute
   const views = contributes.views['crystal-vibe'];
   assert.deepEqual(
     views.map((v) => v.id),
-    ['crystal.sessions', 'crystal.workspace'],
+    ['crystal.sessions'],
   );
+  assert.equal(views[0].type, 'webview');
   assert.ok(views.every((v) => v.when === 'crystal.vibeMode'));
-  assert.deepEqual(contributes.views['crystal-review'].map((v) => v.id),
-    ['crystal.review', 'crystal.permissions', 'crystal.contextInspector']);
+  assert.deepEqual(
+    contributes.views['crystal-review'].map((v) => v.id),
+    ['crystal.review', 'crystal.permissions', 'crystal.contextInspector'],
+  );
   assert.equal(contributes.viewsContainers.secondarySidebar[0].id, 'crystal-review');
   assert.ok(contributes.views.explorer.some((v) => v.id === 'crystal.brain'));
   const commands = contributes.commands.map((c) => c.command);

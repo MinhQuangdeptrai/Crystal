@@ -31,8 +31,8 @@ function activate(context) {
   context.subscriptions.push(output, command);
   const windowId = require('node:crypto').randomUUID();
   const inspector = require('./panel.cjs').install(context, windowId);
-  const usage = require('./usage.cjs').install(context, windowId);
-  return require('./workspace.cjs').install(context, inspector, usage);
+  require('./usage.cjs').install(context, windowId);
+  return require('./workspace.cjs').install(context, inspector);
 }
 
 module.exports = { activate };
