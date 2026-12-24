@@ -1,0 +1,6 @@
+{
+  "cause": "One trailing user PATH delimiter lost with integration disabled",
+  "restoredSnapshotMatches": true,
+  "originalReconstructedBySingleDelimiter": true,
+  "observedRegistryKindAtRestoration": "ExpandString"
+}

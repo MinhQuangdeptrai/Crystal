@@ -1,0 +1,25 @@
+{
+  "stage": "index",
+  "pid": 41968,
+  "startupMs": 2129,
+  "prior": {
+    "total": 13,
+    "previous": 1,
+    "proposals": 0,
+    "sources": 1,
+    "updated": 1798118650231
+  },
+  "isolatedFixture": true,
+  "extensionHost": 3020,
+  "killMs": 0.94,
+  "writerBusy": true,
+  "stopped": true,
+  "reopened": {
+    "total": 13,
+    "previous": 1,
+    "proposals": 0,
+    "sources": 1,
+    "updated": 1798118650231,
+    "integrity": "ok"
+  }
+}

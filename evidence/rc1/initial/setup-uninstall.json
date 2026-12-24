@@ -1,0 +1,12 @@
+{
+  "stage": "uninstall",
+  "time": "2026-12-24T20:26:29.9316760+07:00",
+  "exit": 0,
+  "seconds": 3.96,
+  "targetExists": false,
+  "appPath": false,
+  "uninstallKey": false,
+  "shortcut": false,
+  "protectedFilesPresent": 6,
+  "snapshotMatches": false
+}

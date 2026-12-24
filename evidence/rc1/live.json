@@ -1,0 +1,177 @@
+{
+  "before": {
+    "pid": 36300,
+    "at": 1798118156154,
+    "scope": "8d2ece5df5528e318a375dbdd969e117f97d0b9122f307a315ff5ae423617e58",
+    "kinds": [
+      "architecture",
+      "decision"
+    ],
+    "verified": true,
+    "source": "rc1-audit/README.md",
+    "evidence": "455aa6d68aaad06ae0ecef2392627b5a2915988876b644f73fd38f5187557eed"
+  },
+  "after": {
+    "scope": "8d2ece5df5528e318a375dbdd969e117f97d0b9122f307a315ff5ae423617e58",
+    "kinds": [
+      "architecture",
+      "decision"
+    ],
+    "verified": true,
+    "source": "rc1-audit/README.md",
+    "evidence": "455aa6d68aaad06ae0ecef2392627b5a2915988876b644f73fd38f5187557eed"
+  },
+  "originalRestored": true,
+  "grantsRemoved": true,
+  "claude": {
+    "send": {
+      "pid": 17812,
+      "at": 1798118182147,
+      "fresh": true
+    },
+    "controls": [
+      "Yes",
+      "No"
+    ],
+    "passed": {
+      "pid": 17812,
+      "at": 1798118394117,
+      "seen": true,
+      "busy": false,
+      "pending": 0,
+      "controls": [],
+      "mcp": false,
+      "command": false,
+      "edited": true,
+      "tested": true,
+      "output": "PASS-claude-a3a5c203b2d8ae03",
+      "testPid": 3636,
+      "testAt": 1798118390763,
+      "refs": [
+        true,
+        true
+      ],
+      "source": true,
+      "events": [
+        {
+          "mode": "mcp",
+          "count": 2,
+          "bytes": 500,
+          "elapsedMs": 9.38,
+          "at": 1798118224840
+        }
+      ]
+    },
+    "original": "eb014e80ecd43e0353e019fccd9ca80957d811f2150212b2d12c3d1b5a83f692",
+    "last": {
+      "pid": 17812,
+      "at": 1798118394117,
+      "seen": true,
+      "busy": false,
+      "pending": 0,
+      "controls": [],
+      "mcp": false,
+      "command": false,
+      "edited": true,
+      "tested": true,
+      "output": "PASS-claude-a3a5c203b2d8ae03",
+      "testPid": 3636,
+      "testAt": 1798118390763,
+      "refs": [
+        true,
+        true
+      ],
+      "source": true,
+      "events": [
+        {
+          "mode": "mcp",
+          "count": 2,
+          "bytes": 500,
+          "elapsedMs": 9.38,
+          "at": 1798118224840
+        }
+      ]
+    },
+    "finalHash": "ad526dcf4f3b89828646b79bce57b822601e8133a33a49c99bd2885e07094629",
+    "testUnchanged": true
+  },
+  "antigravity": {
+    "send": {
+      "pid": 51428,
+      "at": 1798118426737,
+      "fresh": true
+    },
+    "controls": [
+      "Review",
+      "Reject all",
+      "Accept all"
+    ],
+    "passed": {
+      "pid": 51428,
+      "at": 1798118452127,
+      "seen": true,
+      "busy": false,
+      "pending": 0,
+      "controls": [
+        "Review",
+        "Reject all",
+        "Accept all"
+      ],
+      "mcp": false,
+      "command": false,
+      "edited": true,
+      "tested": true,
+      "output": "PASS-antigravity-573b3b567208e0f9",
+      "testPid": 5420,
+      "testAt": 1798118446548,
+      "refs": [
+        true,
+        true
+      ],
+      "source": true,
+      "events": [
+        {
+          "mode": "mcp",
+          "count": 2,
+          "bytes": 500,
+          "elapsedMs": 3.84,
+          "at": 1798118434585
+        }
+      ]
+    },
+    "original": "eb014e80ecd43e0353e019fccd9ca80957d811f2150212b2d12c3d1b5a83f692",
+    "last": {
+      "pid": 51428,
+      "at": 1798118490160,
+      "seen": true,
+      "busy": false,
+      "pending": 0,
+      "controls": [
+        "Review"
+      ],
+      "mcp": false,
+      "command": false,
+      "edited": false,
+      "tested": true,
+      "output": "PASS-antigravity-573b3b567208e0f9",
+      "testPid": 5420,
+      "testAt": 1798118446548,
+      "refs": [
+        true,
+        true
+      ],
+      "source": true,
+      "events": [
+        {
+          "mode": "mcp",
+          "count": 2,
+          "bytes": 500,
+          "elapsedMs": 3.84,
+          "at": 1798118434585
+        }
+      ]
+    },
+    "finalHash": "eb014e80ecd43e0353e019fccd9ca80957d811f2150212b2d12c3d1b5a83f692",
+    "testUnchanged": true
+  }
+}

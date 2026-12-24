@@ -4,13 +4,19 @@ const { resolve, join, dirname } = require('node:path');
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
-const base = resolve('.crystal-local/m5-lab');
+const rc = process.argv.includes('--installed');
+const base = resolve(rc ? '.crystal-local/rc1' : '.crystal-local/m5-lab');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const exe = resolve('.crystal-local/VSCode-win32-x64/Crystal.exe');
+const exe = resolve(
+  rc ? '.crystal-local/rc1/installed/Crystal.exe' : '.crystal-local/VSCode-win32-x64/Crystal.exe',
+);
 const upstream = resolve('upstream/code-oss');
 const baseline = join(upstream, '.build/electron/Code - OSS.exe');
 const dump = (name, data) =>
-  fs.writeFileSync('evidence/m5/' + name + '.json', JSON.stringify(data, null, 2) + '\n');
+  fs.writeFileSync(
+    (rc ? 'evidence/rc1/' : 'evidence/m5/') + name + '.json',
+    JSON.stringify(data, null, 2) + '\n',
+  );
 async function start(home, folder, oss = false, data = join(home, 'data')) {
   for (const p of [home, data, join(home, 'empty')]) {
     fs.mkdirSync(p, { recursive: true });
@@ -66,7 +72,7 @@ async function sample(app) {
 async function perf() {
   const results = [];
   for (let i = 0; i < 3; i++)
-    for (const oss of i === 1 ? [false, true] : [true, false]) {
+    for (const oss of rc ? [false] : i === 1 ? [false, true] : [true, false]) {
       const home = fs.mkdtempSync(join(base, 'perf-'));
       const { app, page, pid, startupMs } = await start(home, null, oss);
       try {

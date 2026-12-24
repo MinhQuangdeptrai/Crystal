@@ -1,0 +1,16 @@
+{
+  "stage": "repair",
+  "time": "2026-12-24T20:15:39.6405909+07:00",
+  "exit": 0,
+  "seconds": 26.23,
+  "targetExists": true,
+  "appPath": true,
+  "uninstallKey": true,
+  "shortcut": true,
+  "protectedFilesPresent": 6,
+  "snapshotMatches": true,
+  "version": "0.1.0-alpha-rc1",
+  "shortcutTarget": true,
+  "appPathTarget": true,
+  "payloadMatches": true
+}

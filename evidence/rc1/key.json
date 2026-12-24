@@ -1,0 +1,29 @@
+{
+  "at": 1798118285989,
+  "metadata": "https://open-vsx.org/api/EditorConfig/EditorConfig/0.18.2",
+  "key": "https://open-vsx.org/api/-/public-key/14ccb407-4e79-41ed-be5a-6d608325c45a",
+  "fingerprint": "ffd108d00f4dac32e52b358a3452e15fe09815607b9d74d7ea39a3db49d4b623",
+  "sameAsM5": true,
+  "tests": [
+    {
+      "name": "editorconfig.editorconfig-0.18.2-universal",
+      "code": "Success",
+      "didExecute": true
+    },
+    {
+      "name": "unrelated.fixture-0.18.2-universal",
+      "code": "Untrusted",
+      "didExecute": false
+    },
+    {
+      "name": "editorconfig.editorconfig-0.18.1-universal",
+      "code": "Untrusted",
+      "didExecute": false
+    },
+    {
+      "name": "editorconfig.editorconfig-0.18.2-linux-x64",
+      "code": "Untrusted",
+      "didExecute": false
+    }
+  ]
+}

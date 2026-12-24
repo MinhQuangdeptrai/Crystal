@@ -2,7 +2,10 @@
 const { base, start, sample, wait, dump: save } = require('./m5-desktop.cjs');
 const repeat = process.argv.includes('--repeat');
 const dump = (name, value) => save(repeat ? 'repeat-' + name : name, value);
-const { dir } = require('./m3-fixture.cjs');
+const rc = process.argv.includes('--installed');
+const dir = rc
+  ? require('node:path').join(base, 'installed/resources/app/extensions/crystal-foundation/brain')
+  : require('./m3-fixture.cjs').dir;
 const { Brain } = require(dir + '/store.cjs');
 const { identity, hash } = require(dir + '/scope.cjs');
 const { DatabaseSync } = require('node:sqlite');
@@ -12,7 +15,10 @@ const fs = require('node:fs'),
 const { execFileSync } = require('node:child_process');
 const isolated = process.argv.includes('--fixture');
 const home = path.join(base, (repeat ? 'repeat-' : '') + (isolated ? 'fixture-recovery' : 'recovery'));
-const root = path.join(isolated ? require('./m3-fixture.cjs').root : home, 'recovery-lab');
+const root = path.join(
+  isolated ? require('./m3-fixture.cjs').root : home,
+  rc ? 'recovery-lab-rc1-' + (repeat ? 'b' : 'a') : 'recovery-lab',
+);
 const data = isolated ? path.resolve('.crystal-local/m1-runtime/user-data') : path.join(home, 'data');
 const storage = path.join(data, 'User/globalStorage/crystal.crystal-foundation');
 const stage = process.argv[2];
@@ -87,6 +93,7 @@ async function run() {
   }
   const prior = inspect();
   if (!['trust', 'await'].includes(stage)) assert.equal(prior.previous, 1);
+  const launched = Date.now();
   const { app, page, pid, startupMs } = await start(home, root, false, data);
   try {
     const record = { stage, pid, startupMs, prior, isolatedFixture: isolated };
@@ -126,7 +133,7 @@ async function run() {
       }
       throw Error('Waiting for trusted indexing');
     }
-    await exercise({ app, page, pid, record, bar });
+    await exercise({ app, page, pid, record, bar, launched });
   } finally {
     if (!page.isClosed()) await app.close().catch(() => {});
   }
@@ -139,7 +146,7 @@ run().catch((e) => {
   process.exitCode = 1;
 });
 
-async function exercise({ app, page, pid, record, bar }) {
+async function exercise({ app, page, pid, record, bar, launched }) {
   const widget = page.locator('.quick-input-widget:visible'),
     input = widget.locator('input:visible');
   const mode = async () =>
@@ -184,7 +191,12 @@ async function exercise({ app, page, pid, record, bar }) {
     ],
     { windowsHide: true, encoding: 'utf8' },
   ).trim();
-  assert.equal(verified, path.resolve('.crystal-local/VSCode-win32-x64/Crystal.exe'));
+  assert.equal(
+    verified,
+    rc
+      ? path.join(base, 'installed/Crystal.exe')
+      : path.resolve('.crystal-local/VSCode-win32-x64/Crystal.exe'),
+  );
   const kill = () => {
     assert.equal(app.process().exitCode, null);
     const t = performance.now();
@@ -245,6 +257,15 @@ async function exercise({ app, page, pid, record, bar }) {
   for (let i = 0; i < 1200; i++) {
     const state = inspect();
     if (state.total === 12013 && state.updated > record.prior.updated) break;
+    if (rc && i === 4 && stage === 'reconcile') {
+      const t = Date.now();
+      await command('Crystal Brain: Preview Task Context for Manual Sharing');
+      await page
+        .getByText(/Indexing in progress/)
+        .first()
+        .waitFor();
+      record.busyMs = Date.now() - t;
+    }
     if (i === 4 && stage !== 'verify' && stage !== 'reconcile') {
       const t = Date.now();
       await command('Crystal: Show Diagnostics');
@@ -264,6 +285,7 @@ async function exercise({ app, page, pid, record, bar }) {
     await wait(250);
   }
   record.waitMs = Date.now() - indexStart;
+  if (rc) record.totalMs = Date.now() - launched;
   record.sampleCount = samples.length;
   if (samples.length)
     record.load = {

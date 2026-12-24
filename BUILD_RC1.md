@@ -1,0 +1,29 @@
+# Reproducing the Crystal 0.1 Alpha RC1 installer
+
+Use an isolated Windows x64 checkout at D:\Crystal. The release checkpoint pins upstream Code - OSS 1.151.1 at 5333c1dd678257d8b3d71cbd683e0923ad2d3d0d. Follow [M0 environment](evidence/M0_REMEDIATION.md) for Node 24.22.3, pnpm 12.26.0, Python and native build prerequisites. The [RC1 audit host](evidence/rc1/host.json) ran the standalone wrapper and audit scripts under Node 26.13.1 and PowerShell 7.7.0. Keep the pinned upstream build environment separate. Use the [M1 packaging procedure](M1_REPORT.md) to prepare the approved branded staging worktree and unpacked desktop if missing. The RC1 wrapper requires the exact approved M1 executable hash, the original packaged native files, branded Inno inputs and pinned compiler. It never rebuilds the IDE. An independent upstream rebuild can have different timestamps and must be verified separately before reuse.
+
+For exact payload reproduction, check out the Foundation and registry adapter with LF endings. Packaged BRAIN.md had a CRLF only on line 51. Reproduce that working-copy detail in the isolated checkout before staging. Use a fresh output directory with no existing RC1 candidate, installer or lab. Preserve the previous evidence and release manifest when reproducing on another branch. From the repository root in PowerShell run
+
+```powershell
+rtk proxy node -e "const fs=require('fs'),p='extensions/crystal-foundation/BRAIN.md',a=fs.readFileSync(p,'utf8').replaceAll('\r\n','\n').split('\n');a[50]+='\r';fs.writeFileSync(p,a.join('\n'))"
+rtk proxy pwsh -NoProfile -File scripts/verify-foundation-assets.ps1
+rtk proxy node scripts/rc1-build.cjs stage
+rtk proxy node scripts/rc1-load.cjs
+rtk proxy node scripts/rc1-build.cjs build
+rtk proxy node scripts/rc1-manifest.cjs
+rtk proxy pwsh -NoProfile -Command 'Get-FileHash -Algorithm SHA256 dist/rc1/*.exe'
+```
+
+The stager copies the M1 package, omits the optional Copilot extension and shim, overlays the current Foundation and Open VSX adapter, sets the per-user target and inventories every file. A temporary copy of the branded M1 Inno script adds an uninstall guard that skips the PATH rewrite when the application bin directory is absent. It is compiled beside its includes with explicit RC1 version fields and a separate source and output directory. The IDE keeps its Code - OSS engine version. The builder verifies the complete source tree before and after compilation. [Build receipt](evidence/rc1/build.json) includes compiler and script hashes. Reproducibility here concerns input provenance, recipe and payload comparison. No byte-identical compiler output is promised.
+
+## Acceptance sequence for an authorized test account
+
+Use the [declared limits](evidence/rc1/budgets.md). The setup runner targets only the fixed D:\Crystal\.crystal-local\rc1\installed path. It writes temporary user registry entries. Require a clean test account or explicit permission. Do not use it on an existing Crystal installation. Use the preflight, install, probe, repair, uninstall, reinstall and remove stages of `scripts/rc1-setup.ps1` in order. The probe moves only the installed Foundation README to an unused lab backup after matching its source hash. Verify all 2,805 files with `node scripts/rc1-build.cjs verify` after each setup. Run these checks before uninstall. Run `node scripts/rc1-relaunch.cjs` after reinstall and before remove. The offline checker validates the archived release run, including the withdrawn installer evidence. Preserve these receipts.
+
+- Run `node scripts/rc1-gallery.cjs tampered --universal` and `node scripts/rc1-gallery.cjs valid`. Each uses a clean profile and real registry. The negative case supplies a valid ZIP with a one-byte comment in the gallery download cache. The positive case installs and removes the original package.
+- For the adapter identity controls use the authorized EditorConfig 0.18.2 fixture and M5 signature archive. Run scripts/rc1-key.mjs under the installed Crystal.exe in a dedicated process with ELECTRON_RUN_AS_NODE=1 and NODE_PATH pointing to resources/app/node_modules.asar and resources/app/node_modules inside that installation.
+- Run `node scripts/m5-desktop.cjs --installed` for three fresh windows. For trusted desktop checks use only the M1 isolated test environment from [M5](evidence/m5/README.md), with no main desktop sharing the profile. In a dedicated PowerShell process run `. ./scripts/desktop-environment.ps1` and `Preserve-GitConfigForDesktop` to preserve inherited empty Git values across Electron startup. Then set `$env:CLAUDE_CONFIG_DIR=(Resolve-Path .crystal-local/m1-runtime/claude-config).Path` for the existing audit profile before `node scripts/rc1-smoke.cjs`. The smoke run disables both official agents.
+- For two disposable Git roots run `node scripts/m5-recovery.cjs STAGE --fixture --installed` with trust, index and reconcile in sequence. Repeat with --repeat. Only the index step terminates the isolated process pair. Never run this against a personal profile. Inspect busy status, first restart, integrity and every source digest. Keep archival fixtures outside the active project when done.
+- The controller in scripts/rc1-live.cjs requires an independently approved budget, the two authorized official extensions installed separately, an existing supported provider session and native user decisions. Use seed, before, then run --live in the isolated environment. Reserve each request once using the M5 action protocol in the RC1 live directory. Check responses, command output, receipts and gateway observations. Close before finish. Never replay the existing budget or retry an uncertain send. The release does not contain these private fixtures.
+
+Inspect [final results](FINAL_REPORT.md) and any failed attempts before accepting a reproduction.

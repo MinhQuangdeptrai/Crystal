@@ -1,0 +1,15 @@
+{
+  "pid": 39180,
+  "at": 1798119395000,
+  "vibe": true,
+  "developer": true,
+  "editor": true,
+  "view": true,
+  "refreshButtons": 2,
+  "hasChanges": true,
+  "scm": true,
+  "gitStatus": "?? rc1-editor.txt",
+  "terminal": true,
+  "debugPaused": true,
+  "debugEnded": true
+}

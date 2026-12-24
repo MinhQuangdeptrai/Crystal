@@ -1,0 +1,80 @@
+[
+  {
+    "product": "Crystal",
+    "pid": 41972,
+    "startupMs": 3198,
+    "peakSampleMiB": 1685,
+    "idle": [
+      {
+        "at": 1798118747469,
+        "processes": 8,
+        "wsMiB": 1657,
+        "cpuPercent": 0.024
+      },
+      {
+        "at": 1798118748479,
+        "processes": 8,
+        "wsMiB": 1658,
+        "cpuPercent": 0.02
+      },
+      {
+        "at": 1798118749492,
+        "processes": 8,
+        "wsMiB": 1658,
+        "cpuPercent": 0.008
+      }
+    ]
+  },
+  {
+    "product": "Crystal",
+    "pid": 35564,
+    "startupMs": 3094,
+    "peakSampleMiB": 1680,
+    "idle": [
+      {
+        "at": 1798118764080,
+        "processes": 8,
+        "wsMiB": 1663,
+        "cpuPercent": 0.018
+      },
+      {
+        "at": 1798118765090,
+        "processes": 8,
+        "wsMiB": 1664,
+        "cpuPercent": 0.026
+      },
+      {
+        "at": 1798118766097,
+        "processes": 8,
+        "wsMiB": 1664,
+        "cpuPercent": 0.008
+      }
+    ]
+  },
+  {
+    "product": "Crystal",
+    "pid": 13796,
+    "startupMs": 3150,
+    "peakSampleMiB": 1680,
+    "idle": [
+      {
+        "at": 1798118780699,
+        "processes": 8,
+        "wsMiB": 1644,
+        "cpuPercent": 0.033
+      },
+      {
+        "at": 1798118781707,
+        "processes": 8,
+        "wsMiB": 1645,
+        "cpuPercent": 0.025
+      },
+      {
+        "at": 1798118782716,
+        "processes": 8,
+        "wsMiB": 1645,
+        "cpuPercent": 0.01
+      }
+    ]
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "run": "20261224T203421",
+    "emptyValueMissing": true,
+    "opened": false,
+    "status": false
+  },
+  {
+    "run": "20261224T203529",
+    "emptyValueMissing": true,
+    "opened": false,
+    "status": false
+  },
+  {
+    "run": "20261224T203554",
+    "emptyValueMissing": true,
+    "opened": false,
+    "status": false
+  },
+  {
+    "run": "20261224T203633",
+    "emptyValueMissing": false,
+    "opened": true,
+    "status": true
+  }
+]

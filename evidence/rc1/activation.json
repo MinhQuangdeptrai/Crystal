@@ -1,0 +1,29 @@
+[
+  {
+    "stage": "before",
+    "started": "20261224T201548",
+    "main": 36300,
+    "host": "47332",
+    "foundation": true,
+    "claude": true,
+    "antigravity": true
+  },
+  {
+    "stage": "claude",
+    "started": "20261224T201602",
+    "main": 17812,
+    "host": "35564",
+    "foundation": true,
+    "claude": true,
+    "antigravity": true
+  },
+  {
+    "stage": "antigravity",
+    "started": "20261224T202005",
+    "main": 51428,
+    "host": "6932",
+    "foundation": true,
+    "claude": true,
+    "antigravity": true
+  }
+]

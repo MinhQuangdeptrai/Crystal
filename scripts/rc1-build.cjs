@@ -121,15 +121,29 @@ function build() {
     iscc = path.join(staging, 'node_modules/innosetup/bin/ISCC.exe');
   const destination = path.join(out, installer);
   assert.ok(!fs.existsSync(destination));
+  // Upstream always splits and rewrites PATH, even with PATH integration off.
+  // Keep SourcePath next to the branded includes. Never edit the M1 script.
+  const input = fs.readFileSync(script, 'utf8');
+  const split = "  Explode(Parts, Path, ';');";
+  assert.equal(input.split(split).length, 2);
+  const guarded = input.replace(split, [
+    "  if Pos(';' + Lowercase(VSCodePath) + ';', ';' + Lowercase(Path) + ';') = 0 then begin",
+    '    exit;',
+    '  end;',
+    split,
+  ].join(input.includes('\r\n') ? '\r\n' : '\n'));
+  const setup = path.join(path.dirname(script), 'crystal-rc1.iss');
+  fs.writeFileSync(setup, guarded, { flag: 'wx' });
   const start = Date.now(),
     log = fs.openSync(path.join(base, 'compiler.log'), 'w');
   try {
-    execFileSync(iscc, ['/Qp', ...Object.entries(defs).map(([k, v]) => '/D' + k + '=' + v), script], {
+    execFileSync(iscc, ['/Qp', ...Object.entries(defs).map(([k, v]) => '/D' + k + '=' + v), setup], {
       windowsHide: true,
       stdio: ['ignore', log, log],
     });
   } finally {
     fs.closeSync(log);
+    if (fs.readFileSync(setup, 'utf8') === guarded) fs.unlinkSync(setup);
   }
   verify(candidate, false);
   fs.copyFileSync(path.join(base, 'CrystalSetup.exe'), destination, fs.constants.COPYFILE_EXCL);
@@ -140,6 +154,7 @@ function build() {
     manifestSHA256: hash(manifest),
     compilerSHA256: hash(iscc),
     scriptSHA256: hash(script),
+    compiledScriptSHA256: createHash('sha256').update(guarded).digest('hex'),
     start,
     seconds: (Date.now() - start) / 1000,
   };

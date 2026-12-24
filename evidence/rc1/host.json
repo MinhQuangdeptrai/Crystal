@@ -1,0 +1,18 @@
+{
+  "windows": "Microsoft Windows 11 Home",
+  "build": "10.0.26200",
+  "arch": "64-bit",
+  "physicalGiB": 16.0,
+  "wrapperNode": "v26.13.1",
+  "pwsh": "7.7.0",
+  "iscc": "Inno Setup 6",
+  "exeVersion": "1.151.1",
+  "product": "Crystal",
+  "name": "Crystal",
+  "id": "CrystalIDE.Crystal",
+  "appId": "{{FC46C67E-8C1F-4EC8-83FA-A40DB278E0E6}",
+  "locks": {
+    "upstream/code-oss/pnpm-lock.yaml": "1BB99CB2777188F57C3EE110F7CE95C155C3B3B263AC5582D426ED3B11BFE5F1"
+  },
+  "innoPackage": "6.4.1"
+}

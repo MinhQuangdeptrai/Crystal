@@ -1,0 +1,17 @@
+{
+  "stage": "install",
+  "time": "2026-12-24T20:33:35.5071888+07:00",
+  "exit": 0,
+  "seconds": 26.64,
+  "targetExists": true,
+  "appPath": true,
+  "uninstallKey": true,
+  "shortcut": true,
+  "protectedFilesPresent": 6,
+  "snapshotMatches": true,
+  "version": "0.1.0-alpha-rc1",
+  "shortcutTarget": true,
+  "appPathTarget": true,
+  "payloadMatches": true,
+  "installerSHA256": "d7147c882347803c9fba0bddc96242fe92ce4a419b424b63c129a30e4063c948"
+}

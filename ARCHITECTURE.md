@@ -74,3 +74,9 @@ The log retains operation metadata, opaque project scope, status, counts, bytes 
 Manual retrieval uses the same bounded evidence selection without opening a vendor bridge. The user previews the data locally. A copy request triggers a second lookup and requires identical scope and text before writing to the system clipboard. The user controls any subsequent paste. The Inspector separates preparation, the last observed lookup, and unverified session use. The versioned M3 experiment summary is static and checked against archived receipts.
 
 See [operating instructions](extensions/crystal-foundation/BRAIN.md) and [M3 verification](M3_REPORT.md) for client-specific limits.
+
+## RC1 reliability boundaries
+
+Crystal Foundation rejects reads during active indexing or knowledge mutations and discards outstanding results overtaken by a mutation. A busy response carries no old context. Source associations are rechecked before delivery. Clients must wait for reconciliation and make a fresh request. Explicit read-only MCP and manual review are the supported paths. Automatic delivery remains experimental.
+
+The Open VSX adapter checks the cache identity used by the pinned downloader against the package before accepting a signed archive. HTTPS registry trust and individual publisher trust remain separate. [Release evidence](FINAL_REPORT.md) covers the real gallery path, installer isolation and outstanding distribution decisions. The Windows package keeps the pinned executable and inventories every installed application file independently from the generated uninstaller.

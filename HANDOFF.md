@@ -2,8 +2,8 @@
 
 ## Current checkpoint
 
-- **Milestone** [M5 integration audit](M5_REPORT.md) PARTIAL. T05 and T15 passed. Feature freeze continues. Release on hold. M3 remains PARTIAL. No rebuild or installer operation.
-- **Crystal revision** Branch `m5-audit`, checkpoint `m5-audit-verified` from `m4-workspace-verified` at b87936e. This is an audit checkpoint, not a shipping candidate.
+- **Milestone** [Crystal 0.1 Alpha RC1](FINAL_REPORT.md). Feature freeze continues. M3 PARTIAL. Unsigned internal testing only. External release on hold.
+- **Crystal revision** Branch `rc1`, tag `crystal-0.1-alpha-rc1`. Product fd6d97a based on M5 audit cb4f047. [Pinned installer and payload](release/rc1.json).
 - **Upstream revision** Code - OSS `1.151.1` at `5333c1dd678257d8b3d71cbd683e0923ad2d3d0d` in `upstream/code-oss`.
 - **Completed** M0-01 through M0-08, including T01–T07 on the pinned baseline. See [TASKS.md](TASKS.md) for acceptance evidence.
 - **Completed** M1-01 including real vendor tasks, Claude gateway, shared MCP and session continuity. [M1 verification](M1_REPORT.md)
@@ -28,9 +28,11 @@ On M0 Code - OSS, both official extensions activated and made exact one-line fix
 
 ## Next action
 
-Review [open issues](M5_REPORT.md#known-issues-and-engineering-verdict) and [M6 gates](M6_PLAN.md). The independent recovery repeat matched all 12,013 hashes in 72.095 s after the original timeout. Investigate that delay. The recovery repositories were archived outside the active fixture in the ignored lab. Keep the freeze, predeclare performance budgets and close T03/T04 command evidence and T09 coverage. Verify actual blocked gallery installs and redistribution scope before packaging. The existing installer predates Foundation 0.4.0.
+Review [open issues](KNOWN_ISSUES.md) and the [release decision](FINAL_REPORT.md). Keep the freeze. Before external testing, resolve distribution rights, signing and registry policy. Before changing any build input, archive the approved bytes. Use `rtk proxy node scripts/rc1-check.cjs` with the local dist/rc1 bundle for offline receipt and hash verification. Do not ship the first installer. It changed a PATH delimiter during removal. The preflight state was restored and the installer guard is part of the final recipe.
 
-Initial tests found restoration timing and an offscreen composer. The revised gate verifies both native view bounds across the run. A check looking for a diff after cancelling web preview timed out. Focus the changed file before review or choose it in Source Control. Git diff and preview passed independently. Test interruption mid-switch separately. Exact restoration of arbitrary custom sidebar placements is outside the editor geometry snapshot.
+RC1 spent one approved prompt per vendor. No further requests authorized. Both assertions passed. Claude’s change remains in the disposable rc1-audit fixture. Antigravity restored its original file after the user rejected that edit. Both grants were removed. Recovery repositories and withdrawn setup are in the ignored RC1 lab. Preserve the spent reservations. See [reproduction instructions](BUILD_RC1.md).
+
+Initial tests found restoration timing and an offscreen composer. The revised gate verifies both native view bounds across the run. A check looking for a diff after cancelling web preview timed out. Focus the changed file before review or choose it in Source Control. Git diff and preview passed independently. M5 covered interruption mid-switch. Exact restoration of arbitrary custom sidebar placements is outside the editor geometry snapshot.
 
 The user authorized M4 after the [explicit integration gate](evidence/m3/explicit.json), now PASS. Two approved Claude prompts were spent. Both returned exact reviewed decisions and filenames. No further sends authorized. The isolated workbench was closed, the grant and synthetic files removed and the original project configuration verified.
 

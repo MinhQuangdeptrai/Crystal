@@ -1,0 +1,29 @@
+{
+  "release": "Crystal 0.1 Alpha RC1",
+  "platform": "win32-x64",
+  "target": "user",
+  "source": "fd6d97a913760b9184b4a29cc730811147d35981",
+  "upstream": "5333c1dd678257d8b3d71cbd683e0923ad2d3d0d",
+  "engine": "1.151.1",
+  "foundation": "0.4.0",
+  "installer": {
+    "file": "Crystal-0.1-Alpha-RC1-win32-x64-user-UNSIGNED.exe",
+    "version": "0.1.0-alpha-rc1",
+    "bytes": 293571297,
+    "sha256": "d7147c882347803c9fba0bddc96242fe92ce4a419b424b63c129a30e4063c948",
+    "authenticode": "NotSigned",
+    "recipe": "scripts/rc1-build.cjs",
+    "recipeSHA256": "7fcfc27a9683ca2a969e1d1fea5bc93ce9401667e44cd054ecc7332ef4752ffe",
+    "compiledScriptSHA256": "8ca99d35915509741d8b5763f08ead9813d3d8f75bb5f3add887d56907c486dd"
+  },
+  "payload": {
+    "manifest": "rc1-payload.json",
+    "files": 2805,
+    "sha256": "0bdca23a0d49be40afba3163ee5582fc4aa431a4e822ec3a51bbd5a67cc78e2a",
+    "executable": "Crystal.exe",
+    "exeSha256": "39b14a08f09302266335aeec9de64754c48080336b2174a6ddc5e06f90ce1501",
+    "authenticode": "NotSigned",
+    "foundationManifest": "46402492dd8dbb3d48b9aa540e6c385dc6c5e9865e02e25ccd8d9e7a90e729cf",
+    "verifier": "83a311841e7fff81e7761682b89522ab3f905e33cd4647577a7c80c7ec239e2c"
+  }
+}

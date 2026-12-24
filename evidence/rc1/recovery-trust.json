@@ -1,0 +1,14 @@
+{
+  "stage": "trust",
+  "pid": 13184,
+  "startupMs": 2212,
+  "prior": {},
+  "isolatedFixture": true,
+  "ready": {
+    "total": 13,
+    "previous": 0,
+    "proposals": 0,
+    "sources": 0,
+    "updated": 1798118554201
+  }
+}

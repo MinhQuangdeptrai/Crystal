@@ -1,0 +1,21 @@
+{
+  "at": 1798118102642,
+  "target": "installed",
+  "id": "editorconfig.editorconfig@0.18.2",
+  "mode": "valid",
+  "exit": 0,
+  "listExit": 0,
+  "installed": true,
+  "files": [
+    "editorconfig.editorconfig-0.18.2-universal"
+  ],
+  "cache": [
+    "editorconfig.editorconfig-0.18.2-universal"
+  ],
+  "status": [
+    "success",
+    "Success",
+    "Executed: true"
+  ],
+  "remove": 0
+}

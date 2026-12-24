@@ -6,7 +6,7 @@ const root = path.resolve(__dirname, '../.crystal-local/m1-runtime');
 const fixture = path.join(root, 'fixture');
 const executablePath = path.resolve(root, '../VSCode-win32-x64/Crystal.exe');
 
-async function launch({ disableVendors = false } = {}) {
+async function launch({ disableVendors = false, installed = false } = {}) {
   if (path.resolve(process.env.CLAUDE_CONFIG_DIR || '') !== path.join(root, 'claude-config'))
     throw Error('Isolated environment missing');
   for (const p of [
@@ -20,9 +20,10 @@ async function launch({ disableVendors = false } = {}) {
   const started = Date.now();
   const env = { ...process.env };
   delete env.ELECTRON_RUN_AS_NODE;
+  const target = installed ? path.resolve(root, '../rc1/installed/Crystal.exe') : executablePath;
   const app = await _electron.launch({
-    executablePath,
-    cwd: path.dirname(executablePath),
+    executablePath: target,
+    cwd: path.dirname(target),
     env,
     timeout: 60000,
     args: [

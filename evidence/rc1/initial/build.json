@@ -1,0 +1,10 @@
+{
+  "installer": "Crystal-0.1-Alpha-RC1-win32-x64-user-UNSIGNED.exe",
+  "bytes": 293571315,
+  "sha256": "c6e9e5c3cc95874b00e7839f17c79f921f33043144a9531bca48da83b32224af",
+  "manifestSHA256": "0bdca23a0d49be40afba3163ee5582fc4aa431a4e822ec3a51bbd5a67cc78e2a",
+  "compilerSHA256": "3a34c0beaf8c9c66774c1c1286a504db403e97e1b2fba691b3ba865dbce7edb2",
+  "scriptSHA256": "46b8503f4db8498872abb3497f6747995196de57aa461eb27005996fcc2f1d38",
+  "start": 1798117777368,
+  "seconds": 271.227
+}

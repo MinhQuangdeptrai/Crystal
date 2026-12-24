@@ -1,0 +1,35 @@
+{
+  "executable": "39B14A08F09302266335AEEC9DE64754C48080336B2174A6DDC5E06F90CE1501",
+  "native": [
+    {
+      "file": "resources/app/node_modules.asar.unpacked/node-pty/build/Release/conpty/conpty.dll",
+      "sha256": "3319B484B80BB53D1F4D0A9EB0EA60FD0F61DA69DB7280CA43B84215F19245FF",
+      "authenticode": "Valid"
+    },
+    {
+      "file": "resources/app/node_modules.asar.unpacked/node-pty/build/Release/conpty/OpenConsole.exe",
+      "sha256": "7F68C840226505004215C0B82D4E502C24B5BC3F4B93C4BAAAA19BD679C0DEF8",
+      "authenticode": "Valid"
+    },
+    {
+      "file": "tools/inno_updater.exe",
+      "sha256": "535A3E2E573F36801507E9BB5ED58CA61439B74F7DD4153C3AEE06A10D6414FA",
+      "authenticode": "NotSigned"
+    },
+    {
+      "file": "tools/vcruntime140.dll",
+      "sha256": "C3EB5B01A3B490B983D76D27D02C5AC440A8FCCE931559BDAED5A6964BEB1CD7",
+      "authenticode": "Valid"
+    }
+  ],
+  "notices": [
+    {
+      "file": "LICENSE.txt",
+      "sha256": "CCE33203A80863C22499035B1CFB6ABA5DF5F02E4EA2669CF5BC5730C1864236"
+    },
+    {
+      "file": "ThirdPartyNotices.txt",
+      "sha256": "51B3FD6B279F33C324BA7D32ED9F8849BB51CC2D7C61EAF13C2E8EBA5EFDD523"
+    }
+  ]
+}

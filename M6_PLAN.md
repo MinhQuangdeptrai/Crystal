@@ -1,6 +1,6 @@
 # M6 · Crystal 0.1 Alpha Windows x64 release plan
 
-**Hold.** Planning only. Keep the feature freeze and review the [M5 audit](M5_REPORT.md) before cutting a candidate. A verified audit commit records test results, including failures. It does not authorize shipping.
+**RC1 execution record** · [Final engineering report](FINAL_REPORT.md). The checklist below remains the release standard. The user authorized an isolated per-user RC1 test on this host. The public release hold continues pending signing, distribution review and acceptance of exceptions.
 
 1. **Freeze the inputs.** Resolve or explicitly disposition every open issue. Require T05, T15, recovery, scope isolation and sensitive-data checks to pass on the intended configuration. Agree on measurable performance limits and repeat T14. Record the parent and upstream SHAs, dependency locks, OS, toolchain, extension versions, local changes and reproducible build instructions. Reopen affected gates after any fix.
 2. **Resolve distribution.** Inventory the exact package contents and dependencies, provide notices and a redistribution basis for each item. Keep vendor VSIXs, credentials, private profiles, fixture data and provider settings out of the payload. Use separately authorized end-user installation unless distribution rights have been established. Review registry access and verification policy, signer identity, expected gallery item, key rotation and outage handling. Exercise a failing gallery installation without disabling verification. Check local VSIX policy separately.

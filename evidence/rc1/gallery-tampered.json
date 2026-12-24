@@ -1,0 +1,17 @@
+{
+  "at": 1798118098362,
+  "target": "installed",
+  "id": "editorconfig.editorconfig@0.18.2",
+  "mode": "tampered",
+  "attempted": "4bb05453d70f490462b72b783aa8dc3813fb519db406defd14367bed8056c0e5",
+  "exit": 1,
+  "listExit": 0,
+  "installed": false,
+  "files": [],
+  "cache": [],
+  "status": [
+    "Signature verification failed",
+    "SignatureIsInvalid",
+    "Executed: true"
+  ]
+}

@@ -1,6 +1,6 @@
 # Crystal 0.1 Alpha roadmap
 
-The 72-hour window is an engineering target. M0, M1 and [M2](M2_REPORT.md) passed their scoped gates. [M3](M3_REPORT.md) remains PARTIAL. The user authorized [M4](M4_REPORT.md) after explicit Claude MCP and manual attachment passed. The scoped workspace gate passed. [M5](M5_REPORT.md) is PARTIAL. The feature freeze remains in effect. [M6](M6_PLAN.md) is planned only.
+The 72-hour window is an engineering target. M0, M1 and [M2](M2_REPORT.md) passed their scoped gates. [M3](M3_REPORT.md) remains PARTIAL. The user authorized [M4](M4_REPORT.md) after explicit Claude MCP and manual attachment passed. The scoped workspace gate passed. [M5](M5_REPORT.md) is PARTIAL. The feature freeze remains in effect. See [M6 RC1 results](FINAL_REPORT.md) for engineering closure and remaining public distribution gates.
 
 | Milestone | Hours | Priority and dependencies | Exit criteria | Main risk and response |
 | --- | ---: | --- | --- | --- |
