@@ -65,17 +65,32 @@ async function gravity() {
   );
   return parseList(stdout);
 }
-function resumeOptions(row, dir) {
-  if (!uuid.test(row.id) || row.project !== projectKey(dir) || !Object.hasOwn(tools, row.provider))
-    throw Error('Invalid session');
-  const shellPath = tools[row.provider];
+function cliOptions(provider, dir, autoEdits, row) {
+  if (!Object.hasOwn(tools, provider) || !path.isAbsolute(dir)) throw Error('Invalid project or provider');
+  const shellPath = tools[provider];
   if (!existsSync(shellPath)) return;
+  const claude = provider === 'claude';
+  const shellArgs =
+    autoEdits === true ? (claude ? ['--permission-mode', 'acceptEdits'] : ['--mode', 'accept-edits']) : [];
+  if (row) {
+    if (provider !== row.provider || !uuid.test(row.id) || row.project !== projectKey(dir))
+      throw Error('Invalid session');
+    shellArgs.push(claude ? '--resume' : '--conversation', row.id);
+  }
   return {
     shellPath,
-    shellArgs: [row.provider === 'claude' ? '--resume' : '--conversation', row.id],
+    shellArgs,
     cwd: dir,
-    name: (row.provider === 'claude' ? 'Claude Code' : 'Antigravity') + ' · ' + row.title.slice(0, 50),
     isTransient: true,
+    name:
+      (claude ? 'Claude Code' : 'Antigravity') +
+      (autoEdits === true ? ' · Auto Edits' : '') +
+      (row ? ' · ' + row.title.slice(0, 50) : ''),
   };
 }
-module.exports = { claude, gravity, parseList, resumeOptions, projectKey, sdk, label };
+function resumeOptions(row, dir, autoEdits = false) {
+  if (!uuid.test(row.id) || row.project !== projectKey(dir) || !Object.hasOwn(tools, row.provider))
+    throw Error('Invalid session');
+  return cliOptions(row.provider, dir, autoEdits, row);
+}
+module.exports = { claude, gravity, parseList, cliOptions, resumeOptions, projectKey, sdk, label };

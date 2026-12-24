@@ -21,6 +21,57 @@ function install(context, agents, agentState, openAgent, register, visibility) {
       : (ws.workspaceFolders || []).filter((f) => f.uri.scheme === 'file').map((f) => f.uri.fsPath);
   const current = (dir) => folders().length === 1 && projectKey(folders()[0]) === projectKey(dir);
   const warn = (message) => w.showWarningMessage(message);
+  // Only the user's toggle for this local window can select an edit mode.
+  // Never restore it from workspace files, persisted intents or agent arguments.
+  let editFolder;
+  const autoFor = (dir) => current(dir) && editFolder === projectKey(dir);
+  const editBar = w.createStatusBarItem('crystal.autoEdits', v.StatusBarAlignment.Left, 98.5);
+  editBar.name = 'Crystal CLI edit mode';
+  editBar.command = 'crystal.workspace.toggleAutoEdits';
+  function displayMode() {
+    editBar.text = editFolder ? '$(check) Auto Edits · CLI On' : '$(edit) Auto Edits · CLI Off';
+    editBar.tooltip =
+      'New or resumed CLI processes in this folder only. Running sessions keep their mode. Shell and tool requests can still require approval.';
+    editBar.backgroundColor = editFolder ? new v.ThemeColor('statusBarItem.warningBackground') : undefined;
+    editBar.show();
+  }
+  own(
+    editBar,
+    ws.onDidChangeWorkspaceFolders(() => {
+      editFolder = undefined;
+      displayMode();
+    }),
+  );
+  displayMode();
+  register('toggleAutoEdits', async () => {
+    if (editFolder) {
+      editFolder = undefined;
+      displayMode();
+      w.setStatusBarMessage(
+        'Auto Edits off for future launches. Existing CLI sessions keep their mode.',
+        8000,
+      );
+      return;
+    }
+    const [dir] = folders();
+    if (!dir || !current(dir)) return warn('Open one trusted local project to select Auto Edits.');
+    if (!Object.keys(agents).every((key) => catalog.cliOptions(key, dir, true)))
+      return warn('Both official CLI programs are required.');
+    const selected = await warn(
+      'Use Auto Edits for new Claude Code and Antigravity CLI sessions?',
+      {
+        modal: true,
+        detail:
+          dir +
+          '\nBoth agents can change or delete project files without review. New conversation opens a CLI editor tab. Existing chats, provider permissions and settings stay unchanged. Close the CLI tab to end its mode.',
+      },
+      'Enable Auto Edits',
+    );
+    if (selected === 'Enable Auto Edits' && current(dir)) {
+      editFolder = projectKey(dir);
+      displayMode();
+    }
+  });
   let view,
     projects = [],
     rows = [],
@@ -132,7 +183,7 @@ function install(context, agents, agentState, openAgent, register, visibility) {
       Object.entries(agents).map(([key, a]) => ({
         key,
         label: a.label,
-        description: agentState(a),
+        description: autoFor(dir) ? 'CLI · Auto Edits' : agentState(a),
       })),
       { title: 'New conversation · ' + path.basename(dir), placeHolder: 'Choose a coding agent' },
     );
@@ -145,7 +196,14 @@ function install(context, agents, agentState, openAgent, register, visibility) {
         await state.update('sidebar.next.' + projectKey(dir), { ...intent, expires: Date.now() + 120000 });
       return run('vscode.openFolder', Uri.file(dir), { forceReuseWindow: true });
     }
-    if (intent?.agent) return openAgent(intent.agent, 'create');
+    if (intent?.agent) {
+      if (!autoFor(dir)) return openAgent(intent.agent, 'create');
+      const options = catalog.cliOptions(intent.agent, dir, true);
+      if (!options) return warn('Official CLI unavailable. No session started.');
+      const term = w.createTerminal({ ...options, location: v.TerminalLocation.Editor });
+      term.show();
+      return;
+    }
     if (intent?.key) {
       const row = rows.find((r) => r.provider + r.id === intent.key && r.project === projectKey(dir));
       if (!row) return warn('Conversation unavailable. Refresh history or use the provider picker.');
@@ -155,7 +213,7 @@ function install(context, agents, agentState, openAgent, register, visibility) {
         return;
       }
       if (row.busy) return warn('Antigravity reports this conversation is open. Use its current window.');
-      const options = catalog.resumeOptions(row, dir);
+      const options = catalog.resumeOptions(row, dir, autoFor(dir));
       if (!options) return openAgent(row.provider, 'sessions');
       const term = w.createTerminal({ ...options, location: v.TerminalLocation.Editor });
       terminals.set(intent.key, term);
@@ -234,7 +292,14 @@ function install(context, agents, agentState, openAgent, register, visibility) {
     const p = projects.find((p) => p.id === id);
     if (!p) return;
     if (action === 'forget' && !folders().some((dir) => projectKey(dir) === id)) {
-      if (await warn('Forget ' + p.name + ' and its Crystal links? Provider history stays intact.', {modal:true}, 'Forget') !== 'Forget') return;
+      if (
+        (await warn(
+          'Forget ' + p.name + ' and its Crystal links? Provider history stays intact.',
+          { modal: true },
+          'Forget',
+        )) !== 'Forget'
+      )
+        return;
       for (const k of state
         .keys()
         .filter((k) => k.startsWith('sidebar.gravity.') && state.get(k)?.project === id))

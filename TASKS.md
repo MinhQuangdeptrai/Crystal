@@ -1,5 +1,7 @@
 # Crystal task board
 
+**c-7 · PARTIAL** Auto Edits for CLI launches. Desktop and live model tests pending. No universal approval switch for the two official extension chats.
+
 **Browser Agents · PARTIAL** [Verify the desktop bridge and official MCP clients](BROWSER_AGENTS.md). Keep vendor approval policies unchanged.
 
 **M7-A · PARTIAL** [Conversation sidebar](M7A_REPORT.md). Desktop verification, Antigravity project association checks and explicit user visual approval remain open.

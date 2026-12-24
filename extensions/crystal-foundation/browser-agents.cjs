@@ -64,11 +64,21 @@ function configure(storage, root, agent, enable) {
 function grantFor(storage, root, agent) {
   const { file, settings } = paths(storage, root, agent);
   const grant = JSON.parse(contents(file));
+  if (!grant) throw Error();
+  const expected = entry(agent, canonical(file));
+  // Keep the approved stdio launcher in a previous sibling portable build.
+  // Do not rewrite a live workspace, or accept an arbitrary executable path.
+  const previous = grant.launch?.args?.[0];
+  if (previous !== expected.args[0]) {
+    const pinned = expected.args[0].replace(/([\\/])package-c-7([\\/])/, '$1package-c-6$2');
+    if (previous !== pinned || canonical(previous) !== previous ||
+        hash(fs.readFileSync(previous)) !== '12e0abc9e895575e9927dc4ccf35f7a4e790383935076b148ee003ba54148210') throw Error();
+    expected.args[0] = previous;
+  }
   if (
-    !grant ||
     grant.agent !== agent ||
     grant.root !== root ||
-    JSON.stringify(grant.launch) !== JSON.stringify(entry(agent, canonical(file))) ||
+    JSON.stringify(grant.launch) !== JSON.stringify(expected) ||
     JSON.stringify(grant.launch) !==
       JSON.stringify(JSON.parse(contents(settings))?.mcpServers?.crystal_browser)
   )
