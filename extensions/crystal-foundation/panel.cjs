@@ -726,6 +726,16 @@ function install(context, windowId, embedded) {
   // Both surfaces share the same folder grants, observations and review state.
   return {
     ...provider,
+    async queryJcode(root, name, params) {
+      const s = [...roots.values()].find(item =>
+        require('./brain/scope.cjs').canonical(item.folder.uri.fsPath) === root);
+      if (!s || !valid(s)) throw Error();
+      ensureReady(s);
+      const result = await s.client.call('query', { name, params });
+      if (!valid(s)) throw Error();
+      ensureReady(s);
+      return result;
+    },
     getChildren(t) {
       if (t || !ws.isTrusted || !roots.size) return provider.getChildren(t);
       const entries = (s) => (s.panel ? inspector(s).children : rows(s));

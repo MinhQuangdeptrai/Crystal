@@ -5,6 +5,7 @@ function extensionStatus(id) {
   return extension ? { installed: true, active: extension.isActive } : { installed: false };
 }
 
+let custom;
 function activate(context) {
   const output = vscode.window.createOutputChannel('Crystal Diagnostics');
   const command = vscode.commands.registerCommand('crystal.diagnostics', () => {
@@ -34,7 +35,8 @@ function activate(context) {
   const checkpoint = require('./snapshots.cjs').install(context);
   const inspector = require('./panel.cjs').install(context, windowId, embedded);
   require('./usage.cjs').install(context, windowId);
-  return require('./workspace.cjs').install(context, inspector, checkpoint);
+  custom = require('./jcode/chat.cjs').install(context, inspector, embedded, checkpoint);
+  return require('./workspace.cjs').install(context, inspector, checkpoint, custom);
 }
 
-module.exports = { activate };
+module.exports = { activate, deactivate: () => custom?.close() };

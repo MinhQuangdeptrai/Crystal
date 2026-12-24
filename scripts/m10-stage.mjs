@@ -1,3 +1,4 @@
+import runtime from './jcode-runtime.cjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { cpSync, readFileSync, writeFileSync, mkdirSync, readdirSync, lstatSync, renameSync, existsSync } from 'node:fs';
@@ -27,6 +28,7 @@ for (const [file, digest] of Object.entries(approved)) {
   cpSync(source, join(temp, file));
 }
 cpSync('extensions/crystal-foundation', join(temp, ext), { recursive: true });
+runtime.prepare(join(temp,ext,'jcode/runtime'));
 cpSync('branding/crystal-symbol.svg', join(temp, ext, 'sidebar/symbol.svg'));
 cpSync('scripts/m8-setup.ps1', join(temp, ext, 'm8-setup.ps1'));
 const productFile = 'resources/app/product.json';

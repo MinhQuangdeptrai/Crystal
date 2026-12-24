@@ -130,7 +130,7 @@ function serve(key, run, custom) {
     },
   };
 }
-module.exports = { serve, endpoint, list };
+module.exports = { serve, endpoint, list, session };
 if (require.main === module) {
   const socket = net.connect(endpoint(process.argv[2]));
   socket.on('error', () => {

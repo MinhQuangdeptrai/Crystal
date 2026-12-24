@@ -12,6 +12,7 @@ function compatible(current, saved) {
 }
 
 const agents = {
+  jcode: { label: 'Custom Provider', managed: true },
   claude: {
     id: 'anthropic.claude-code',
     label: 'Claude Code', icon: 'sparkle',
@@ -29,7 +30,7 @@ const agents = {
   },
 };
 
-function install(context, inspector, checkpoint = async () => {}) {
+function install(context, inspector, checkpoint = async () => {}, custom) {
   const vscode = require('vscode');
   const { window, commands, extensions, workspace } = vscode;
   const execute = (command, ...args) => commands.executeCommand(command, ...args);
@@ -51,6 +52,7 @@ function install(context, inspector, checkpoint = async () => {}) {
 
   function agentState(agent) {
     if (workspace.workspaceFolders?.length && !workspace.isTrusted) return 'Restricted Mode';
+    if (agent.managed) return 'Installed';
     const client = extensions.getExtension(agent.id);
     if (!client) return 'Unavailable';
     return client.isActive ? 'Active' : 'Installed';
@@ -96,11 +98,12 @@ function install(context, inspector, checkpoint = async () => {}) {
     bar.show();
     if (vibe) chat.hide(); else chat.show();
   }
-  async function openAgent(key, intent = 'open') {
+  async function openAgent(key, intent = 'open', draft = '') {
     const client = agents[key];
     if (workspace.workspaceFolders?.length && !workspace.isTrusted) {
       return window.showInformationMessage(client.label + ' requires a trusted workspace.');
     }
+    if (client.managed) return custom.chat(draft);
     if (!extensions.getExtension(client.id)) return findExtension(key);
     const action = client[intent] || client.open;
     try {

@@ -35,6 +35,8 @@
       ]
     },
     "commands": [
+      { "command":"crystal.jcode.providers", "category":"Crystal", "title":"Manage Custom Providers" },
+      { "command":"crystal.workspace.jcode", "category":"Crystal", "title":"Custom Provider Chat" },
       { "command":"crystal.snapshots.restore","title":"Rollback this change","icon":"$(discard)" },
       { "command":"crystal.snapshots.refresh","title":"Refresh Snapshots","icon":"$(refresh)" },
       { "command":"crystal.workspace.embedded","category":"Crystal","title":"Embedded Mode","icon":"$(circuit-board)" },

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-%nonce%'; script-src 'nonce-%nonce%'">
+<style nonce="%nonce%">
+*{box-sizing:border-box}body{margin:0 auto;max-width:960px;padding:0 20px;height:100vh;display:flex;flex-direction:column;color:var(--vscode-foreground);font:var(--vscode-font-size) var(--vscode-font-family)}
+header,footer{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:14px 0}
+header{border-bottom:1px solid var(--vscode-widget-border,var(--vscode-panel-border))}
+button,select,textarea{max-width:100%;font:inherit;border:1px solid var(--vscode-contrastBorder,transparent);border-radius:6px;padding:7px 10px;color:var(--vscode-input-foreground);background:var(--vscode-input-background)}
+button{cursor:pointer;background:var(--vscode-button-secondaryBackground);color:var(--vscode-button-secondaryForeground)}
+button:hover{background:var(--vscode-button-secondaryHoverBackground)}button:disabled,select:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:1px solid var(--vscode-focusBorder)}#send{background:var(--vscode-button-background);color:var(--vscode-button-foreground)}
+#send:hover{background:var(--vscode-button-hoverBackground)}#history{flex:1;min-width:130px}main{overflow:auto;flex:1;padding:16px 0}
+#intro{margin:10vh auto;max-width:480px;line-height:1.6}h1{font-size:22px;letter-spacing:-.4px;font-weight:550}
+article{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;padding:10px 12px;margin:8px 0}
+.user{background:var(--vscode-textBlockQuote-background);margin-left:8%;border-radius:10px}
+small,summary,#meta,#usage,#status,.tool,p{color:var(--vscode-descriptionForeground);font-size:12px}
+summary{cursor:pointer}details{padding:6px 12px}.tool{font-family:var(--vscode-editor-font-family);padding:5px 12px}
+#composer{padding:12px;border:1px solid var(--vscode-panel-border);border-radius:12px;margin:0 0 16px}
+textarea{width:100%;resize:vertical;min-height:64px;max-height:32vh;background:transparent;line-height:1.5}
+#meta{display:flex;gap:10px;align-items:center;padding:6px 0;flex-wrap:wrap}#status{flex:1}
+footer{padding-bottom:0}#model{flex:1;min-width:105px}#project{overflow:hidden;text-overflow:ellipsis;max-width:35%}
+</style></head><body>
+<header><strong>Jcode</strong><span id="project"></span><select id="history" aria-label="Recent sessions"></select>
+<button id="new">New chat</button><button id="review">Snapshots</button><button id="manage">Providers</button></header>
+<main id="thread" aria-live="polite"><section id="intro"><h1>What would you like to build?</h1>
+<p>Choose a provider and model below. Use Providers to add a key, test the connection or discover models.</p>
+<p>Messages and approved tool results go to the selected provider. History stays on this PC. Each workspace action asks for approval.</p></section></main>
+<div id="meta"><span id="status" role="status"></span><span id="usage"></span></div>
+<div id="composer"><textarea id="draft" maxlength="24000" placeholder="Ask about this project…" aria-label="Message"></textarea>
+<footer><select id="provider" aria-label="Provider"></select><select id="model" aria-label="Model"></select>
+<button id="attach" title="PNG, JPEG or WebP up to 4 MB for supported models">Image</button>
+<button id="cancel" hidden>Stop</button><button id="send">Send</button></footer></div>
+<script nonce="%nonce%">
+const host=acquireVsCodeApi(), el=id=>document.getElementById(id);
+const send=(action,extra={})=>host.postMessage({action,...extra});
+const thread=el('thread'), draft=el('draft'), provider=el('provider'), model=el('model'), historySelect=el('history');
+let options=[],locked=false,busy=false,offline=false,thought,body;
+const calls=new Map();
+function update(){
+  for(const name of ['new','manage','attach','history'])el(name).disabled=busy;
+  provider.disabled=model.disabled=busy||locked;
+  el('cancel').hidden=!busy;el('send').hidden=busy;
+  el('send').disabled=offline||!model.value||!draft.value.trim();
+  draft.readOnly=busy;
+}
+function models(){
+  model.replaceChildren(...(options.find(p=>p.id===provider.value)?.models||[]).map(s=>new Option(s,s)));
+  update();
+}
+function add(tag,text,kind,parent=thread){
+  const node=document.createElement(tag); node.className=kind||'';node.textContent=text;parent.append(node);return node;
+}
+function clearParts(){body=thought=undefined;calls.clear();}
+function image(name){el('attach').textContent=name?'Remove '+name:'Image';}
+provider.onchange=models;model.onchange=update;draft.oninput=update;
+for(const action of ['new','review','manage','attach','cancel'])el(action).onclick=()=>send(action);
+historySelect.onchange=()=>historySelect.value?send('resume',{uid:historySelect.value}):send('new');
+el('send').onclick=()=>send('send',{text:draft.value,provider:provider.value,model:model.value});
+draft.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!busy&&!e.repeat)el('send').click();}};
+window.addEventListener('message',({data:m})=>{
+  const scroll=thread.scrollHeight-thread.scrollTop-thread.clientHeight<72;
+  switch(m.type){
+    case 'choices':{
+      options=m.options;
+      const current=m.rows.find(r=>r.uid===m.selected);
+      provider.replaceChildren(...options.map(p=>new Option(p.name,p.id)));
+      historySelect.replaceChildren(new Option('New session',''),...m.rows.map(r=>new Option(r.model+' · '+new Date(r.time).toLocaleString(),r.uid)));
+      locked=!!current;
+      if(current){provider.value=current.provider;historySelect.value=current.uid;}
+      models();if(current)model.value=current.model;
+      el('project').textContent=m.root;
+      if(!model.value)el('status').textContent='Add a provider and model in Providers.';
+      break;
+    }
+    case 'draft':draft.value=m.text;draft.focus();break;
+    case 'reset':thread.replaceChildren();clearParts();image();locked=offline=false;el('status').textContent=el('usage').textContent='';break;
+    case 'history':for(const r of m.rows)add('article',r.content,r.role);thread.scrollTop=thread.scrollHeight;break;
+    case 'busy':busy=m.value;if(busy)el('status').textContent='Working…';else if(el('status').textContent==='Working…')el('status').textContent='';break;
+    case 'status':el('status').textContent=m.text;offline=!!m.disconnected;break;
+    case 'image':image(m.name);break;
+    case 'user':el('intro')?.remove();add('article',m.text,'user');clearParts();draft.value='';image();thread.scrollTop=thread.scrollHeight;break;
+    case 'reasoning_delta':
+      if(!thought){const group=add('details','');add('summary','Reasoning','',group);thought=add('article','','',group);}
+      thought.append(m.text);break;
+    case 'text_replace':case 'text_delta':
+      if(!body||body.dataset.mid!==(m.messageId||'')){body=add('article','','assistant');body.dataset.mid=m.messageId||'';}
+      if(m.type==='text_replace')body.textContent=m.text;else body.append(m.text);
+      break;
+    case 'tool_start':case 'tool_exec':case 'tool_done':{
+      const node=calls.get(m.call)||add('div','','tool');calls.set(m.call,node);
+      node.textContent=m.name+' · '+(m.type==='tool_done'?(m.failed?'failed':'done'):'running');
+      body=thought=undefined;break;
+    }
+    case 'token_usage':el('usage').textContent=m.input+' in · '+m.output+' out · last request';break;
+  }
+  update();if(scroll)thread.scrollTop=thread.scrollHeight;
+});
+update();send('ready');
+</script></body></html>

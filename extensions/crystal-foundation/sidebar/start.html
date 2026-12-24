@@ -193,6 +193,7 @@
           <select id="agent" aria-label="Coding agent">
             <option value="claude">Claude Code</option>
             <option value="antigravity">Antigravity</option>
+            <option value="jcode">Custom Provider · Jcode</option>
           </select>
           <button id="launch"><span>Open chat</span><i aria-hidden="true">&#xeaa1;</i></button>
         </footer>
@@ -209,6 +210,11 @@
       const agent = document.querySelector('#agent');
       let cli = false;
       function update() {
+        if (agent.value === 'jcode') {
+          launch.firstChild.textContent = 'Open chat';
+          hint.textContent = 'Choose a model and review your draft before sending.';
+          return;
+        }
         const hasText = !!draft.value.trim();
         launch.firstChild.textContent = hasText ? 'Copy & open' : cli ? 'Open CLI' : 'Open chat';
         hint.textContent = hasText
@@ -218,7 +224,7 @@
             : 'Enter opens chat · Shift+Enter adds a line';
       }
       const saved = host.getState();
-      if (['claude', 'antigravity'].includes(saved?.agent)) agent.value = saved.agent;
+      if (['claude', 'antigravity', 'jcode'].includes(saved?.agent)) agent.value = saved.agent;
       agent.onchange = () => { host.setState({ agent: agent.value }); update(); };
       draft.oninput = update;
       draft.onkeydown = (e) => {

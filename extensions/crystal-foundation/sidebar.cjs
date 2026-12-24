@@ -53,7 +53,7 @@ function install(context, agents, agentState, openAgent, register, visibility, c
     }
     const [dir] = folders();
     if (!dir || !current(dir)) return warn('Open one trusted local project to select Auto Edits.');
-    if (!Object.keys(agents).every((key) => catalog.cliOptions(key, dir, true)))
+    if (!Object.keys(agents).filter(key => !agents[key].managed).every((key) => catalog.cliOptions(key, dir, true)))
       return warn('Both official CLI programs are required.');
     editFolder = projectKey(dir);
     displayMode();
@@ -211,6 +211,12 @@ function install(context, agents, agentState, openAgent, register, visibility, c
         if ((!dir || !autoFor(dir)) && agentState(agents[agent]) === 'Unavailable') {
           update('Install ' + agents[agent].label + ' first.');
           return run('workbench.extensions.search', '@id:' + agents[agent].id);
+        }
+        if (agents[agent].managed) {
+          if (!dir || !current(dir)) return update('Open the selected project first. Your draft stays here.');
+          if (await openAgent(agent, 'create', draft)) panel.dispose();
+          else update('Open one trusted local project or return to the existing chat.');
+          return;
         }
         if (draft.trim()) await v.env.clipboard.writeText(draft);
         const result = dir ? await route(dir, { agent }) : await openAgent(agent, 'create');
