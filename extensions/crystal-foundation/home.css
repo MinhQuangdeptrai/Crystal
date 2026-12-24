@@ -1,76 +1,40 @@
-:root {
-  color-scheme: dark;
-  --surface: #111520;
-  --text: #f5f4fa;
-  --muted: #b5bbce;
-  --border: #343a51;
-  --accent: #a38aff;
-  --focus: #70e5ff;
-}
 * { box-sizing: border-box; }
 body {
-  background: #0c1018;
-  color: var(--text);
-  font: 14px/1.5 "Segoe UI", system-ui, sans-serif;
   margin: 0;
-  padding: 0;
+  background: var(--vscode-editor-background);
+  color: var(--vscode-editor-foreground);
+  font: var(--vscode-font-size)/1.5 var(--vscode-font-family);
 }
-main { margin: 0 auto; max-width: 1110px; padding: clamp(20px, 4vw, 62px); }
-.product { display: flex; align-items: center; flex-wrap: wrap; gap: 11px; font-size: 21px; font-weight: 650; }
-.mark { flex: 0 0 32px; height: 32px; }
-.mark svg { width: 100%; height: 100%; }
-.version { color: var(--muted); font-size: 13px; font-weight: 500; }
-.mode { margin-left: auto; font-size: 13px; font-weight: 500; }
-.hero {
-  margin: 26px 0 31px;
-  padding: clamp(22px, 4.7vw, 52px);
-  background: radial-gradient(ellipse at 94% 6%, #34254d 0, transparent 68%), #171a2b;
-  border: 1px solid #393450;
-  border-radius: 16px;
-}
+main { max-width: 1000px; padding: 16px 24px; }
 h1, h2, h3, p { margin: 0; overflow-wrap: anywhere; }
-h1 { font-size: clamp(30px, 5vw, 59px); font-weight: 670; line-height: 1.06; letter-spacing: -.035em; max-width: 15ch; }
-h2 { font-size: 17px; margin: 0 0 12px; }
-h3 { font-size: 16px; }
-p { color: var(--muted); }
-.hero p { margin-top: 16px; max-width: 53ch; font-size: 15px; }
-.hero .actions { margin-top: 24px; }
-section + section { margin-top: 24px; }
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); gap: 14px; }
-.card { min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
-.card-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 7px 14px; flex-wrap: wrap; }
-.state { color: #8ee1ee; font-size: 12px; }
-.card p { margin: 8px 0 15px; }
-.actions, .tool-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+h1 { font-size: 20px; }
+h2 { font-size: 15px; margin: 0 0 6px; }
+h3 { font-size: 13px; }
+p, .state, .totals span { color: var(--vscode-descriptionForeground); }
+section + section { margin-top: 16px; }
+.card { padding: 8px 0; border-bottom: 1px solid var(--vscode-panel-border); }
+.card-heading, .actions, .usage-header, .totals { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.card-heading, .usage-header { justify-content: space-between; }
+.card p { margin: 2px 0 6px; }
 button {
-  color: var(--text);
-  background: #23283b;
-  border: 1px solid #454c66;
-  padding: 8px 12px;
-  min-height: 36px;
-  border-radius: 7px;
-  cursor: pointer;
   font: inherit;
+  min-height: 24px;
+  padding: 2px 8px;
+  border-radius: 2px;
+  border: 1px solid transparent;
+  background: var(--vscode-button-secondaryBackground);
+  color: var(--vscode-button-secondaryForeground);
+  cursor: pointer;
 }
-button:hover { background: #303956; border-color: var(--accent); }
-button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
-button.primary { background: #b6a2ff; color: #16112c; border-color: #b6a2ff; font-weight: 640; }
-button.primary:hover { background: #d0c1ff; }
-button.subtle { background: transparent; }
-button.subtle:hover { background: #24283c; }
-.usage-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; }
-.usage-header h1 { font-size: clamp(30px, 4vw, 46px); }
-.usage-header p { margin-top: 8px; }
-.usage-filters, .totals { margin: 13px 0; }
-.unavailable, .filter-scope { font-size: 13px; }
-.totals { display: flex; flex-wrap: wrap; gap: 12px 28px; }
-.totals strong, .totals span { display: block; }
-.totals strong { font-size: 26px; font-variant-numeric: tabular-nums; }
-.totals span { color: var(--muted); }
-.usage-alert { color: #f5db94; margin: 10px 0; }
-.table-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+button:hover { background: var(--vscode-button-secondaryHoverBackground); }
+button:focus-visible, .table-scroll:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 2px; }
+button.primary { background: var(--vscode-button-background); color: var(--vscode-button-foreground); }
+button.primary:hover { background: var(--vscode-button-hoverBackground); }
+.usage-header { margin-bottom: 14px; }
+.usage-filters, .totals { margin: 8px 0; }
+.totals { gap: 16px; }
+.totals strong { margin-right: 6px; }
+.usage-alert { color: var(--vscode-editorWarning-foreground); }
+.table-scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
-th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border); }
-tbody tr:last-child td { border-bottom: 0; }
-@media (max-width: 340px) { .mode { margin-left: 0; } }
-@media (forced-colors: active) { button:focus-visible { outline-color: Highlight; } }
+th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--vscode-panel-border); }

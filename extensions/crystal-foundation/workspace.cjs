@@ -1,7 +1,6 @@
 'use strict';
 
 const { mkdir } = require('node:fs/promises');
-const { createPage, renderHome } = require('./home.cjs');
 
 // Only store editor geometry. The workbench owns tabs, pinning, dimensions and view placement.
 function leaves(layout) {
@@ -15,7 +14,7 @@ function compatible(current, saved) {
 const agents = {
   claude: {
     id: 'anthropic.claude-code',
-    label: 'Claude Code',
+    label: 'Claude Code', icon: 'sparkle',
     open: 'claudeVSCodeSidebarSecondary.focus',
     editor: 'claude-vscode.primaryEditor.open',
     create: 'claude-vscode.newConversation',
@@ -23,7 +22,7 @@ const agents = {
   },
   antigravity: {
     id: 'google.google-antigravity',
-    label: 'Antigravity',
+    label: 'Antigravity', icon: 'comment-discussion',
     open: 'antigravity.panel.focus',
     create: 'antigravity.startNewConversation',
     sessions: 'antigravity.searchConversations',
@@ -70,92 +69,35 @@ function install(context, inspector, usage) {
     getChildren(item) {
       if (item) return item.children || [];
       return [
-        row('Home', 'home', 'crystal.workspace.home'),
-        row('New conversation', 'add', 'crystal.workspace.newConversation'),
-        group('Project', [
-          row('Recent workspaces', 'folder-opened', 'workbench.action.openRecent'),
-          row('Find a file', 'go-to-file', 'workbench.action.quickOpen'),
-          row('Project Brain', 'database', 'crystal.brain.inspect'),
-          row('Attach context manually', 'clippy', 'crystal.brain.manual', 'Preview'),
-          row('Configure agent context', 'settings-gear', 'crystal.brain.agents'),
-        ]),
-        group(
-          'Agents',
-          Object.entries(agents).flatMap(([key, agent]) => {
-            const open = row(
-              agent.label,
-              'comment-discussion',
-              'crystal.workspace.' + key,
-              agentState(agent),
-            );
-            open.tooltip =
-              'Local extension state only. Sign-in, sessions and permissions belong to ' + agent.label + '.';
-            return [
-              open,
-              row(
-                key === 'claude' ? 'Claude sessions' : 'Antigravity conversations',
-                'history',
-                'crystal.workspace.' + key + 'Sessions',
-              ),
-            ];
-          }),
-        ),
-        group('Review and run', [
-          row('Source Control', 'source-control', 'workbench.view.scm'),
-          row('Review active file', 'diff', 'crystal.workspace.review', 'Git diff'),
-          row('Preview', 'open-preview', 'crystal.workspace.preview', 'Markdown or web'),
-          row('Terminal', 'terminal', 'workbench.action.terminal.focus'),
-          row('Browser', 'globe', 'crystal.workspace.browser'),
-          row('Open local preview', 'server', 'crystal.workspace.localPreview'),
-        ]),
-        group('Manage', [
-          row('Arrange views', 'layout', 'workbench.action.moveView'),
-          row('Extensions', 'extensions', 'workbench.view.extensions'),
-          row('Usage', 'graph', 'crystal.workspace.usage', usage.summary()),
-          row('Settings', 'settings-gear', 'workbench.action.openSettings'),
-        ]),
+        row('Project Explorer', 'files', 'workbench.view.explorer'),
+        row('Open Folder', 'folder-opened', 'workbench.action.files.openFolder'),
+        row('Create Project', 'new-folder', 'crystal.workspace.createProject'),
+        row('Recent Projects', 'history', 'workbench.action.openRecent'),
+        row('Crystal Brain', 'database', 'crystal.brain.inspect'),
+        row('Browser', 'globe', 'crystal.workspace.browser'),
+        row('Usage', 'graph', 'crystal.workspace.usage', usage.summary()),
+        row('Settings', 'gear', 'workbench.action.openSettings'),
       ];
     },
   };
-  const navigation = window.createTreeView('crystal.workspace', { treeDataProvider: provider });
-  const home = createPage(context, {
-    id: 'crystal.home',
-    title: 'Crystal Home',
-    actions: () => {
-      const clients = Object.entries(agents).map(([key, agent]) => ({
-        key, label: agent.label, status: agentState(agent), installed: !!extensions.getExtension(agent.id),
-        restricted: !!workspace.workspaceFolders?.length && !workspace.isTrusted,
-      }));
-      const command = (id) => () => execute(id);
-      const buttons = new Map([
-        ['openProject', command('workbench.action.files.openFolder')],
-        ['createProject', createProject],
-        ['recent', command('workbench.action.openRecent')],
-        ['brain', () => workspace.workspaceFolders?.length
-          ? navigate('crystal.brain.inspect')
-          : window.showInformationMessage('Open a project to set up Crystal Brain.')],
-        ['context', () => navigate('crystal.contextInspector.focus')],
-        ['browser', command('crystal.workspace.browser')],
-        ['usage', command('crystal.workspace.usage')],
-        ['developer', command('crystal.workspace.developer')],
-        ['trust', command('workbench.trust.manage')],
-      ]);
-      for (const { key, installed, restricted } of clients) {
-        if (restricted) continue;
-        buttons.set(key, installed ? () => openAgent(key, 'editor') : () => findExtension(key));
-        buttons.set(key + 'Sessions', installed
-          ? () => openAgent(key, 'sessions')
-          : command('workbench.extensions.action.installVSIX'));
-      }
-      return { commands: buttons, clients, project: workspace.workspaceFolders?.length ? workspace.name : '' };
+  const sessions = {
+    ...provider,
+    getChildren(item) {
+      if (item) return item.children || [];
+      return [group(workspace.name || 'No workspace open', Object.entries(agents).map(([key, agent]) => {
+        const item = row(agent.label, agent.icon, 'crystal.workspace.' + key + 'Sessions', agentState(agent));
+        item.tooltip = 'Open the official session list. Sign-in and conversation state are reported by the provider.';
+        return item;
+      }))];
     },
-    render: renderHome,
-  });
+  };
+  const navigation = window.createTreeView('crystal.workspace', { treeDataProvider: provider });
+  const conversations = window.createTreeView('crystal.sessions', { treeDataProvider: sessions });
   const viewKey = 'crystal.workspace.navigationVisible';
   own(
     bar,
     changed,
-    navigation,
+    navigation, conversations,
     navigation.onDidChangeVisibility(({ visible }) => {
       if (!switching && state.mode === 'vibe') void context.workspaceState.update(viewKey, visible);
     }),
@@ -168,11 +110,6 @@ function install(context, inspector, usage) {
 
   function refresh() {
     changed.fire();
-    home.update();
-  }
-  async function navigate(command) {
-    if (state.mode !== 'vibe') await switchMode('vibe');
-    return execute(command);
   }
   async function createProject() {
     const [parent] = (await window.showOpenDialog({
@@ -197,7 +134,15 @@ function install(context, inspector, usage) {
   function findExtension(key) {
     return execute('workbench.extensions.search', '@id:' + agents[key].id);
   }
-  register('home', () => home.open());
+  register('home', () => execute('crystal.workspace.focus'));
+  register('createProject', createProject);
+  register('searchConversations', async () => {
+    const selection = await window.showQuickPick(Object.entries(agents).map(([key, agent]) => ({
+      key, label: agent.label, description: agentState(agent),
+    })), { title: 'Search Conversations', placeHolder: 'Choose the official conversation list' });
+    if (selection) await openAgent(selection.key, 'sessions');
+  });
+  require('./review.cjs').install(context);
   require('./browser.cjs').install(context);
   register('newConversation', async () => {
     const selected = await window.showQuickPick(Object.entries(agents).map(([key, agent]) => ({
@@ -259,10 +204,8 @@ function install(context, inspector, usage) {
 
   async function focus(mode) {
     if (mode === 'vibe') {
-      // On the pinned clients Claude contributes a secondary view. Antigravity and
-      // Crystal share the primary sidebar, so opening Antigravity is user-directed.
-      if (workspace.isTrusted && extensions.getExtension(agents.claude.id)) await openAgent('claude');
-      await execute('crystal.workspace.focus');
+      await execute('crystal.review.focus');
+      await execute('crystal.sessions.focus');
     } else {
       await execute('workbench.action.closeAuxiliaryBar');
       await execute('workbench.view.explorer');
@@ -276,7 +219,7 @@ function install(context, inspector, usage) {
       const prior = state.mode;
       if (mode === prior) {
         if (mode === 'vibe') await execute('crystal.workspace.focus');
-        else home.close();
+
         return;
       }
       original = await execute('vscode.getEditorLayout');
@@ -289,7 +232,7 @@ function install(context, inspector, usage) {
       const next = { mode, layouts };
       await context.workspaceState.update(stateKey, next);
       state = next;
-      if (mode === 'developer') home.close();
+
       if (saved && !compatible(original, saved))
         window.setStatusBarMessage('Crystal kept the current editor groups to preserve open work.', 5000);
     } catch {
@@ -309,13 +252,9 @@ function install(context, inspector, usage) {
   const restoreNavigation = state.mode === 'vibe' && context.workspaceState.get(viewKey, true);
   return display(state.mode).then(async () => {
     if (restoreNavigation && state.mode === 'vibe') await execute('crystal.workspace.focus');
-    const hasTabs = window.tabGroups.all.some((group) => group.tabs.length);
-    if (state.mode === 'vibe' && !hasTabs) {
-      if (!previousState) {
-        await execute('workbench.action.closeAuxiliaryBar');
-        await context.workspaceState.update(stateKey, state);
-      }
-      home.open();
+    if (state.mode === 'vibe' && !previousState) {
+      await focus('vibe');
+      await context.workspaceState.update(stateKey, state);
     }
   });
 }

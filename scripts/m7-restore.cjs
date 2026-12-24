@@ -11,11 +11,12 @@ async function verify() {
   const port = Number(process.argv[2]);
   assert.ok(Number.isInteger(port) && port >= 1024 && port <= 65535);
   const { server, hits } = previewServer(port);
+  const native = process.argv.includes('--native');
   await once(server, 'listening');
   const result = { submitted: 0 };
   let app;
   try {
-    const session = await launch({ m7Stage: 'c' });
+    const session = await launch({ m7Stage: native ? 'c-3' : 'c' });
     ({ app } = session);
     const { page } = session;
     result.pid = await app.evaluate(() => process.pid);
@@ -41,7 +42,7 @@ async function verify() {
     'http://127.0.0.1:' + port + '/preview');
     result.preview = loaded && (hits.get('/preview') || 0) > 0;
     if (result.preview) {
-      const images = path.join(lab, 'screens-c');
+      const images = native ? path.resolve('evidence/native-workbench') : path.join(lab, 'screens-c');
       result.sizes = [];
       for (const [width, height] of [[2560, 1600], [1100, 780], [1920, 1080]]) {
         const name = width === 1920 ? 'restored.png' : 'restored-' + width + '.png';
@@ -57,7 +58,8 @@ async function verify() {
     await app?.close();
     server.closeAllConnections();
     await new Promise((resolve) => server.close(resolve));
-    fs.writeFileSync('evidence/m7/restore.json', JSON.stringify(result, null, 2) + '\n');
+    const receipt = native ? 'evidence/native-workbench/restore.json' : 'evidence/m7/restore.json';
+    fs.writeFileSync(receipt, JSON.stringify(result, null, 2) + '\n');
   }
   console.log(result);
 }

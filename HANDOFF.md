@@ -2,6 +2,8 @@
 
 ## Current checkpoint
 
+The follow-on native workbench build is on `native-workbench`. Its tagged portable package and private provisioning workflow are documented in [the native workbench report](NATIVE_WORKBENCH_REPORT.md). Interactive validation is paused at the user's request.
+
 - **Milestone** [Crystal 0.2 Alpha development candidate](M7_REPORT.md), tag `crystal-0.2-alpha-dev-m7` on branch `m7-experience`. M3 automatic context delivery remains experimental. External release is on hold.
 - **Stable baseline** `crystal-0.1-alpha-rc1` stays at 43cf81d on branch `rc1`. The [verified 0.1 Alpha package](release/rc1.json) and its original launch path remain available.
 - **Upstream revision** Code - OSS `1.151.1` at `5333c1dd678257d8b3d71cbd683e0923ad2d3d0d` in `upstream/code-oss`.
