@@ -45,6 +45,7 @@ async function main() {
     if (canonical(process.cwd()) !== root || !['claude', 'antigravity'].includes(agent)) throw Error();
     let params;
     if (mode === 'hook') {
+      if (config.mcpOnly) throw Error();
       let line = '';
       process.stdin.setEncoding('utf8');
       for await (const chunk of process.stdin) {

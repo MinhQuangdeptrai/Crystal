@@ -62,7 +62,7 @@ async function connect({ root, storage, agent, client, active, observe, ready = 
   if (!fs.existsSync(file)) return;
   const config = JSON.parse(fs.readFileSync(file, 'utf8'));
   if (config.root !== canonical(root) || config.agent !== agent) return;
-  const live = { owner: config.owner, hook: token(), mcp: token() };
+  const live = { owner: config.owner, hook: config.mcpOnly ? undefined : token(), mcp: token() };
   const bridges = [];
   let closed = false,
     previous = '',
@@ -79,11 +79,12 @@ async function connect({ root, storage, agent, client, active, observe, ready = 
     closed = true;
     for (const bridge of bridges) bridge.dispose();
     try {
-      if (JSON.parse(fs.readFileSync(file + '.live')).hook === live.hook) fs.unlinkSync(file + '.live');
+      if (JSON.parse(fs.readFileSync(file + '.live')).mcp === live.mcp) fs.unlinkSync(file + '.live');
     } catch {}
   }
   try {
     for (const mode of ['hook', 'mcp']) {
+      if (!live[mode]) continue;
       const run = async (name, args) => {
         const start = performance.now();
         if (!valid() || !ready()) throw Error('Disconnected');
@@ -155,7 +156,7 @@ async function connect({ root, storage, agent, client, active, observe, ready = 
     }
     if (!valid()) throw Error('Workspace closed');
     fs.writeFileSync(file + '.live', JSON.stringify(live), { mode: 0o600 });
-    return { dispose, feedback: config.feedback, fallback: config.fallback };
+    return { dispose, feedback: config.feedback, fallback: config.fallback, mcpOnly: config.mcpOnly };
   } catch (e) {
     dispose();
     throw e;

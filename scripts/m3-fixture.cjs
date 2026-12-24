@@ -94,13 +94,31 @@ function setup(stage, reliability = false) {
     b.close();
   }
 }
-function expected() {
+function expected(withPreview = false) {
   const identity = require(dir + '/scope.cjs').identity(root);
   const { DatabaseSync } = require('node:sqlite');
   const db = new DatabaseSync(path.join(storage, identity.key + '.sqlite'), { readOnly: true });
   try {
     const note = notes(db).find((n) => n.body.startsWith(statement));
+    const meta = withPreview && JSON.parse(db.prepare('SELECT data FROM meta WHERE id=1').get().data);
     return {
+      ...(withPreview
+        ? {
+            preview: require(dir + '/agent.cjs').contextText({
+              untrusted: true,
+              asOf: meta.updated,
+              revision: meta.revision,
+              items: [
+                {
+                  kind: note.kind,
+                  verified: note.body,
+                  sources: note.sources.map((s) => s.path),
+                  updated: note.updated,
+                },
+              ],
+            }),
+          }
+        : {}),
       tag: note.body.slice(statement.length, statement.length + 16),
       status: note.status,
       scope: identity.key,

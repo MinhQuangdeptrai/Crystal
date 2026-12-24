@@ -28,9 +28,9 @@ On M0 Code - OSS, both official extensions activated and made exact one-line fix
 
 ## Next action
 
-Review [M4_PLAN.md](M4_PLAN.md) before starting workspace work. The reliability run consumed 3/3 Claude and 2/3 Antigravity prompts. The spare prompt was unused. No further sends are authorized by this run. Prior M3 receipts and quota are separate. The isolated workbench was closed and its temporary grants and synthetic files removed. Preserve existing user profiles.
+The user authorized M4 after the [explicit integration gate](evidence/m3/explicit.json), now PASS. Two approved Claude prompts were spent. Both returned exact reviewed decisions and filenames. No further sends authorized. The isolated workbench was closed, the grant and synthetic files removed and the original project configuration verified.
 
-Claude returned null twice despite successful stdout with the active value. The downstream cause remains unknown. Use **Crystal Brain → Preview Task Context for Manual Sharing** for either vendor. Review the exact payload, copy only if suitable, and paste in the official composer. The packaged preview and cancellation passed. Clipboard transfer and use after paste remain unverified. Antigravity retrieved both values through MCP with a pre-existing GEMINI.md preserved. Automatic Antigravity delivery remains unverified. The Inspector's M3 counts are historical.
+Use **Read-only MCP only** or **Crystal Brain → Preview Task Context for Manual Sharing**. Review the exact payload, copy only if suitable and paste in the official composer. Clipboard transfer and use after paste passed for Claude. Antigravity retrieved both values through MCP with a pre-existing GEMINI.md preserved. Automatic delivery remains experimental. Do not repeat Claude hook trials. The Inspector's M3 counts are historical.
 
 If T05 is required for advancement, obtain a separate budget for explicit MCP requests to both clients with a fresh random decision before and after restart. Use the real tool receipts, exact answers and provenance. Do not repeat the hook trial without new vendor-side evidence. T15 still requires separate authorized sessions with a user approval and rejection. No Manager or Swarm work.
 

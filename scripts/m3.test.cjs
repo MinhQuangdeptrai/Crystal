@@ -234,6 +234,45 @@ test('real stdio proposal is never trusted without review, unsupported mutations
     await exit;
   }
 });
+test('MCP only registers one read-only tool without hook or rule changes', async (t) => {
+  const s = setup(t);
+  const settings = path.join(s.root, '.claude/settings.local.json');
+  const existing = path.join(s.root, '.mcp.json');
+  fs.mkdirSync(path.dirname(settings));
+  fs.writeFileSync(settings, 'unrelated content');
+  const original = { mcpServers: { existing: { command: 'preserved' } } };
+  fs.writeFileSync(existing, JSON.stringify(original));
+  const options = { root: s.root, storage: s.storage, agent: 'claude', node, mcpOnly: true };
+  configure({ ...options, enable: true });
+  await s.run();
+  const d = descriptor(s.storage, s.root, 'claude');
+  assert.equal(JSON.parse(fs.readFileSync(d + '.live')).hook, undefined);
+  assert.ok(!fs.existsSync(path.join(s.root, '.claude/rules')));
+  const proc = spawn(node, [path.join(dir, 'agent.cjs'), 'mcp', d], { cwd: s.root, windowsHide: true });
+  const exit = once(proc, 'exit');
+  const lines = createInterface({ input: proc.stdout })[Symbol.asyncIterator]();
+  try {
+    for (const [id, method] of [
+      [1, 'initialize'],
+      [2, 'tools/list'],
+    ]) {
+      proc.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params: {} }) + '\n');
+      const response = JSON.parse((await lines.next()).value);
+      if (id === 2)
+        assert.deepEqual(
+          response.result.tools.map((t) => t.name),
+          ['build_task_context'],
+        );
+    }
+  } finally {
+    proc.stdin.end();
+    await s.close();
+    await exit;
+  }
+  configure({ ...options, enable: false });
+  assert.equal(fs.readFileSync(settings, 'utf8'), 'unrelated content');
+  assert.deepEqual(JSON.parse(fs.readFileSync(existing)), original);
+});
 test('explicit configuration, native names, vendor merge and path boundaries', async (t) => {
   const s = setup(t);
   const old = { mcpServers: { original: { command: 'unchanged' } } };

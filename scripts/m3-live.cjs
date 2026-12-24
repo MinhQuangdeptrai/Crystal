@@ -377,7 +377,8 @@ async function main() {
     fs.writeFileSync(out, JSON.stringify(res));
   }
 }
-main().catch((e) => {
+module.exports = { select, get, state, history, clean };
+if (require.main === module) main().catch((e) => {
   console.error(e.name);
   process.exitCode = 1;
 });

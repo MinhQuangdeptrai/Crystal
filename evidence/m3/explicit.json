@@ -1,0 +1,49 @@
+{
+  "mcp": {
+    "phase": "mcp",
+    "scope": "8d2ece5df5528e318a375dbdd969e117f97d0b9122f307a315ff5ae423617e58",
+    "reviewed": true,
+    "fresh": true,
+    "launcherPid": 21360,
+    "submittedAt": 1798113670814,
+    "seen": true,
+    "exact": true,
+    "busy": false,
+    "pending": 0,
+    "events": [
+      {
+        "mode": "mcp",
+        "status": "retrieved",
+        "count": 1,
+        "bytes": 359,
+        "offsetMs": 30068
+      }
+    ],
+    "ok": true,
+    "finishedAt": 1798113706522
+  },
+  "manual": {
+    "phase": "manual",
+    "scope": "8d2ece5df5528e318a375dbdd969e117f97d0b9122f307a315ff5ae423617e58",
+    "reviewed": true,
+    "fresh": true,
+    "launcherPid": 47120,
+    "manualPasteBytes": 502,
+    "submittedAt": 1798113854891,
+    "seen": true,
+    "exact": true,
+    "busy": false,
+    "pending": 0,
+    "events": [],
+    "ok": true,
+    "finishedAt": 1798113863107
+  },
+  "restored": {
+    "unchanged": true,
+    "at": 1798113715146
+  },
+  "cleanup": {
+    "unchanged": true,
+    "at": 1798113873407
+  }
+}

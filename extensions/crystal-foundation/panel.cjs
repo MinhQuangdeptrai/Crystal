@@ -505,14 +505,20 @@ function install(context) {
         'A successful lookup alone does not verify model use in this conversation.';
       const children = [
         item(
-          'Automatic hook',
-          a.connection
+          'Automatic hook · experimental',
+          a.connection && !a.connection.mcpOnly
             ? (agent === 'claude' ? 'UserPromptSubmit' : 'PreInvocation') + ' · registered locally'
             : 'Off',
         ),
         item(
           'Agent-driven MCP',
-          a.connection?.fallback ? 'Advisory rule' : a.connection?.feedback ? 'Configured' : 'Off',
+          a.connection?.mcpOnly
+            ? 'Read-only · explicit request'
+            : a.connection?.fallback
+              ? 'Advisory rule'
+              : a.connection?.feedback
+                ? 'Configured'
+                : 'Off',
         ),
         item('Last lookup', e ? (e.mode === 'hook' ? 'Hook' : 'MCP') + ' · ' + e.status : 'None observed'),
         item('Context prepared', a.result?.items.length ? e.bytes + ' bytes' : 'No current preview'),
@@ -590,20 +596,30 @@ function install(context) {
     if (!choice) return;
     const agent = choice.agent;
     const enable = !fs.existsSync(descriptor(storage, s.folder.uri.fsPath, agent));
-    let fallback = false,
+    let mcpOnly = false,
+      fallback = false,
       feedback = false;
     if (enable) {
       const mode = await ui.showQuickPick(
-        ['Hook only', 'Hook and optional MCP retrieval rule', 'Hook, MCP rule and reviewed proposals'],
+        [
+          'Read-only MCP only',
+          'Experimental hook only',
+          'Experimental hook and MCP rule',
+          'Experimental hook, MCP rule and reviewed proposals',
+        ],
         { title: 'Select integration mode' },
       );
       if (!mode) return;
-      fallback = mode !== 'Hook only';
+      mcpOnly = mode === 'Read-only MCP only';
+      fallback = mode.includes('MCP rule');
       feedback = mode.endsWith('proposals');
     }
     const action = enable ? 'Enable' : 'Disable';
     const detail = enable
-      ? 'Only this trusted folder, including future visits. Project hooks will read the current request locally. Bounded project references may reach the selected provider. ' +
+      ? 'Only this trusted folder, including future visits. Bounded project references may reach the selected provider. ' +
+        (mcpOnly
+          ? 'Adds a read-only workspace MCP server. Leaves hooks and rules untouched. '
+          : 'Experimental project hooks will read the current request locally. Delivery is unverified. ') +
         (fallback
           ? agent === 'claude'
             ? 'Adds workspace MCP and a Claude rule. '
@@ -625,7 +641,7 @@ function install(context) {
     s.agents[agent]?.connection?.dispose();
     s.agents[agent] = {};
     notify();
-    configure({ root: s.folder.uri.fsPath, storage, agent, node, enable, feedback, fallback });
+    configure({ root: s.folder.uri.fsPath, storage, agent, node, enable, feedback, fallback, mcpOnly });
     await bind(s, agent);
     ui.showInformationMessage('Crystal integration updated. Reload this window and review vendor prompts.');
   });

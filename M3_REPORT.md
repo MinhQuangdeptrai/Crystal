@@ -1,8 +1,18 @@
 # Crystal M3 · Vendor context reliability
 
-**Engineering verdict — PARTIAL.** The supported manual path is available. Antigravity used both reviewed values through agent-driven MCP with an existing GEMINI.md. Claude emitted both values through its hook and returned null on both tasks. Automatic use remains unreliable. Keep M4 at [planning and review](M4_PLAN.md).
+**Engineering verdict — PARTIAL.** Automatic hook delivery remains experimental. Further Claude automatic-hook experiments are closed. Prioritize explicit read-only MCP retrieval and manual context attachment. The original results below remain historical.
 
-## Reliability closure · 2026-12-24
+## Explicit retrieval and attachment gate
+
+The new **Read-only MCP only** mode registers one lookup tool without registering a hook, adding a rule or enabling proposals. The packaged picker shows it first. Existing registrations are not silently migrated. Users who want to switch can revoke an old grant and choose this mode through Configure Agent Context.
+
+**Claude Code MCP — PASS.** A fresh official Claude Code session in the packaged app discovered one tool, requested user approval and called `build_task_context`. The read-only server returned one reviewed decision (359 bytes). Claude returned its exact random routing prefix and supporting filename. There was no Crystal hook event. Playwright launcher 21360 started workbench 1536. The workspace configuration and instruction fingerprint matched its starting state after revocation.
+
+**Manual attachment — PASS.** With explicit user consent, Crystal started a fresh workbench (47120/17284) with no grants and a replacement verified value. The native preview matched the independent database record. After Copy context the system clipboard and pasted composer text both matched the complete 502-byte payload. A fresh Claude conversation returned the new value and supporting filename, with zero Crystal calls. The prior preview-only result is superseded for this workflow. Clipboard contents may remain in Windows history.
+
+**Gate PASS, M3 remains PARTIAL.** [Sanitized receipts](evidence/m3/explicit.json). Two approved Claude prompts used, no retries, no Antigravity request. Both tests used a synthetic decision backed by a disposable source in the actual branch-scoped Brain store. The fixture, temporary grant and adapter were removed. Configuration and instruction fingerprints matched after cleanup. No hook experiment ran. T05 across both clients after restart and T15 remain release gates. M4 layout work was authorized with these limits.
+
+## Historical reliability closure · 2026-12-24
 
 [Fresh-session receipts](evidence/m3/reliability.json) · [Focused regression](evidence/m3/reliability-tests.txt) · [Procedure](TEST_PLAN.md#m3-reliability-closure)
 

@@ -71,6 +71,8 @@ The retrieval fixture threshold operationalizes the initial accuracy check. Esta
 
 ## M3 reproducible checks
 
+**Historical procedures only.** The automatic hook experiments are closed. Do not repeat paid trials or treat Inspector entries as proof of delivery. Use the explicit integration gate below for new verification. T05 across both vendors and T15 remain separate release requirements.
+
 Run `node --test --test-timeout=60000 --test-concurrency=1 scripts/m2.test.cjs scripts/m3.test.cjs` and `./scripts/verify-foundation-assets.ps1`. The expected branch-denial diagnostic in the negative test is not a live-model error.
 
 For a newly authorized live run use a private, trusted disposable profile from M1. Stage only the current first-party extension. Apply the isolated environment from `scripts/desktop-environment.ps1` as in M1. Never use a production workspace. Preserve all prior receipts. The scripts do not request models on startup.
@@ -84,9 +86,17 @@ For a newly authorized live run use a private, trusted disposable profile from M
 
 For local checks run `rtk proxy node --test --test-timeout=60000 --test-concurrency=1 scripts/m3.test.cjs`. The historical counts are checked against [archived receipts](evidence/m3/reliability.json). To reproduce the sanitized export from retained private receipts run `rtk proxy node scripts/m3-evidence.cjs --reliability`. This costs no provider calls.
 
-The following describes the completed run. A new run requires new authorization and a fresh isolated fixture with no previous reliability slots. Preserve all old receipts. Never delete reservations to regain quota. Use the M1 desktop environment and stage only Crystal Foundation.
+The following describes the completed run. Keep the experiment closed. Preserve all old receipts. Never delete reservations to regain quota.
 
 1. Close the isolated app. Run `rtk proxy node scripts/m3-reliability.cjs STAGE` once per transition in order. The `blind` transition exclusively creates a synthetic GEMINI.md and a test decision. The `first` transition enables hook-only Claude and modular-rule Antigravity. The `rotation` transition replaces the same decision. Close the app before each transition.
 2. After each of those three transitions use `rtk proxy node scripts/m3-live.cjs STAGE --live`. Use the operator action protocol above under `m3-acceptance/reliability`. Check launcher ancestry, executable, composer and fresh session. Only Claude receives the disabled control. Use one equivalent blinded send per vendor for first and rotation. Save each positive Inspector result as `inspector-STAGE.json` before closing. Do not retry uncertainty.
 3. Correlate the fixture observer's stdout receipts with actual hook lookups and single declarations returned in the same time interval. Correlate Antigravity answers with tool calls. Keep the expected marker out of the test prompt. Require exact current values. Record misses separately.
 4. Transition to `revoke`, then launch `rtk proxy node scripts/m3-live.cjs preview` without live mode. Issue the manual action. For the native dialog run `rtk proxy pwsh -NoProfile -File scripts/m3-preview.ps1 -LauncherPid PID` using the Playwright launcher PID. The check reads only this fixture dialog, compares the synthetic value in memory and cancels. Save the Inspector action result as `inspector-preview.json`. Close and transition to `done`. Verify existing server entries, no remaining grants and unchanged instructions before removing only the synthetic fixture.
+
+## Explicit integration gate
+
+Use the isolated M1 environment, a dedicated `m3-acceptance/explicit` directory and only the user's approved Claude budget. One reservation per path. Never retry an uncertain submission. The actions below use the existing atomic action.json protocol. Commands use `rtk proxy node scripts/m3-explicit.cjs` followed by the stage.
+
+1. With Crystal closed, `prepare` fingerprints existing workspace settings and instructions, seeds a human-reviewed synthetic decision and adds a read-only MCP-only grant. Use `mcp --live` with status, send, check and close. Require a real tool call, current random value and correct supporting filename. Any vendor approval belongs to the user.
+2. Use `detach` to remove the grant, confirm byte equality and replace the verified value. Start `manual --live` in a new process. The preview action opens the local disclosure. Require specific clipboard and provider consent. Let the user approve the native copy action. Send only if the pasted payload equals the reviewed single-record selection. Verify the exact answer and provenance in a fresh session without Crystal calls.
+3. Close before `cleanup`. Verify the original files match and no temporary grant remains. Use `export` for sanitized receipts. These two checks do not discharge cross-vendor T05 or edit authorization T15.

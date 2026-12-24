@@ -41,7 +41,16 @@ function replace(p, prior, next) {
     if (fs.existsSync(tmp)) fs.unlinkSync(tmp);
   }
 }
-function configure({ root, storage, agent, enable, feedback = false, fallback = false, node }) {
+function configure({
+  root,
+  storage,
+  agent,
+  enable,
+  feedback = false,
+  fallback = false,
+  mcpOnly = false,
+  node,
+}) {
   root = canonical(root);
   const file = descriptor(storage, root, agent);
   const claude = agent === 'claude';
@@ -55,7 +64,17 @@ function configure({ root, storage, agent, enable, feedback = false, fallback = 
   if (enable === !!prior) throw Error('Check existing integration before configuring');
   const config = prior
     ? JSON.parse(prior)
-    : { owner: token(), root, agent, feedback, fallback, node, script: path.join(__dirname, 'agent.cjs') };
+    : {
+        owner: token(),
+        root,
+        agent,
+        feedback,
+        fallback,
+        mcpOnly,
+        node,
+        script: path.join(__dirname, 'agent.cjs'),
+      };
+  if (config.mcpOnly && (config.feedback || config.fallback)) throw Error('Invalid MCP-only grant');
   if (enable && !claude && fallback)
     config.rulePath =
       contents(location(root, 'GEMINI.md')) === null ? 'GEMINI.md' : '.agents/rules/crystal-brain.md';
@@ -69,8 +88,7 @@ function configure({ root, storage, agent, enable, feedback = false, fallback = 
   if (enable && !fs.existsSync(config.node)) throw Error('Node executable not found');
   const command = [config.node, config.script, 'hook', file]
     .map((value) => {
-      if (/[^a-zA-Z0-9_: .\\/-]/.test(value))
-        throw Error('Unsupported shell characters in integration path');
+      if (/[^a-zA-Z0-9_: .\\/-]/.test(value)) throw Error('Unsupported shell characters in integration path');
       return '"' + value.replaceAll('\\', '/') + '"';
     })
     .join(' ');
@@ -112,23 +130,24 @@ function configure({ root, storage, agent, enable, feedback = false, fallback = 
     else if (Object.hasOwn(container, label)) throw Error('Customized entry retained. Remove it manually.');
   }
   if (!enable) fs.unlinkSync(file); // revoke before any attempted cleanup
-  json(settings, (data) => {
-    if (claude) {
-      data.hooks ??= {};
-      if (Object.getPrototypeOf(data.hooks) !== Object.prototype) throw Error('Invalid hook settings');
-      const arr = (data.hooks.UserPromptSubmit ??= []);
-      if (!Array.isArray(arr)) throw Error('Unexpected hook format');
-      if (enable) {
-        if (arr.some((r) => eq(r, entry))) throw Error('Duplicate integration hook');
-        arr.push(entry);
-      } else {
-        data.hooks.UserPromptSubmit = arr.filter((r) => !eq(r, entry));
-        if (!data.hooks.UserPromptSubmit.length) delete data.hooks.UserPromptSubmit;
-        if (!Object.keys(data.hooks).length) delete data.hooks;
-      }
-    } else set(data, { PreInvocation: entry.hooks });
-  });
-  if (config.feedback || config.fallback) {
+  if (!config.mcpOnly)
+    json(settings, (data) => {
+      if (claude) {
+        data.hooks ??= {};
+        if (Object.getPrototypeOf(data.hooks) !== Object.prototype) throw Error('Invalid hook settings');
+        const arr = (data.hooks.UserPromptSubmit ??= []);
+        if (!Array.isArray(arr)) throw Error('Unexpected hook format');
+        if (enable) {
+          if (arr.some((r) => eq(r, entry))) throw Error('Duplicate integration hook');
+          arr.push(entry);
+        } else {
+          data.hooks.UserPromptSubmit = arr.filter((r) => !eq(r, entry));
+          if (!data.hooks.UserPromptSubmit.length) delete data.hooks.UserPromptSubmit;
+          if (!Object.keys(data.hooks).length) delete data.hooks;
+        }
+      } else set(data, { PreInvocation: entry.hooks });
+    });
+  if (config.mcpOnly || config.feedback || config.fallback) {
     json(mcp, (data) => {
       const servers = (data.mcpServers ??= {});
       if (Object.getPrototypeOf(servers) !== Object.prototype) throw Error('Invalid MCP settings');
