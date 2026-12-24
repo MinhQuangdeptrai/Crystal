@@ -100,6 +100,7 @@ for (const agent of ['claude', 'antigravity'])
     fs.writeFileSync(settings, JSON.stringify(existing));
     configure(storage, root, agent, true);
     const grant = grantFor(storage, root, agent);
+    assert.equal(grantFor(storage.replace(/^[A-Z]/,x=>x.toLowerCase()),root,agent).key,grant.key);
     assert.throws(() => configure(storage, root, agent, true));
     const web = http.createServer((req, res) => {
       res.setHeader('content-type', 'text/html');
@@ -121,14 +122,16 @@ for (const agent of ['claude', 'antigravity'])
       approve: async () => true,
       allowed: () => grantFor(storage, root, agent).key === grant.key,
     });
+    const client = spawn(grant.launch.command, grant.launch.args, { windowsHide: true, cwd: root });
+    t.after(() => client.kill());
+    await new Promise(resolve=>setTimeout(resolve,700));
+    assert.equal(client.exitCode,null);
     const listener = serve(grant.key, bridge.run, protocol);
     t.after(() => {
       listener.dispose();
       bridge.dispose();
     });
     await once(listener.server, 'listening');
-    const client = spawn(grant.launch.command, grant.launch.args, { windowsHide: true, cwd: root });
-    t.after(() => client.kill());
     const lines = require('node:readline').createInterface({ input: client.stdout });
     let id = 0;
     async function rpc(method, params) {

@@ -17,9 +17,11 @@ function paths(storage, root, agent) {
 function entry(agent, file) {
   const command = path.join(process.env.ProgramFiles || 'C:\\Program Files', 'nodejs', 'node.exe');
   if (!fs.existsSync(command)) throw Error();
-  return { ...(agent === 'claude' ? { type: 'stdio' } : {}), command, args: [__filename, 'stdio', file] };
+  return { ...(agent === 'claude' ? { type: 'stdio' } : {}), command:canonical(command), args: [canonical(__filename), 'stdio', file] };
 }
 function configure(storage, root, agent, enable) {
+  if(enable) fs.mkdirSync(storage,{recursive:true});
+  storage=canonical(storage);
   const { file, settings } = paths(storage, root, agent);
   const prior = contents(file),
     old = contents(settings);
@@ -66,7 +68,7 @@ function grantFor(storage, root, agent) {
     !grant ||
     grant.agent !== agent ||
     grant.root !== root ||
-    JSON.stringify(grant.launch) !== JSON.stringify(entry(agent, file)) ||
+    JSON.stringify(grant.launch) !== JSON.stringify(entry(agent, canonical(file))) ||
     JSON.stringify(grant.launch) !==
       JSON.stringify(JSON.parse(contents(settings))?.mcpServers?.crystal_browser)
   )
@@ -86,7 +88,7 @@ function install(context) {
   status.command = 'crystal.workspace.access';
   let browserGrant = false;
   function display() {
-    status.text = browserGrant ? '$(unlock) Full Access · Browser' : '$(lock) Full Access';
+    status.text = browserGrant ? '$(unlock) Full Access · Browser' : '$(lock) Browser permissions';
     status.tooltip =
       'Provider permission settings and Crystal Browser access. Provider modes are managed by each extension.';
     status.backgroundColor = browserGrant
@@ -119,7 +121,7 @@ function install(context) {
           },
           { label: 'Manage Browser Agents', description: 'Project MCP connections', key: 'manage' },
         ],
-        { title: 'Full Access · Permissions', placeHolder: 'Each agent controls its own permissions' },
+        { title: 'Browser permissions · Agent settings', placeHolder: 'Claude and Antigravity control their own command approvals' },
       );
       if (!choice) return;
       if (choice.key === 'claude')
@@ -175,6 +177,8 @@ function install(context) {
       try {
         grant = grantFor(storage, root, agent);
       } catch {
+        if (fs.existsSync(path.join(storage,'browser-'+hash(root)+'-'+agent+'.json')))
+          window.showWarningMessage(vendors[agent]+' Browser connection mismatch. Review Browser Agents for this folder.');
         continue;
       }
       const bridge = controller({
@@ -275,16 +279,27 @@ if (require.main === module) {
     const storage = path.dirname(file);
     if (paths(storage, root, agent).file !== file) throw Error();
     const grant = grantFor(storage, root, agent);
-    const socket = require('node:net').connect(endpoint(grant.key));
-    socket.once('connect', () => {
-      process.stdin.pipe(socket);
-      socket.pipe(process.stdout);
-    });
-    socket.on('error', () => {
-      process.stderr.write('Open the trusted project in Crystal with Browser Agents enabled.\n');
-      process.exitCode = 1;
-    });
-    socket.once('close', () => process.stdin.pause());
+    // The vendor can start before Foundation. Never replay any MCP input once connected.
+    const deadline = Date.now()+15000;
+    function connect(){
+      let connected=false;
+      const socket = require('node:net').connect(endpoint(grant.key));
+      socket.once('connect', () => {
+        connected=true;
+        process.stdin.pipe(socket);
+        socket.pipe(process.stdout);
+      });
+      socket.once('error', (error) => {
+        if(!connected && ['ENOENT','ECONNREFUSED'].includes(error.code) && Date.now()<deadline){
+          setTimeout(connect,300);
+          return;
+        }
+        process.stderr.write('Open the trusted project in Crystal with Browser Agents enabled.\n');
+        process.exitCode = 1;
+      });
+      socket.once('close', () => {if(connected)process.stdin.pause();});
+    }
+    connect();
   } catch {
     process.stderr.write('Crystal Browser configuration unavailable.\n');
     process.exitCode = 1;

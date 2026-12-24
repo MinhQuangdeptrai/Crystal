@@ -1,4 +1,8 @@
-# Browser Agents · Private c-5
+# Browser Agents · Private c-6
+
+The c-5 desktop screenshot showed a Claude Bash request while its gateway Auto check was unavailable. Claude logged a failed MCP handshake and neither project pipe was listening during inspection. A Windows path case mismatch was reproduced separately. The exact live cause remains unconfirmed.
+
+c-6 canonicalizes launch paths and waits up to 15 seconds for Foundation before forwarding any input. Status now reads Browser permissions when locked, Full Access · Browser only while the Crystal browser grant is active. Both project entries were migrated and validated. All four targeted tests passed with delayed server startup and alternate drive casing. The 2,867 files matched the c-6 inventory, SHA-256 5ed77b0b3d659c2143d3195f505836ac35c8dbf2ec3e6f8ae7fc90eb6e0be82b. Desktop reconnection is unverified.
 
 The Full Access status item sits at priority 98 next to Vibe Mode at 99. It opens a permission menu. Claude Code opens the official initial mode setting for future sessions. Use the vendor prompt's mode selector for the current session. Antigravity opens its settings. Crystal does not override either vendor's approvals, Auto classifier or gateway.
 
