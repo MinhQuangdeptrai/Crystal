@@ -1,0 +1,23 @@
+{
+  "vendor": "claude",
+  "stage": "c",
+  "submitted": true,
+  "exact": true,
+  "pid": 20064,
+  "composerVisible": true,
+  "replyVisible": true,
+  "fixtureUnchanged": true,
+  "preview": true,
+  "capture": {
+    "requested": [
+      1920,
+      1080
+    ],
+    "viewport": {
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5
+    },
+    "image": "live-claude.png"
+  }
+}

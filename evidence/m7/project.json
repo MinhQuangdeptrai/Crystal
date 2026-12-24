@@ -1,0 +1,49 @@
+{
+  "stage": "installed",
+  "packages": [
+    "anthropic.claude-code-2.1.358",
+    "google.google-antigravity-1.14.0"
+  ],
+  "submitted": 0,
+  "trusted": true,
+  "bothInstalled": true,
+  "brain": {
+    "requested": [
+      1100,
+      780
+    ],
+    "viewport": {
+      "width": 1100,
+      "height": 780,
+      "scale": 1.5
+    },
+    "image": "brain.png"
+  },
+  "git": true,
+  "review": {
+    "requested": [
+      1920,
+      1080
+    ],
+    "viewport": {
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5
+    },
+    "image": "diff.png"
+  },
+  "claudeEditor": true,
+  "antigravityView": true,
+  "agentWorkspace": {
+    "requested": [
+      1920,
+      1080
+    ],
+    "viewport": {
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5
+    },
+    "image": "agents.png"
+  }
+}

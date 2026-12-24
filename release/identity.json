@@ -1,8 +1,8 @@
 {
   "productName": "Crystal",
-  "releaseName": "Crystal 0.1 Alpha",
+  "releaseName": "Crystal 0.2 Alpha",
   "tagline": "An IDE that understands your project.",
-  "releaseVersion": "0.1.0-alpha",
+  "releaseVersion": "0.2.0-alpha",
   "workspacePath": "D:\\Crystal",
   "targetPlatform": "win32-x64",
   "executableName": "Crystal.exe",

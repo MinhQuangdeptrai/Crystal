@@ -1,0 +1,34 @@
+✔ cold, warm, offline reconciliation, bounded single edit and rename (3019.0637ms)
+✔ symbol provenance, resolved imports, overview and size bounds (502.5805ms)
+✔ notes persist, require review, expire and retain provenance (1412.9434ms)
+✔ Git branches, detached HEAD, worktrees, independent roots (2625.9327ms)
+✔ ignore, sensitive values, configured patterns, traversal and links (572.4052ms)
+✔ plain folder ignore rules and branch-independent workspace identity (373.4013ms)
+✔ concurrent workers with separate SQLite connections and forced interruption (1824.6173ms)
+✔ two real stdio clients share read-only results through the scoped pipe (716.8528ms)
+✔ sensitive replacement removes previously resolved links and content (1287.5767ms)
+✔ bounded work, byte budgets, resource counters and a busy reader (985.3811ms)
+✔ native adapter contracts, no unrelated prompt logging, bounded verified data, restart, changed evidence (2888.8285ms)
+✔ real stdio proposal is never trusted without review, unsupported mutations rejected (729.2058ms)
+✔ MCP only registers one read-only tool without hook or rule changes (707.6677ms)
+✔ explicit configuration, native names, vendor merge and path boundaries (152.0238ms)
+Crystal Brain operation failed deliver Error undefined undefined     at Brain.guard
+✔ preserve preexisting GEMINI rules and fail closed across branch switch (1324.055ms)
+✔ modular rule collisions and user edits survive grant and revocation (73.2633ms)
+✔ manual preview needs no grants and rechecks evidence before copying (633.8967ms)
+✔ Inspector historical counts agree with the archived blinded receipts (1.7114ms)
+✔ geometry restoration never merges existing groups or recreates closed ones (0.5418ms)
+✔ both workspace surfaces and the explicit attachment command are contributed (0.8695ms)
+✔ the project creator rejects paths and reserved Windows file names (0.6075ms)
+✔ project labels are escaped and Restricted Mode offers Workspace Trust (0.2823ms)
+✔ open local preview accepts only explicit loopback HTTP and HTTPS addresses (0.9868ms)
+✔ usage counts only bounded completed MCP results and filters by scope and window (1.8314ms)
+✔ provider reporting never projects local counts into costs or tokens (13.2089ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13398.5643

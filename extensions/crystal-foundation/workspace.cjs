@@ -106,6 +106,7 @@ function install(context, inspector, usage) {
           row('Preview', 'open-preview', 'crystal.workspace.preview', 'Markdown or web'),
           row('Terminal', 'terminal', 'workbench.action.terminal.focus'),
           row('Browser', 'globe', 'crystal.workspace.browser'),
+          row('Open local preview', 'server', 'crystal.workspace.localPreview'),
         ]),
         group('Manage', [
           row('Arrange views', 'layout', 'workbench.action.moveView'),
@@ -197,7 +198,7 @@ function install(context, inspector, usage) {
     return execute('workbench.extensions.search', '@id:' + agents[key].id);
   }
   register('home', () => home.open());
-  register('browser', () => execute('workbench.action.browser.open', { openToSide: true }));
+  require('./browser.cjs').install(context);
   register('newConversation', async () => {
     const selected = await window.showQuickPick(Object.entries(agents).map(([key, agent]) => ({
       key, label: agent.label, description: agentState(agent),
@@ -237,7 +238,16 @@ function install(context, inspector, usage) {
   register('review', async () => {
     const uri = window.activeTextEditor?.document.uri;
     const git = extensions.getExtension('vscode.git');
-    if (workspace.isTrusted && git && uri?.scheme === 'file') return execute('git.openChange', uri);
+    if (workspace.isTrusted && git && uri?.scheme === 'file') {
+      const api = (await git.activate()).getAPI(1);
+      const repo = api.getRepository(uri);
+      if (repo) {
+        const states = [repo.state.workingTreeChanges, repo.state.indexChanges, repo.state.mergeChanges];
+        if (states.some((items) => items.some((item) => item.uri.toString() === uri.toString()))) {
+          return execute('git.openChange', uri);
+        }
+      }
+    }
     return execute('workbench.view.scm');
   });
   register('preview', async () => {

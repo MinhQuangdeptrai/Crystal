@@ -1,0 +1,48 @@
+{
+  "submitted": 0,
+  "pid": 18956,
+  "claude": true,
+  "antigravity": true,
+  "preview": true,
+  "sizes": [
+    {
+      "requested": [
+        2560,
+        1600
+      ],
+      "viewport": {
+        "width": 2560,
+        "height": 1600,
+        "scale": 1.5
+      },
+      "image": "restored-2560.png",
+      "browserBarVisible": true
+    },
+    {
+      "requested": [
+        1100,
+        780
+      ],
+      "viewport": {
+        "width": 1100,
+        "height": 780,
+        "scale": 1.5
+      },
+      "image": "restored-1100.png",
+      "browserBarVisible": true
+    },
+    {
+      "requested": [
+        1920,
+        1080
+      ],
+      "viewport": {
+        "width": 1920,
+        "height": 1080,
+        "scale": 1.5
+      },
+      "image": "restored.png",
+      "browserBarVisible": true
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "stage": "installed",
+  "localOnly": true,
+  "screenshots": [
+    {
+      "requested": [
+        1920,
+        1080
+      ],
+      "viewport": {
+        "width": 1920,
+        "height": 1080,
+        "scale": 1.5
+      },
+      "image": "browser.png"
+    },
+    {
+      "requested": [
+        1100,
+        780
+      ],
+      "viewport": {
+        "width": 1100,
+        "height": 780,
+        "scale": 1.5
+      },
+      "image": "browser-tools.png"
+    }
+  ],
+  "sandbox": true,
+  "besideHome": true,
+  "navigation": true,
+  "emulation": true,
+  "independentTabs": true,
+  "restoredTabs": true,
+  "developerTools": true,
+  "viewportCapture": true,
+  "connectionError": true
+}

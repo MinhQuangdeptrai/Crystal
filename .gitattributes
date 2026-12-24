@@ -2,3 +2,6 @@
 /release/rc1.json text eol=lf
 /release/rc1.sha256 text eol=lf
 /scripts/rc1-build.cjs text eol=lf
+/release/m7.json text eol=lf
+/release/m7-payload.json text eol=lf
+/release/m7.sha256 text eol=lf

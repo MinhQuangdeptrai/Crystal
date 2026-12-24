@@ -31,6 +31,7 @@
     "commands": [
       { "command": "crystal.workspace.home", "category": "Crystal", "title": "Open Home", "icon": "$(home)" },
       { "command": "crystal.workspace.browser", "category": "Crystal", "title": "Open Browser Beside", "icon": "$(globe)" },
+      { "command": "crystal.workspace.localPreview", "category": "Crystal", "title": "Open Local Preview Beside", "icon": "$(server)" },
       { "command": "crystal.workspace.newConversation", "category": "Crystal", "title": "New Conversation", "icon": "$(add)" },
       { "command": "crystal.workspace.usage", "category": "Crystal", "title": "Open Usage", "icon": "$(graph)" },
       { "command": "crystal.workspace.switch", "category": "Crystal", "title": "Switch Workspace Mode", "icon": "$(arrow-swap)" },
@@ -98,7 +99,9 @@
     ],
     "configurationDefaults": {
       "workbench.startupEditor": "none",
-      "chat.disableAIFeatures": true
+      "chat.disableAIFeatures": true,
+      "workbench.browser.dataStorage": "workspace",
+      "workbench.browser.enableChatTools": false
     },
     "views": {
       "crystal-vibe": [

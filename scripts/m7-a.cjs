@@ -81,7 +81,8 @@ async function main() {
     await second.app.close();
   }
   fs.mkdirSync('evidence/m7', { recursive: true });
-  fs.writeFileSync('evidence/m7/a.json', JSON.stringify(result, null, 2) + '\n');
+  const receipt = stage === 'installed' ? 'installed-home' : 'a';
+  fs.writeFileSync('evidence/m7/' + receipt + '.json', JSON.stringify(result, null, 2) + '\n');
   console.log(result);
 }
 

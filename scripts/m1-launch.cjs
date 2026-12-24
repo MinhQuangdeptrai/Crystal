@@ -6,7 +6,7 @@ const root = path.resolve(__dirname, '../.crystal-local/m1-runtime');
 const fixture = path.join(root, 'fixture');
 const executablePath = path.resolve(root, '../VSCode-win32-x64/Crystal.exe');
 
-async function launch({ disableVendors = false, installed = false } = {}) {
+async function launch({ disableVendors = false, installed = false, m7Stage } = {}) {
   if (path.resolve(process.env.CLAUDE_CONFIG_DIR || '') !== path.join(root, 'claude-config'))
     throw Error('Isolated environment missing');
   for (const p of [
@@ -20,7 +20,10 @@ async function launch({ disableVendors = false, installed = false } = {}) {
   const started = Date.now();
   const env = { ...process.env };
   delete env.ELECTRON_RUN_AS_NODE;
-  const target = installed ? path.resolve(root, '../rc1/installed/Crystal.exe') : executablePath;
+  if (m7Stage && (!/^c(?:-[1-9]\d*)?$/.test(m7Stage) || installed)) throw Error('Unexpected M7 package');
+  const target = m7Stage
+    ? path.resolve(root, '../m7/package-' + m7Stage + '/Crystal.exe')
+    : installed ? path.resolve(root, '../rc1/installed/Crystal.exe') : executablePath;
   const app = await _electron.launch({
     executablePath: target,
     cwd: path.dirname(target),
@@ -39,7 +42,7 @@ async function launch({ disableVendors = false, installed = false } = {}) {
   });
   const page = await app.firstWindow({ timeout: 60000 });
   await page.locator('.monaco-workbench').waitFor({ timeout: 60000 });
-  await page.waitForFunction(() => / - fixture - Crystal$/.test(document.title), null, {
+  await page.waitForFunction(() => / - fixture - Crystal(?: 0\.2 Alpha)?$/.test(document.title), null, {
     timeout: 30000,
   });
   page.setDefaultTimeout(5000);

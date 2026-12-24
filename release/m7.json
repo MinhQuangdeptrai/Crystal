@@ -1,0 +1,21 @@
+{
+  "release": "Crystal 0.2 Alpha",
+  "stage": "c",
+  "platform": "win32-x64",
+  "unsigned": true,
+  "installer": {
+    "file": "Crystal-0.2-Alpha-Windows-x64-User-UNSIGNED.exe",
+    "bytes": 293583218,
+    "sha256": "95700f2fb0617dde3b419ca4ca7e2cb2eb4f9045448e283be11cb78e86071925"
+  },
+  "payload": {
+    "file": "m7-payload.json",
+    "files": 2810,
+    "sha256": "846f6f6b04645cac120eb2d6f340cee537f28d3636eb71257ea3d049ec2dd050",
+    "executable": "39b14a08f09302266335aeec9de64754c48080336b2174a6ddc5e06f90ce1501"
+  },
+  "upstream": "5333c1dd678257d8b3d71cbd683e0923ad2d3d0d",
+  "compiler": "3a34c0beaf8c9c66774c1c1286a504db403e97e1b2fba691b3ba865dbce7edb2",
+  "innoScript": "4856e4f3d35038fe1fd0fcd733c6a896f2a5df3d636211f59cb23e64be3c5fa4",
+  "buildSeconds": 315.971
+}

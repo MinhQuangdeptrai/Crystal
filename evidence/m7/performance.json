@@ -1,0 +1,43 @@
+{
+  "stage": "installed",
+  "limits": {
+    "startupMs": 10000,
+    "peakMiB": 3072,
+    "idleCpuPercent": 10
+  },
+  "runs": [
+    {
+      "startupMs": 3226,
+      "homeMs": 4284,
+      "peakMiB": 1681,
+      "idleMiB": [
+        1667,
+        1667,
+        1667
+      ],
+      "idleCpuPercent": 0.015
+    },
+    {
+      "startupMs": 3211,
+      "homeMs": 4238,
+      "peakMiB": 1668,
+      "idleMiB": [
+        1665,
+        1665,
+        1665
+      ],
+      "idleCpuPercent": 0.014
+    },
+    {
+      "startupMs": 3174,
+      "homeMs": 4204,
+      "peakMiB": 1692,
+      "idleMiB": [
+        1675,
+        1675,
+        1675
+      ],
+      "idleCpuPercent": 0.015
+    }
+  ]
+}

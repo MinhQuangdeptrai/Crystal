@@ -54,7 +54,17 @@ async function test() {
     result.brain = await capture(app, page, 1100, 780, path.join(out, 'brain.png'));
     await command(page, 'Crystal: Vibe Mode');
     await page.locator('.tabs-container .tab').filter({ hasText: 'preview.cjs' }).first().click({ timeout: 8000 });
-    await command(page, 'Crystal: Review Active File');
+    const scm = page.locator('.part.activitybar').getByRole('tab', { name: /Source Control/ }).first();
+    if ((await scm.getAttribute('aria-selected')) !== 'true') await scm.click();
+    const sidebar = page.locator('.part.sidebar');
+    const refresh = sidebar.locator('.codicon-refresh:visible').first();
+    if (await refresh.count()) await refresh.click();
+    result.git = require('node:child_process').execFileSync('git', ['status', '--short', '--', 'preview.cjs'],
+      { cwd: fixture, encoding: 'utf8' }).trim() === 'M preview.cjs';
+    const changedFile = sidebar.getByRole('treeitem', { name: /preview\.cjs/i }).first()
+      .or(sidebar.getByText('preview.cjs', { exact: true }).first()).first();
+    await changedFile.waitFor({ timeout: 14000 });
+    await changedFile.click();
     await page.locator('.monaco-diff-editor:visible').first().waitFor({ timeout: 16000 });
     result.review = await capture(app, page, 1920, 1080, path.join(out, 'diff.png'));
     await command(page, 'Claude Code: Open in Primary Editor');

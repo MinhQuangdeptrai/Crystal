@@ -1,0 +1,12 @@
+{
+  "stage": "remove",
+  "exit": 0,
+  "seconds": 2.77,
+  "protectedStateMatched": true,
+  "targetExists": false,
+  "shortcutExists": false,
+  "registryExists": false,
+  "appPathExists": false,
+  "appClassExists": false,
+  "installerSha256": "95700f2fb0617dde3b419ca4ca7e2cb2eb4f9045448e283be11cb78e86071925"
+}

@@ -2,8 +2,8 @@
 
 ## Current checkpoint
 
-- **Milestone** [Crystal 0.1 Alpha RC1](FINAL_REPORT.md). Feature freeze continues. M3 PARTIAL. Unsigned internal testing only. External release on hold.
-- **Crystal revision** Branch `rc1`, tag `crystal-0.1-alpha-rc1`. Product fd6d97a based on M5 audit cb4f047. [Pinned installer and payload](release/rc1.json).
+- **Milestone** [Crystal 0.2 Alpha development candidate](M7_REPORT.md), tag `crystal-0.2-alpha-dev-m7` on branch `m7-experience`. M3 automatic context delivery remains experimental. External release is on hold.
+- **Stable baseline** `crystal-0.1-alpha-rc1` stays at 43cf81d on branch `rc1`. The [verified 0.1 Alpha package](release/rc1.json) and its original launch path remain available.
 - **Upstream revision** Code - OSS `1.151.1` at `5333c1dd678257d8b3d71cbd683e0923ad2d3d0d` in `upstream/code-oss`.
 - **Completed** M0-01 through M0-08, including T01–T07 on the pinned baseline. See [TASKS.md](TASKS.md) for acceptance evidence.
 - **Completed** M1-01 including real vendor tasks, Claude gateway, shared MCP and session continuity. [M1 verification](M1_REPORT.md)
@@ -28,7 +28,11 @@ On M0 Code - OSS, both official extensions activated and made exact one-line fix
 
 ## Next action
 
-Review [open issues](KNOWN_ISSUES.md) and the [release decision](FINAL_REPORT.md). Keep the freeze. Before external testing, resolve distribution rights, signing and registry policy. Before changing any build input, archive the approved bytes. Use `rtk proxy node scripts/rc1-check.cjs` with the local dist/rc1 bundle for offline receipt and hash verification. Do not ship the first installer. It changed a PATH delimiter during removal. The preflight state was restored and the installer guard is part of the final recipe.
+Review the [M7 scope and remaining gates](M7_REPORT.md). The candidate is staged in `.crystal-local/m7/package-c`, separate from 0.1 Alpha. The unsigned 0.2 setup and manifests are in `dist/m7`. Use the [candidate guide](M7_RELEASE.md) for build and launch instructions. Review signing, third-party rights and registry policy before external distribution.
+
+M7 spent the two approved model requests, one per vendor. The restart checks used no additional requests. Keep the reservation receipts in the ignored M7 audit directory. New turns require a new budget. The temporary M7 installation has been removed. The isolated test profiles remain for evidence.
+
+The stable RC1 artifact remains verifiable with `rtk proxy node scripts/rc1-check.cjs`. Review its [known issues](KNOWN_ISSUES.md) and [release decision](FINAL_REPORT.md) separately.
 
 RC1 spent one approved prompt per vendor. No further requests authorized. Both assertions passed. Claude’s change remains in the disposable rc1-audit fixture. Antigravity restored its original file after the user rejected that edit. Both grants were removed. Recovery repositories and withdrawn setup are in the ignored RC1 lab. Preserve the spent reservations. See [reproduction instructions](BUILD_RC1.md).
 

@@ -1,0 +1,17 @@
+{
+  "stage": "install",
+  "exit": 0,
+  "seconds": 29.41,
+  "protectedStateMatched": true,
+  "targetExists": true,
+  "shortcutExists": true,
+  "registryExists": true,
+  "appPathExists": true,
+  "appClassExists": true,
+  "installerSha256": "95700f2fb0617dde3b419ca4ca7e2cb2eb4f9045448e283be11cb78e86071925",
+  "authenticode": "NotSigned",
+  "version": "0.2.0-alpha",
+  "shortcutTargetMatched": true,
+  "appPathTargetMatched": true,
+  "payloadVerified": true
+}

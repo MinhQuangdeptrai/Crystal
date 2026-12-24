@@ -22,9 +22,9 @@ function profile() {
 }
 
 async function launch(stage, dir, ...args) {
-  assert.match(stage, /^[abc](?:-[1-9]\d*)?$/);
+  assert.match(stage, /^(?:installed|[abc](?:-[1-9]\d*)?)$/);
   assert.equal(path.dirname(dir), lab);
-  const exe = path.join(lab, 'package-' + stage, 'Crystal.exe');
+  const exe = path.join(lab, stage === 'installed' ? stage : 'package-' + stage, 'Crystal.exe');
   const env = { ...process.env, CLAUDE_CONFIG_DIR: path.join(dir, 'agent-config') };
   delete env.ELECTRON_RUN_AS_NODE;
   for (const name of Object.keys(env)) {
@@ -52,9 +52,15 @@ async function command(page, title) {
   await page.locator('.part.activitybar [role=tab]').first().focus();
   await page.keyboard.press('F1');
   const widget = page.locator('.quick-input-widget:visible');
-  await widget.locator('input:visible').fill('>' + title, { timeout: 7000 });
-  await widget.getByRole('option', { name: new RegExp('^' + title.replace(/[.*+?^$${}()|[\]\\]/g, '\\$&')) })
-    .first().click({ timeout: 7000 });
+  const input = widget.locator('input:visible');
+  await input.fill('>' + title, { timeout: 7000 });
+  const selected = widget.getByRole('option', { name: new RegExp('^' + title.replace(/[.*+?^$${}()|[\]\\]/g, '\\$&')) }).first();
+  await selected.waitFor({ timeout: 7000 });
+  if ((await selected.getAttribute('id')) === (await input.getAttribute('aria-activedescendant'))) {
+    await input.press('Enter');
+  } else {
+    await selected.click({ timeout: 7000 });
+  }
 }
 
 function webview(page) {

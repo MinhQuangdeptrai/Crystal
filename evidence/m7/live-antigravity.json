@@ -1,0 +1,23 @@
+{
+  "vendor": "antigravity",
+  "stage": "c",
+  "submitted": true,
+  "exact": true,
+  "pid": 35004,
+  "composerVisible": true,
+  "replyVisible": true,
+  "fixtureUnchanged": true,
+  "preview": false,
+  "capture": {
+    "requested": [
+      1920,
+      1080
+    ],
+    "viewport": {
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5
+    },
+    "image": "live-antigravity.png"
+  }
+}

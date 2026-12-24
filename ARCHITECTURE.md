@@ -1,5 +1,15 @@
 # Crystal architecture
 
+## Crystal 0.2 Alpha experience
+
+Crystal Home and Usage are first-party editor webviews. They render packaged assets with a restrictive Content Security Policy and use fixed, user-initiated actions. The Vibe navigation, Context Inspector and workbench retain native focus, sizing and tab persistence. Fresh profiles open in Vibe. Earlier workspace mode selections still load from the same workspace state. The initial auxiliary bar closes once when empty. Developer Mode remains available from the status bar and command palette. Built-in AI chat is off by default and stays configurable through the upstream setting.
+
+Claude can open in a central editor group using its contributed command. Antigravity remains a native view. Use **View: Move View** for user-controlled placement where the vendor supports it. The fallback uses its contributed sidebar with the editor and browser beside it. Agent authentication, session lists, model execution and edit decisions belong to each extension.
+
+Usage refresh reads the bounded local Brain event log. Only completed MCP results count. Project filters use the selected folder’s canonical Brain scope. A fresh opaque identifier distinguishes a Crystal window from earlier retained events. These metrics describe local delivery and are separate from vendor sessions and billing. See [usage evidence](evidence/m7/B.md).
+
+Crystal opens the upstream Integrated Browser in a native editor group. **Open Local Preview Beside** accepts explicit HTTP or HTTPS loopback addresses from the user. Websites run under the upstream sandbox and site permissions, with workspace browser storage as the default. Agent browser tools in optional built-in chat default to disabled. The stable extension surface does not supply a separately scoped browser session token for the two official vendor clients. Manual browser inspection and reviewed attachment stay available. [Operational scope](M7_REPORT.md) · [Upstream browser documentation](https://code.visualstudio.com/docs/debugtest/integrated-browser)
+
 ## Code - OSS foundation
 
 Crystal targets Windows x64 and uses Microsoft Code - OSS as its editor and workbench. The inherited platform supplies the editor, extension host and API, terminal, Git integration, debugger, language intelligence, and workspace infrastructure. The source submodule is pinned to stable tag `1.151.1`, commit `5333c1dd678257d8b3d71cbd683e0923ad2d3d0d`. See the [M0 audit](M0_REPORT.md) for the distinction between source inspection and runtime evidence. [Upstream release](https://github.com/microsoft/vscode/releases/tag/1.151.1)
@@ -43,7 +53,7 @@ Crystal Manager can track Crystal-owned handoff metadata and display permissions
 
 Index only within trusted workspace roots. Canonicalize paths on access and reject paths that escape those roots, including through junctions and symlinks. Exclude credential files and sensitive paths by default, honor relevant ignore settings, and minimize stored content. Keep logs free of credential values and raw secrets. Show the scope, provenance, and review status of knowledge returned to agents. Apply vendor approval and Crystal trust checks independently.
 
-## Workspaces
+## RC1 workspaces
 
 Crystal Foundation 0.4.0 contributes a **Vibe Workspace** activity bar container, native navigation tree, Context Inspector and status-bar switch. [Workspace implementation](extensions/crystal-foundation/workspace.cjs) uses [Tree Views](https://code.visualstudio.com/api/extension-guides/tree-view) and [built-in commands](https://code.visualstudio.com/api/references/commands). The Inspector shares its provider state with the Explorer Brain view. No duplicate worker, chat client or conversation storage is involved.
 
