@@ -1,5 +1,9 @@
 # Crystal 0.3 Alpha · M10 A–F
 
+## c-21 Explorer placement
+
+Moved the native Explorer container to the secondary sidebar by default. Explicit user placements and reversed sidebar settings can differ. The ARTEX window was updated through Move To > Secondary Side Bar. The packaged check (node scripts/explorer-right.cjs c-21) found demo.js on the right, opened it in the center and retained Chat on the left. Explorer began at x=1145 before restart and x=1148 after restart. Desktop navigation, sidebar audit, all 52 tests and 2,884 file hashes passed. Prior agent and release limitations remain.
+
 ## c-20 composer dismissal
 
 The launch handler closes its own panel only after a successful local handoff. Pending launch locks draft editing. A failed command leaves the composer open. Verified with node scripts/m10-vendors.cjs c-20 --composer using a separate profile and empty drafts. Enter opened Claude Code, then a fresh New chat launched Antigravity by button. Both times the originating tab detached and the official title appeared. No paid prompts. All 52 tests, sidebar audit and 2,884 payload hashes passed. Desktop CLI launch and cross-folder flow were not retested.

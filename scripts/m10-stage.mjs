@@ -56,6 +56,13 @@ const reset = 'this.setInitializationValue(LayoutStateKeys.SIDEBAR_SIZE, Math.mi
 apply(reset,reset.replace('300','264'));
 const menu = '"default": isWeb ? "compact" : "classic"';
 apply(menu,menu.replace('classic','toggle'));
+// Keep the entire native Explorer container together, including contributed views.
+const explorer = 'new SyncDescriptor(ExplorerViewPaneContainer),';
+const start = code.indexOf(explorer);
+const end = '}, 0 /* Sidebar */, { isDefault: true });';
+const stop = code.indexOf(end, start);
+assert.ok(start >= 0 && stop > start && stop - start < 800, 'Expected the pinned Explorer registration');
+apply(code.slice(start,stop + end.length), code.slice(start,stop) + '}, 2 /* AuxiliaryBar */);');
 writeFileSync(target, code);
 product.checksums[bundle] = hash(target, 'base64');
 writeFileSync(join(temp,productFile), JSON.stringify(product,null,'\t')+'\n');

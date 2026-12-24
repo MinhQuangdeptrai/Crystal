@@ -2,6 +2,10 @@
 
 ## Current checkpoint
 
+**c-21**. [Portable executable](.crystal-local/m7/package-c-21/Crystal.exe). Explorer now defaults to the secondary sidebar. Preserve explicit layout customizations. See [verification](M10_REPORT.md).
+
+## Previous c-20 checkpoint
+
 **c-20 · Chat handoff**. [Current executable](.crystal-local/m7/package-c-20/Crystal.exe). Successful local agent launch disposes only the originating New chat panel. Drafts still need manual paste and send. See [checks](M10_REPORT.md).
 
 ## Previous c-19 checkpoint
