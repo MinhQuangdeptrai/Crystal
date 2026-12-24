@@ -1,0 +1,32 @@
+2026-12-24T20:09:40.2414294+07:00
+✔ cold, warm, offline reconciliation, bounded single edit and rename (3120.0812ms)
+✔ symbol provenance, resolved imports, overview and size bounds (517.6484ms)
+✔ notes persist, require review, expire and retain provenance (1515.6789ms)
+✔ Git branches, detached HEAD, worktrees, independent roots (2717.6276ms)
+✔ ignore, sensitive values, configured patterns, traversal and links (587.9976ms)
+✔ plain folder ignore rules and branch-independent workspace identity (383.6654ms)
+✔ concurrent workers with separate SQLite connections and forced interruption (1937.9343ms)
+✔ two real stdio clients share read-only results through the scoped pipe (769.0221ms)
+✔ sensitive replacement removes previously resolved links and content (1289.8087ms)
+✔ bounded work, byte budgets, resource counters and a busy reader (990.4677ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13905.6395
+M2 exit 0
+✔ real stdio proposal is never trusted without review, unsupported mutations rejected (794.4578ms)
+✔ MCP only registers one read-only tool without hook or rule changes (673.9239ms)
+✔ manual preview needs no grants and rechecks evidence before copying (599.0135ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2137.1865
+M3 exit 0

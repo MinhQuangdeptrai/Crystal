@@ -21,8 +21,28 @@ parentPort.on('message', ({ id, op, args }) => {
   try {
     let result;
     if (op === 'deliver') result = require('./delivery.cjs').deliver(brain, args);
-    else if (op === 'query') result = query(brain, args.name, args.params);
-    else if (op === 'path') {
+    else if (op === 'query') {
+      result = query(brain, args.name, args.params);
+      // A delayed watcher must not release reviewed notes through the general read-only tools.
+      const checked = new Map();
+      result.items = result.items.filter((item) => {
+        if (!item.sources) return true;
+        return (
+          item.sources.length > 0 &&
+          item.sources.every(({ path, hash }) => {
+            if (!checked.has(path)) {
+              try {
+                checked.set(path, brain.fingerprint(path));
+              } catch {
+                checked.set(path, null);
+              }
+            }
+            return !!hash && hash === checked.get(path);
+          })
+        );
+      });
+      brain.guard();
+    } else if (op === 'path') {
       brain.guard();
       const file = scope.safeFile(brain.root, args.path, brain.exclude);
       const row = brain.db

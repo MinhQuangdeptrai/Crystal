@@ -1,5 +1,6 @@
 'use strict';
 const net = require('node:net');
+const { indexing } = require('./client.cjs');
 const { tools, validate } = require('./query.cjs');
 const versions = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 const list = Object.entries(tools).map(([name, [description, field]]) => ({
@@ -38,9 +39,7 @@ function session(run, custom) {
       return {
         ...reply,
         result: {
-          protocolVersion: versions.includes(params?.protocolVersion)
-            ? params.protocolVersion
-            : versions[0],
+          protocolVersion: versions.includes(params?.protocolVersion) ? params.protocolVersion : versions[0],
           capabilities: { tools: {} },
           serverInfo: { name: 'crystal-brain', version: '1.0.0' },
         },
@@ -62,12 +61,20 @@ function session(run, custom) {
     try {
       const data = await run(name, args);
       return { ...reply, result: { content: [{ type: 'text', text: JSON.stringify(data) }] } };
-    } catch {
+    } catch (e) {
       return {
         ...reply,
         result: {
           isError: true,
-          content: [{ type: 'text', text: 'Index unavailable. Check trust and refresh Crystal Brain.' }],
+          content: [
+            {
+              type: 'text',
+              text:
+                e?.message === indexing
+                  ? indexing
+                  : 'Index unavailable. Check trust and refresh Crystal Brain.',
+            },
+          ],
         },
       };
     }

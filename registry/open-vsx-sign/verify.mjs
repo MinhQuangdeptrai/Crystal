@@ -1,6 +1,7 @@
 import { createPublicKey, verify as verifySignature } from 'node:crypto';
 import { readFile, stat } from 'node:fs/promises';
 import { createRequire } from 'node:module';
+import { basename, dirname } from 'node:path';
 
 const require = createRequire(import.meta.url);
 const yauzl = require('../../../node_modules.asar/yauzl');
@@ -74,6 +75,15 @@ export async function verify(packagePath, signaturePath) {
       return { code: 'SignatureIsInvalid', didExecute: false };
 
     const target = /<Identity\b[^>]*\bTargetPlatform="([a-z0-9-]{1,40})"/i.exec(xml.toString('utf8'))?.[1];
+    // The pinned gallery downloader names its cache entry after the requested ExtensionKey.
+    // The verification service passes paths only. Bind this entry to the signed package.
+    if (basename(dirname(packagePath)).toLowerCase() === 'cachedextensionvsixs') {
+      const id = (publisher + '.' + name + '-' + version).toLowerCase();
+      const keys = target && target !== 'universal' ? [id + '-' + target] : [id, id + '-universal'];
+      if (!keys.includes(basename(packagePath).toLowerCase())) {
+        return { code: 'Untrusted', didExecute: false };
+      }
+    }
     const path = `/api/${publisher}/${name}/${target && target !== 'universal' ? target + '/' : ''}${encodeURIComponent(version)}`;
     const metadata = JSON.parse(await download(registry + path, 2 * 1024 ** 2));
     const keyUrl = new URL(metadata.files?.publicKey);

@@ -7,7 +7,7 @@ const { agents, connect, descriptor } = require('./brain/integration.cjs');
 const { configure } = require('./brain/configure.cjs');
 const { contextText } = require('./brain/agent.cjs');
 const experiments = require('./brain/m3-results.json');
-const { Client } = require('./brain/client.cjs');
+const { Client, indexing } = require('./brain/client.cjs');
 const { types } = require('./brain/store.cjs');
 const { serve } = require('./brain/mcp.cjs');
 const { allowed } = require('./brain/scope.cjs');
@@ -345,22 +345,31 @@ function install(context) {
     s.results = null;
     notify();
   });
+  function ensureReady(s) {
+    if (!valid(s) || s.cleared || s.error) throw Error('Refresh the index and try again.');
+    if (s.scanning || s.timer) throw Error(indexing);
+  }
   command('search', async (s) => {
+    ensureReady(s);
     const query = await ui.showInputBox({
       title: 'Crystal Brain · Build task context',
       placeHolder: 'Symbol, module or task',
       ignoreFocusOut: true,
     });
     if (!query || !valid(s)) return;
-    s.results = await s.client.call('query', {
+    ensureReady(s);
+    const results = await s.client.call('query', {
       name: 'build_task_context',
       params: { query, budget: 8000 },
     });
+    ensureReady(s);
+    s.results = results;
     notify();
     await vscode.commands.executeCommand('crystal.brain.focus');
     if (!s.results?.items.length) ui.showInformationMessage('No indexed matches.');
   });
   command('manual', async (s) => {
+    ensureReady(s);
     const query = await ui.showInputBox({
       title: 'Manual context · local preview only',
       placeHolder: 'Short task topic without secrets',
@@ -370,7 +379,7 @@ function install(context) {
     notify();
     const current = () => valid(s) && !s.cleared && !s.timer && !s.scanning && !s.error;
     const prepare = async () => {
-      if (!current()) throw Error('Refresh the index and try again.');
+      ensureReady(s);
       const { result, scope } = await s.client.call('deliver', { query });
       if (!current()) throw Error('Index changed. Preview again.');
       return { scope, text: contextText(result) };
@@ -461,8 +470,8 @@ function install(context) {
         storage,
         agent,
         client: s.client,
-        ready: () => !s.scanning && !s.timer && !s.error,
-        active: () => valid(s) && s.agents[agent] === state && !s.cleared,
+        ready: () => !s.scanning && !s.timer,
+        active: () => valid(s) && s.agents[agent] === state && !s.cleared && !s.error,
         observe: ({ event, result, panel }) => {
           if (!valid(s) || s.agents[agent] !== state) return;
           if (panel) {
@@ -667,9 +676,13 @@ function install(context) {
     )
       return;
     const key = crypto.randomBytes(24).toString('hex');
-    const bridge = serve(key, (name, params) => {
-      if (!valid(s) || s.share !== bridge || s.scanning || s.timer || s.cleared) throw Error('Not available');
-      return s.client.call('query', { name, params });
+    const bridge = serve(key, async (name, params) => {
+      if (s.share !== bridge) throw Error('Not available');
+      ensureReady(s);
+      const result = await s.client.call('query', { name, params });
+      if (s.share !== bridge) throw Error('Not available');
+      ensureReady(s);
+      return result;
     });
     bridge.server.on('error', () => {
       s.share = null;

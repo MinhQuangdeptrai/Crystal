@@ -7,6 +7,7 @@ const { list, serve } = require('./mcp.cjs');
 const { validate } = require('./query.cjs');
 const { types } = require('./store.cjs');
 const { prefix } = require('./agent.cjs');
+const { indexing } = require('./client.cjs');
 const agents = ['claude', 'antigravity'];
 const token = () => crypto.randomBytes(24).toString('hex');
 function descriptor(storage, root, agent) {
@@ -87,7 +88,8 @@ async function connect({ root, storage, agent, client, active, observe, ready = 
       if (!live[mode]) continue;
       const run = async (name, args) => {
         const start = performance.now();
-        if (!valid() || !ready()) throw Error('Disconnected');
+        if (!valid()) throw Error('Disconnected');
+        if (!ready()) throw Error(indexing);
         if (name === 'propose_knowledge') {
           if (Date.now() - lastProposal < 5000) throw Error('Proposal rate limit');
           lastProposal = Date.now();
@@ -105,7 +107,8 @@ async function connect({ root, storage, agent, client, active, observe, ready = 
         const event = { agent, mode, at: Date.now(), status: 'unavailable', bytes: 0 };
         try {
           const delivered = await client.call('deliver', { query: args.query, budget: args.budget });
-          if (!valid() || !ready()) throw Error('Disconnected');
+          if (!valid()) throw Error('Disconnected');
+          if (!ready()) throw Error(indexing);
           const { result, scope, stale, excluded } = delivered;
           const ok = result.items.length > 0;
           if (args.turnHash) {

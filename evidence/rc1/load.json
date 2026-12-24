@@ -1,0 +1,32 @@
+{
+  "at": 1798117854557,
+  "count": 12000,
+  "bytes": 10069780,
+  "rounds": [
+    {
+      "scanMs": 10501.9,
+      "maxBusyMs": 2.46,
+      "groups": 8,
+      "warmP95": 27.32,
+      "updateMs": 469.1
+    },
+    {
+      "scanMs": 11516.4,
+      "maxBusyMs": 2.41,
+      "groups": 8,
+      "warmP95": 29.25,
+      "updateMs": 450.6
+    },
+    {
+      "scanMs": 11384.2,
+      "maxBusyMs": 2.24,
+      "groups": 8,
+      "warmP95": 29.48,
+      "updateMs": 445.1
+    }
+  ],
+  "staleWithheld": true,
+  "inFlightDenied": true,
+  "peakMiB": 263,
+  "budgets": true
+}
