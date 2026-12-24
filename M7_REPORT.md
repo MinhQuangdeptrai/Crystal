@@ -1,5 +1,7 @@
 # Crystal 0.2 Alpha · M7 engineering report
 
+**Closure at c-9**. User approved the actual sidebar and closed M7 for private use before M8. Verified 2,869 payload entries. Browser model use, provider metrics and remaining layout coverage stay PARTIAL in the backlog. The historical report below is retained.
+
 **Verdict · PARTIAL.** The Windows development candidate implements Vibe-first onboarding, native agent workspaces, Usage and the Integrated Browser. User-controlled browser tools are available. Browser control through Claude Code or Antigravity, direct provider account metrics and the exact three-region arrangement for every vendor and window size have incomplete coverage. Public distribution remains on hold.
 
 ## Candidate

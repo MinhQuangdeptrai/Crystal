@@ -2,6 +2,8 @@
 
 ## Current checkpoint
 
+M7 c-9 visually approved and closed for private use. Outstanding browser, metrics and layout checks remain PARTIAL. This supersedes earlier pending sign-off notes.
+
 **c-9 · Vibe UI · PARTIAL**. New chat opens a centered project and provider launcher. A nonempty draft is copied only on Copy & open. Paste in the official agent to send. Existing tabs stay open. The empty editor can show the launcher on Vibe entry. The sidebar places search and primary actions above Projects and Recents. More contains Explorer, Browser Agents and native histories. Keep c-6 for the existing browser launchers.
 
 35 regression tests passed. Both browser descriptors validated. Verified 2,869 inventory files, SHA-256 of inventory 22878af6a49e323dd1c48dd3e78cf9c2351394846422aaad5a1429a0b07b7ddd. Headless sidebar-audit.cjs and vibe-preview.cjs verified the packaged components and message dispatch. The preview uses supplied theme tokens and a test bridge. No visible workbench or paid request. Verify actual editor handoff, folder switching and visual approval when permitted.

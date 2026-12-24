@@ -1,5 +1,7 @@
 # Crystal task board
 
+M7 closed for private scope by user approval of c-9. Earlier pending visual approval entries are superseded. Browser agent execution, provider metrics and full layout coverage remain PARTIAL.
+
 **c-9 · PARTIAL** Vibe workspace components verified headlessly. Native desktop review and M7-A user sign-off remain open.
 
 **c-7 · PARTIAL** Auto Edits for CLI launches. Desktop and live model tests pending. No universal approval switch for the two official extension chats.

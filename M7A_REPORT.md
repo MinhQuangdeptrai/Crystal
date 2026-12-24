@@ -1,6 +1,6 @@
 # M7-A · Conversation sidebar
 
-**PARTIAL · Visual approval pending** — Crystal 0.2 Alpha, Foundation 0.6.0. The prior command trees have been removed from Vibe Mode. The single sidebar uses a theme-aware WebviewView, Code OSS Codicons and native pickers. Review, Project Brain, Explorer, Browser, Extensions, Usage and bottom Settings open the existing workbench surfaces.
+**Private milestone closed**. The user visually approved c-9 with real project history. Desktop coverage outside that approval remains PARTIAL. The notes below describe the earlier c-4 checkpoint.
 
 ## Evidence
 
