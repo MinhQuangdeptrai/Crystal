@@ -1,6 +1,6 @@
 # Crystal M1 execution plan
 
-**Status** Ready for review after the M0 compatibility gate. Implementation begins only after review.
+**Status** Branding authorized and built on branch `m1-branding`. See [M1 verification](M1_REPORT.md) for the live results and remaining foundation checks.
 
 **Goal** Produce a reproducible, branded Windows x64 development build of Crystal on the verified Code - OSS 1.151.1 foundation. The Windows executable must be `Crystal.exe` and use application identities and data paths that do not collide with Code - OSS or Microsoft VS Code.
 

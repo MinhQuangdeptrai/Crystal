@@ -11,6 +11,6 @@ git submodule update --init --recursive
 git submodule status
 ```
 
-M0 passed on the pinned Windows x64 baseline. The M1 execution plan is ready for review.
+M0 passed on the pinned Windows x64 baseline. The M1 branding candidate uses the approved Crystal visual identity.
 
-[M0 audit](M0_REPORT.md) · [M1 plan](M1_PLAN.md) · [Architecture](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Test plan](TEST_PLAN.md) · [Task board](TASKS.md) · [Handoff](HANDOFF.md) · [Session prompt](MASTER_PROMPT.md)
+[Brand assets](branding/README.md) · [M1 live verification](M1_REPORT.md) · [M1 plan](M1_PLAN.md) · [M0 audit](M0_REPORT.md) · [Architecture](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Test plan](TEST_PLAN.md) · [Task board](TASKS.md) · [Handoff](HANDOFF.md)

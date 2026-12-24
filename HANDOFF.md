@@ -2,11 +2,11 @@
 
 ## Current checkpoint
 
-- **Milestone** M0 complete. Verdict **GO for M1 review**.
-- **Crystal revision** `m0-final` on `main`. Earlier bootstrap, remediation, desktop, and live audit checkpoints remain tagged.
+- **Milestone** M1 foundation in progress. The Crystal branding candidate has been built and inspected.
+- **Crystal revision** Branch `m1-branding`, based on the `m0-final` checkpoint. The M0 baseline remains on `main`.
 - **Upstream revision** Code - OSS `1.151.1` at `5333c1dd678257d8b3d71cbd683e0923ad2d3d0d` in `upstream/code-oss`.
 - **Completed** M0-01 through M0-08, including T01–T07 on the pinned baseline. See [TASKS.md](TASKS.md) for acceptance evidence.
-- **Pending** Review of the [M1 execution plan](M1_PLAN.md) before implementation.
+- **Pending** Remaining Windows foundation smoke scenarios in [M1 verification](M1_REPORT.md).
 
 ## Decisions and current results
 
@@ -26,4 +26,4 @@ Both official extensions activated and made exact one-line fixture edits. Claude
 
 ## Next action
 
-Review the [M1 execution plan](M1_PLAN.md). Keep the successful Code - OSS baseline intact as a comparison for the future branded build. Start M1 only after review.
+Use the packaged `D:\Crystal\.crystal-local\VSCode-win32-x64\Crystal.exe` and the existing isolated Crystal profile. Enable the requested fixture-only Workspace Trust through the normal workbench UI. Continue the terminal, Git, debugger, and live official-extension smoke tests without rebuilding the candidate. The [branding directory](branding/README.md) maps the assets to the staging worktree. [M1 plan](M1_PLAN.md) · [M1 verification](M1_REPORT.md)

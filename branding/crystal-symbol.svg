@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 544 544" role="img" aria-label="Crystal geometric C">
+  <title>Crystal geometric C</title>
+  <defs>
+    <linearGradient id="mark-indigo" x1="0" y1="0" x2=".94" y2="1">
+      <stop stop-color="#4E43DB"/>
+      <stop offset="1" stop-color="#493AD5"/>
+    </linearGradient>
+    <linearGradient id="mark-violet" x1="0" y1="0" x2="1" y2=".92">
+      <stop stop-color="#935AF0"/>
+      <stop offset="1" stop-color="#864BE7"/>
+    </linearGradient>
+    <linearGradient id="mark-cyan" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#08AFCB"/>
+      <stop offset="1" stop-color="#07B3CD"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(49 16) scale(1.000000000)">
+    <path fill="#4B3ED8" d="M 0,128 223,0 446,128 334.5,192 223,128 111.5,192 V 320 L 223,384 334.5,320 446,384 223,512 0,384 Z"/>
+    <path fill="url(#mark-indigo)" d="M 0,128 111.5,64 223,128 111.5,192 V 320 L 223,384 111.5,448 0,384 Z"/>
+    <path fill="url(#mark-violet)" d="M 111.5,64 223,0 446,128 334.5,192 Z"/>
+    <path fill="url(#mark-cyan)" d="M 111.5,448 334.5,320 446,384 223,512 Z"/>
+  </g>
+</svg>
