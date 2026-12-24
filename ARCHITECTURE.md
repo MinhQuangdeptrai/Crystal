@@ -8,8 +8,9 @@ Crystal targets Windows x64 and uses Microsoft Code - OSS as its editor and work
 
 | Component | Ownership and interfaces | Status |
 | --- | --- | --- |
-| Code - OSS | Workbench, desktop process, extension host, developer tools, workspace trust, and installation CLI | Frozen install, compilation, isolated desktop startup, editor save, and restart verified on the pinned source. |
-| Official Claude Code and Google Antigravity extensions | Vendor lifecycle, configuration, authentication, permissions, and native views. Public commands, workspace context, and MCP are the integration points. | Both activated, performed real edits, called the same MCP probe, and resumed their conversations after a full restart. Claude used the existing configured gateway. |
+| Code - OSS | Workbench, desktop process, extension host, developer tools, workspace trust, and installation CLI | M1 packaged editor, profile, extension registry and native layout verified. Trusted terminal, Source Control and debugger are pending in M1. |
+| Crystal Foundation | A first-party extension activated by `crystal.diagnostics`. Uses stable VS Code APIs to report product, trust, and extension presence and activation. | Packaged command verified in Restricted Mode. Read-only and credential-free. |
+| Official Claude Code and Google Antigravity extensions | Vendor lifecycle, configuration, authentication, permissions, and native views. Public commands, workspace context, and MCP are the integration points. | M0 verified real edits, shared MCP, continuation and the existing Claude gateway. M1 live verification is tracked separately. |
 | Crystal Brain | Local store, incremental indexing, source provenance, context retrieval, and reviewable project knowledge | Proposed |
 | Crystal Manager | Agent selection, session links and labels, permission visibility, and handoff context where vendor APIs expose them | Proposed. Vendor systems remain authoritative for their state and approvals. |
 | Crystal MCP | Shared local entry point to Crystal Brain through documented MCP transports and tool schemas | Proposed. Both extension clients must connect to the same project scope. |
@@ -45,5 +46,9 @@ The **Developer Workspace** preserves the conventional editor, Explorer, Source 
 ## Upstream updates, branding, and distribution
 
 Keep the stable source in the submodule and track Crystal changes in the parent repository as a small, reviewable overlay or patch series. For each upstream update, advance the pin explicitly and rerun build, real-agent, workspace layout, and packaging gates before adoption. Keep existing upstream notices and verify the terms of each candidate extension. Test authorized VSIX installations from verified owners and preserve a route for compatible third-party extensions.
+
+The packaged foundation overlay sets the Open VSX gallery and supplies the verifier required by the pinned extension-management code. The verifier checks signed VSIX bytes against the Open VSX registry's published public key and fails closed for invalid or unavailable verification data. Manual VSIX installation remains upstream-owned. The overlay also stages the built-in Crystal Foundation extension. It touches neither application binaries nor branding assets. [Overlay](scripts/foundation-overlay.mjs) · [Verifier](registry/open-vsx-sign/README.md)
+
+Crystal uses its own default application data, settings and extension directories. M1 acceptance uses explicit disposable profile paths. Crystal-owned data added in M2 should stay behind the first-party extension boundary and obey the workspace trust reported by the workbench. [M2 implementation plan](M2_PLAN.md)
 
 [Release identity](release/identity.json) defines all Crystal names. The Windows build uses upstream `product.nameShort` as the executable basename. During M1, apply Crystal branding at the product configuration boundary. Assign isolated data directories, app IDs, installer IDs, shell associations, and mutexes. During M6, check the packaged executable name, file metadata, installer identity, and release notes together. [Upstream Windows setup tasks](https://github.com/microsoft/vscode/blob/5333c1dd678257d8b3d71cbd683e0923ad2d3d0d/build/gulpfile.vscode.win32.ts) · [Marketplace policy](https://code.visualstudio.com/docs/supporting/faq)

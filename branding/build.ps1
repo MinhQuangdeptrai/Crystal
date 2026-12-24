@@ -124,6 +124,10 @@ try {
         }
     }
     $exit = $LASTEXITCODE
+    if ($exit -eq 0 -and $Mode -in @('package', 'refresh', 'repackage')) {
+        & node (Join-Path $root 'scripts/foundation-overlay.mjs')
+        $exit = $LASTEXITCODE
+    }
     $result = @{ mode = $Mode; seconds = [Math]::Round($timer.Elapsed.TotalSeconds, 2); exitCode = $exit; log = $log }
     $result | ConvertTo-Json -Compress | Tee-Object -Append (Join-Path $artifacts 'build.jsonl')
     if ($exit -ne 0) { throw "M1 $Mode failed. See $log." }

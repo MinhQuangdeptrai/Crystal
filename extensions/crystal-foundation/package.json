@@ -1,0 +1,21 @@
+{
+  "name": "crystal-foundation",
+  "displayName": "Crystal Foundation",
+  "description": "Read-only diagnostics for the Crystal workbench.",
+  "version": "0.1.0",
+  "publisher": "crystal",
+  "license": "MIT",
+  "engines": { "vscode": "^1.151.0" },
+  "main": "./extension.cjs",
+  "activationEvents": ["onCommand:crystal.diagnostics"],
+  "capabilities": { "untrustedWorkspaces": { "supported": true } },
+  "contributes": {
+    "commands": [
+      {
+        "command": "crystal.diagnostics",
+        "title": "Show Diagnostics",
+        "category": "Crystal"
+      }
+    ]
+  }
+}

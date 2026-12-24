@@ -2,17 +2,17 @@
 
 ## Current checkpoint
 
-- **Milestone** M1 foundation in progress. The Crystal branding candidate has been built and inspected.
-- **Crystal revision** Branch `m1-branding`, based on the `m0-final` checkpoint. The M0 baseline remains on `main`.
+- **Milestone** M1 partially verified. The approved Crystal.exe has verified editor, layout, registry, first-party diagnostics and isolated storage behavior.
+- **Crystal revision** Branch `m1-branding`, based on `m0-final`. The evidence checkpoint for the completed M1 checks is `m1-foundation-partial`. The M0 baseline remains on `main`.
 - **Upstream revision** Code - OSS `1.151.1` at `5333c1dd678257d8b3d71cbd683e0923ad2d3d0d` in `upstream/code-oss`.
 - **Completed** M0-01 through M0-08, including T01–T07 on the pinned baseline. See [TASKS.md](TASKS.md) for acceptance evidence.
-- **Pending** Remaining Windows foundation smoke scenarios in [M1 verification](M1_REPORT.md).
+- **Pending** User-operated fixture-only Workspace Trust, integrated terminal, Git/Source Control, debugger, and live vendor tasks, Claude gateway, shared MCP and vendor session continuity. [M1 verification](M1_REPORT.md)
 
 ## Decisions and current results
 
 Track stable upstream with a submodule. Keep Crystal identity and future product changes in the parent repository. Start Project Intelligence with local SQLite and source provenance. Probe shared MCP and supported vendor integration on the pinned executable before committing to orchestration or layout features.
 
-Both official extensions activated and made exact one-line fixture edits. Claude used the existing gateway, and both agents independently invoked the shared MCP probe and returned an exact fixture match. After the old desktop process exited, the new process restored the customized layout, terminal, and both conversations. Both agents returned their original markers from new requests. Source Control reopened the fixture and EditorConfig applied three-space indentation. Claude's prior Auto notice did not recur on the resumed MCP call. Auto remained selected and future classifier billing compatibility and manual approval behavior remain unverified.
+On M0 Code - OSS, both official extensions activated and made exact one-line fixture edits. Claude used the existing gateway, and both agents independently invoked the shared MCP probe. The restarted process restored both original conversations and both agents returned their original markers on new requests. M1 has verified installed vendor versions and the launcher setup. It still needs its own live evidence. Auto billing compatibility and manual approval behavior remain unverified.
 
 | Path | Purpose |
 | --- | --- |
@@ -26,4 +26,8 @@ Both official extensions activated and made exact one-line fixture edits. Claude
 
 ## Next action
 
-Use the packaged `D:\Crystal\.crystal-local\VSCode-win32-x64\Crystal.exe` and the existing isolated Crystal profile. Enable the requested fixture-only Workspace Trust through the normal workbench UI. Continue the terminal, Git, debugger, and live official-extension smoke tests without rebuilding the candidate. The [branding directory](branding/README.md) maps the assets to the staging worktree. [M1 plan](M1_PLAN.md) · [M1 verification](M1_REPORT.md)
+Use the existing packaged `Crystal.exe` and the isolated `.crystal-local/m1-runtime/user-data` profile. The Workspace Trust editor is open for `.crystal-local/m1-runtime/fixture`. The user needs to select **Trust** for exactly that folder. Then open the integrated terminal, inspect the Git diff in Source Control and run **Crystal M1 debugger** with the stop-on-entry fixture.
+
+Once an explicit model budget is available, ask each official extension to make one exact change to its assigned fixture file and invoke the shared `crystal_m1` tool. Verify both on disk, match the returned probe values, and correlate a real Claude request to the existing gateway without recording secrets. Exit Crystal, confirm the old process exits and reopen both sessions by supported UI. If budget allows, ask each to recall its original marker without repeating it. Record the verdict in the [M1 report](M1_REPORT.md) and create the final checkpoint after the remaining gates pass.
+
+Use [M2 plan](M2_PLAN.md) after M1 closes. The Open VSX verifier, first-party extension and gallery configuration can be reapplied to the same approved build with `rtk proxy node scripts/foundation-overlay.mjs`.

@@ -1,0 +1,34 @@
+const vscode = require('vscode');
+
+function extensionStatus(id) {
+  const extension = vscode.extensions.getExtension(id);
+  return extension ? { installed: true, active: extension.isActive } : { installed: false };
+}
+
+function activate(context) {
+  const output = vscode.window.createOutputChannel('Crystal Diagnostics');
+  const command = vscode.commands.registerCommand('crystal.diagnostics', () => {
+    const state = {
+      app: vscode.env.appName,
+      version: vscode.version,
+      uriScheme: vscode.env.uriScheme,
+      workspace: {
+        trusted: vscode.workspace.isTrusted,
+        folderCount: vscode.workspace.workspaceFolders?.length ?? 0,
+      },
+      extensions: {
+        git: extensionStatus('vscode.git'),
+        debugger: extensionStatus('ms-vscode.js-debug'),
+        claude: extensionStatus('anthropic.claude-code'),
+        antigravity: extensionStatus('google.google-antigravity'),
+      },
+    };
+    output.clear();
+    output.appendLine(JSON.stringify(state, null, 2));
+    output.show(true);
+    return state;
+  });
+  context.subscriptions.push(output, command);
+}
+
+module.exports = { activate };

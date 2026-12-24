@@ -1,6 +1,6 @@
 # Crystal task board
 
-The final T01–T07 results are in [Final M0 evidence](evidence/M0_FINAL.md). The M1 plan is ready for review before implementation.
+The final T01–T07 baseline results are in [Final M0 evidence](evidence/M0_FINAL.md). The packaged M1 results and pending trust and live-agent gates are in [M1 report](M1_REPORT.md).
 
 | ID | Priority | Depends on | Status | Acceptance criteria | Required evidence |
 | --- | --- | --- | --- | --- | --- |
@@ -12,8 +12,8 @@ The final T01–T07 results are in [Final M0 evidence](evidence/M0_FINAL.md). Th
 | M0-06 | P0 | M0-05 | PASS | Verify both extensions read one local MCP probe and test the documented Claude gateway path with the existing settings and credential mechanism. | Verified the existing gateway and recorded exact tool results from both actual clients against the same persistent record. |
 | M0-07 | P0 | M0-05 | PASS | Verify supported view placement, scope of session and context actions, permission visibility, and orchestration limits. | T06 and T07 verified native view placement and restoration, session controls, and visible vendor permissions within the M0 scope. |
 | M0-08 | P0 | M0-01, M0-04 | PASS | Complete all requested documentation and create the bootstrap/audit checkpoint. | Documentation, M0 verdict, task board, reproducible evidence, and Git checkpoint. |
-| M1-01 | P0 | Cleared M0 | PARTIAL | Build the isolated Crystal Windows x64 foundation using the release identity and smoke inherited IDE features. | Branded x64 package and live Welcome and About passed. See [M1 evidence](M1_REPORT.md) for the remaining fixture checks. |
-| M2-01 | P0 | M1-01 | NOT VERIFIED | Implement Crystal Brain's local store, incremental index, retrieval, provenance, staleness and recovery. | T08–T14 and T16, fixture outputs and resource data. |
+| M1-01 | P0 | Cleared M0 | PARTIAL | Verify the packaged Windows x64 foundation. | Editor, isolation, diagnostics, Open VSX lifecycle, layout and native assets verified. Trusted IDE functions, live agents, gateway, MCP and agent continuity are open. [M1 report](M1_REPORT.md) |
+| M2-01 | P0 | M1-01 | PLANNED | Implement Crystal Brain's local store, incremental index, retrieval, provenance, staleness and recovery. | T08–T14 and T16, fixture outputs and resource data. [M2 plan](M2_PLAN.md) |
 | M3-01 | P0 | M2-01, M0-06, M0-07 | NOT VERIFIED | Connect both official extensions to Crystal MCP and present supported orchestration and visibility in Crystal Manager. | T03–T05, T07, and T15 on the Crystal build. |
 | M4-01 | P1 | M1-01, M3-01 | NOT VERIFIED | Deliver Vibe Workspace, Developer Workspace, and a working layout switch. | T06 and T15 on the candidate. |
 | M5-01 | P0 | M2-01, M3-01, M4-01 | NOT VERIFIED | Freeze features and clear the full candidate integration matrix. | All applicable test rows, regression results, risks, and release-candidate checkpoint. |

@@ -1,6 +1,6 @@
 # Crystal M1 branding and foundation
 
-**Verdict** Branding build verified. Foundation smoke remains open.
+**Verdict** PARTIAL. The approved Windows executable, editor, registry, first-party diagnostics, independent storage, native layout restoration, and checked native dependencies are verified. The remaining trusted-workspace and live vendor gates are open.
 
 ## Approved identity
 
@@ -16,7 +16,24 @@ The three attached reference compositions were treated as visual assets. The sup
 | Welcome screen | PASS | The corrected header displays the entire stacked logo and tagline. The host's walkthrough says “Get started with Crystal.” [Live screenshot](evidence/m1/welcome.jpg) |
 | Installer | PASS | Built the user setup and opened the real wizard. It showed the horizontal logo, the C window icon, and Crystal 0.1 Alpha. Preview exited before installation. [Installer screenshot](evidence/m1/installer-welcome.jpg) |
 | Taskbar | PARTIAL | The running Windows package reports AppUserModelID `CrystalIDE.Crystal` and embeds the approved native icon. The shell's taskbar surface was unavailable to the window capture tool, so direct taskbar appearance remains unverified. |
-| Foundation smoke | PARTIAL | Crystal's CLI installed and listed Claude Code 2.1.358, Antigravity 1.14.0, and EditorConfig 0.18.2 from the authorized cache. A UI save added the expected comment to the disposable source, and its status bar showed the fixture's three-space EditorConfig rule. The new isolated workbench requires user approval of Workspace Trust for live Git, terminal, debugger, and official-agent operation. |
+| Foundation smoke | PARTIAL | Crystal's CLI installed Claude Code 2.1.358, Antigravity 1.14.0, and EditorConfig 0.18.2 from the authorized cache. The editor saved a disposable fixture and applied its three-space EditorConfig rule. See the gate below for the current test coverage. |
+
+## Final foundation gate
+
+| # | Requirement | Status | Evidence |
+| --- | --- | --- | --- |
+| 1 | Workspace Trust | BLOCKED | Opened the supported Workspace Trust editor for the isolated `m1-runtime/fixture`. The UI still reported Restricted Mode. The user must grant trust to the fixture folder when present. |
+| 2 | Editor, terminal, Git, Source Control and debugger | PARTIAL | The packaged editor saved the exact text in a second disposable file. External Git located the primary fixture repository and its known edits. Packaged integrated terminal, Git/Source Control operations and a debugger breakpoint remain pending trust. |
+| 3 | Official Claude Code and Antigravity tasks | BLOCKED | Verified installed versions in the packaged profile. The prior M0 run used Code - OSS. M1 needs live extension requests after trust and provider budget approval. |
+| 4 | Existing Claude gateway and shared MCP | BLOCKED | The launch environment matches the pre-existing gateway configuration and selects the isolated Claude config. Both fixture MCP descriptors exist. No M1 live model or MCP invocation was sent. |
+| 5 | Sessions across restart | PARTIAL | The diagnostics profile restarted in a new process, restoring the open file, split editor groups, and secondary sidebar. Vendor session persistence must be checked on M1 after both real requests. |
+| 6 | Live Open VSX | PASS | Searched by exact extension ID in Crystal. The packaged CLI installed DavidAnson markdownlint 0.63.1 directly from the registry with signature verification successful. Opening Markdown activated the extension and emitted MD001. Uninstallation removed the package from the isolated profiles and the warning disappeared after restart. |
+| 7 | Isolated data, settings, extensions and identifiers | PASS | A clean default Crystal launch created `%APPDATA%/Crystal/User` and `~/.crystal/extensions`, with installed VS Code settings hash unchanged. Separate test profiles held different settings and extension inventories. App ID, URI scheme, mutex and installer IDs differ from upstream. |
+| 8 | Minimum first-party extension | PASS | `Crystal: Show Diagnostics` ran in the packaged extension host under Restricted Mode. The actual Output channel reported product, API version, URI scheme, workspace trust and extension presence. [Integration boundary](extensions/crystal-foundation/README.md) |
+| 9 | Supported native layout | PASS | Toggled the secondary sidebar, split an open editor and restored both groups and the secondary sidebar in a new Crystal process. Vendor-specific session/view restoration is covered by row 5. |
+| 10 | Notices and signed native files | PASS | Upstream license and notices match the pinned checkout byte-for-byte. ConPTY, OpenConsole and VC runtime match their original files and have valid Authenticode. The unchanged upstream Inno updater is unsigned. [Reproducible asset check](scripts/verify-foundation-assets.ps1) |
+
+The initial direct registry installation returned “Signature verification was not executed.” The packaged workbench lacked the verifier it imports dynamically. The foundation overlay adds the Open VSX gallery and a verifier scoped to the published Open VSX signature and key format. Repeating the same install succeeded with `Success` and `Executed: true`. A separate test rejected an incorrect signature. The existing EXE, approved assets, native dependencies and installer were reused. [Open VSX CLI verification](https://github.com/eclipse-openvsx/openvsx/blob/main/cli/README.md) · [Foundation overlay](scripts/foundation-overlay.mjs) · [Sanitized observations](evidence/m1/foundation.md)
 
 ## Build and isolation
 
