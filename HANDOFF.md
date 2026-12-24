@@ -2,6 +2,17 @@
 
 ## Current checkpoint
 
+**c-24 · Crystal 0.3 Alpha · Custom Providers, private Windows x64**
+Launch [Crystal.exe](.crystal-local/m7/package-c-24/Crystal.exe) at `D:\Crystal\.crystal-local\m7\package-c-24\Crystal.exe`. The [portable ZIP](dist/Crystal-0.3-Alpha-c-24-win32-x64-private.zip) is `D:\Crystal\dist\Crystal-0.3-Alpha-c-24-win32-x64-private.zip`. Extract the whole folder. Previous builds are preserved.
+
+Open one trusted local folder. Choose New chat → Custom Provider · Jcode → Open chat. Use Providers to save a profile in Crystal, or use the existing Vilao environment entry. Select a model and send. History is scoped to this project. Open Snapshots to review and restore edits.
+
+Verified on this PC with live Vilao deepseek-v4.1-flash through the pinned Jcode v1.11.7 harness. Connection discovery, streaming, tool events, read and edit, the approved PowerShell command, Arduino Uno compilation, native diff, byte-identical rollback, recovery after full desktop restarts and in-stream cancellation passed. The final suite passed 58/58 in each run. The staged inventory verified 3,466 files plus 10 workbench checksums. The ZIP verified 3,473 entries. See [engineering report](JCODE_REPORT.md), [machine receipt](evidence/jcode/acceptance.json) and [desktop checks including failures](evidence/jcode/desktop.jsonl).
+
+Keep private. The Windows build is unsigned and public redistribution review remains open. Initial c-22 path failure and c-23/c-24 ignored project and Git environment failures are documented. Use a separate Git fixture and a clean launcher environment. The desktop diff check now waits for the actual lines. Do not replay paid tests automatically. No hardware upload, live image test, induced rate limit or new paid Claude or Antigravity test. Browser and Brain were exercised offline. The real key came from the user environment. The masked key entry and SecretStorage path have deterministic tests only. History is local plaintext. File writes are scoped to existing eligible files. Use a new chat for another model.
+
+## Previous c-21 checkpoint
+
 **c-21**. [Portable executable](.crystal-local/m7/package-c-21/Crystal.exe). Explorer now defaults to the secondary sidebar. Preserve explicit layout customizations. See [verification](M10_REPORT.md).
 
 ## Previous c-20 checkpoint

@@ -16,7 +16,7 @@ const load = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const save = (file, data) => {
   if (process.env.VILAO_API_KEY && data.includes(process.env.VILAO_API_KEY))
     throw Error('Credential in evidence');
-  fs.writeFileSync(path.join(out, file), data.replaceAll('\r\n', '\n').trimEnd() + '\n');
+  fs.writeFileSync(path.join(out, file), data.replaceAll('\r\n', '\n').replace(/[ \t]+$/gm, '').trimEnd() + '\n');
 };
 fs.mkdirSync(out, { recursive: true });
 const verified = JSON.parse(load('verified.json')),

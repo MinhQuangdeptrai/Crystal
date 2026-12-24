@@ -1,0 +1,18 @@
+connected session_sloth_1798134555179_935be6eb6cbe4e4a 0
+{
+  status: 'Complete',
+  chunks: 1,
+  match: true,
+  usage: { type: 'token_usage', input: 423, output: 21 },
+  reason: 5,
+  cancel: false
+}
+connected session_sloth_1798134555179_935be6eb6cbe4e4a 2
+{
+  status: 'Cancelled',
+  chunks: 0,
+  match: false,
+  usage: undefined,
+  reason: 3,
+  cancel: true
+}
