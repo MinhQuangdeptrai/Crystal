@@ -11,7 +11,7 @@ const dir = path.resolve(__dirname, '../extensions/crystal-foundation/brain');
 const { Client } = require(dir + '/client.cjs');
 const { configure } = require(dir + '/configure.cjs');
 const { descriptor, connect, agents } = require(dir + '/integration.cjs');
-const { input } = require(dir + '/agent.cjs');
+const { input, contextText, prefix } = require(dir + '/agent.cjs');
 const { randomUUID } = require('node:crypto');
 const node = process.env.ELECTRON_RUN_AS_NODE
   ? path.join(process.env.ProgramFiles, 'nodejs/node.exe')
@@ -142,6 +142,9 @@ test('native adapter contracts, no unrelated prompt logging, bounded verified da
   const reviewed = await s.write({ action: 'verify', id });
   assert.equal(reviewed.meta.updated, state.meta.updated);
   const claude = await s.call('claude', 'Invoice label ONLY_LOCAL_PROMPT');
+  assert.deepEqual(Object.keys(claude), ['hookSpecificOutput']);
+  assert.deepEqual(Object.keys(claude.hookSpecificOutput).sort(), ['additionalContext', 'hookEventName']);
+  assert.equal(claude.hookSpecificOutput.hookEventName, 'UserPromptSubmit');
   assert.ok(claude.hookSpecificOutput.additionalContext.includes(marker));
   const agy = await s.call('antigravity', undefined, s.root, 'same');
   assert.ok(agy.injectSteps[0].systemMessage.systemMessage.includes(marker));
@@ -160,6 +163,16 @@ test('native adapter contracts, no unrelated prompt logging, bounded verified da
   await s.write({ ...create, id, action: 'update', body: 'Invoice tag ' + next });
   const changed = await s.write({ action: 'verify', id });
   assert.equal(changed.meta.parsed, 0);
+  const updated = (await s.call('claude', 'Invoice label ONLY_LOCAL_PROMPT')).hookSpecificOutput;
+  const manual = await s.client.call('deliver', { query: 'Invoice label ONLY_LOCAL_PROMPT' });
+  assert.equal(updated.hookEventName, 'UserPromptSubmit');
+  assert.equal(updated.additionalContext, contextText(manual.result));
+  assert.equal(
+    JSON.parse(updated.additionalContext.slice(prefix.length)).items[0].verified,
+    'Invoice tag ' + next,
+  );
+  assert.ok(!updated.additionalContext.includes(marker));
+  assert.ok(Buffer.byteLength(updated.additionalContext) <= 4096);
   assert.ok(JSON.stringify(await s.call('antigravity', undefined, s.root, 'repeat')).includes(next));
   await s.write({ ...create, id, action: 'update', body: 'Invoice tag changed ' + next });
   await s.write({ action: 'verify', id });
@@ -234,11 +247,7 @@ test('explicit configuration, native names, vendor merge and path boundaries', a
   s.grant('claude', false);
   assert.deepEqual(JSON.parse(fs.readFileSync(p)), old);
   assert.ok(!fs.existsSync(descriptor(s.storage, s.root, 'claude')));
-  fs.symlinkSync(
-    s.storage,
-    path.join(s.root, '.agents'),
-    process.platform === 'win32' ? 'junction' : 'dir',
-  );
+  fs.symlinkSync(s.storage, path.join(s.root, '.agents'), process.platform === 'win32' ? 'junction' : 'dir');
   assert.throws(() => s.grant('antigravity'));
   assert.equal(
     input(
@@ -273,4 +282,66 @@ test('preserve preexisting GEMINI rules and fail closed across branch switch', a
   s.grant('antigravity', false);
   assert.ok(!fs.existsSync(managed));
   assert.equal(fs.readFileSync(existing, 'utf8'), 'Existing project rules');
+});
+
+test('modular rule collisions and user edits survive grant and revocation', (t) => {
+  const s = setup(t);
+  const existing = path.join(s.root, 'GEMINI.md');
+  const managed = path.join(s.root, '.agents/rules/crystal-brain.md');
+  const bytes = Buffer.from('\uFEFF# Local rules\r\nKeep existing instructions.\r\n');
+  fs.writeFileSync(existing, bytes);
+  fs.mkdirSync(path.dirname(managed), { recursive: true });
+  fs.writeFileSync(managed, 'user rule');
+  assert.throws(() => s.grant('antigravity'), /Existing Crystal rule/);
+  assert.equal(fs.readFileSync(managed, 'utf8'), 'user rule');
+  assert.ok(!fs.existsSync(path.join(s.root, '.agents/hooks.json')));
+  fs.unlinkSync(managed);
+  s.grant('antigravity');
+  fs.appendFileSync(managed, 'User amendment');
+  s.grant('antigravity', false);
+  assert.ok(fs.readFileSync(managed, 'utf8').endsWith('User amendment'));
+  assert.deepEqual(fs.readFileSync(existing), bytes);
+});
+
+test('manual preview needs no grants and rechecks evidence before copying', async (t) => {
+  const s = setup(t);
+  await s.run();
+  const state = await s.write({
+    action: 'create',
+    kind: 'decision',
+    paths: ['invoice.ts'],
+    body: 'Invoice uses ALPHA',
+  });
+  await s.write({ action: 'verify', id: state.notes[0].id });
+  const preview = async () => contextText((await s.client.call('deliver', { query: 'invoice' })).result);
+  const before = await preview();
+  assert.ok(before.includes('ALPHA'));
+  assert.equal(await preview(), before);
+  fs.writeFileSync(s.file, 'export const invoice = 1');
+  assert.equal(await preview(), undefined);
+  assert.equal(contextText({ items: [{ verified: '字'.repeat(1600) }] }), undefined);
+  assert.deepEqual(s.events, []);
+});
+
+test('Inspector historical counts agree with the archived blinded receipts', () => {
+  const report = require('../evidence/m3/reliability.json');
+  const summary = require(dir + '/m3-results.json');
+  for (const agent of agents) {
+    const trial = summary[agent];
+    const rows = report.records.filter((r) => r.agent === agent && ['first', 'rotation'].includes(r.stage));
+    assert.equal(rows.length, trial.trials);
+    assert.equal(new Set(rows.map((r) => r.launcherPid)).size, 2);
+    for (const row of rows) {
+      assert.equal(row.fresh, true);
+      assert.equal(row.declarations, 1);
+      assert.ok(row.events.some((e) => e.mode === trial.mode && e.status === 'retrieved' && e.count > 0));
+      if (trial.mode === 'hook') {
+        assert.equal(row.stdout.exit, 0);
+        assert.ok(row.stdout.flushed && row.stdout.eventValid && row.stdout.currentValue);
+        assert.ok(row.stdout.offsetMs < row.elapsedMs);
+      }
+      assert.equal(row.verifiedUse, row.answer === 'exact' && row.answerHasCurrentValue);
+    }
+    assert.equal(rows.filter((r) => r.verifiedUse).length, trial.exact);
+  }
 });

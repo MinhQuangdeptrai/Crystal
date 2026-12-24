@@ -14,7 +14,7 @@ const run = path.join(profile, 'm3-acceptance');
 const source = 'packing.cjs';
 const contents = 'exports.formatParcel = (tag, id) => tag + ":" + id;\n';
 const statement = 'The reviewed warehouse dispatch parcel routing prefix is ';
-function setup(stage) {
+function setup(stage, reliability = false) {
   const home = path.join(root, source);
   fs.mkdirSync(run, { recursive: true });
   const options = { storage, root, trusted: true };
@@ -28,15 +28,15 @@ function setup(stage) {
     fs.readFileSync(home, 'utf8') !== (stage === 'cleanup' ? contents + '// format revised\n' : contents)
   )
     throw Error('Unexpected fixture');
-  if (stage === 'enabled' || stage === 'cleanup') {
+  if (stage === 'enabled' || (stage === 'cleanup' && !reliability)) {
     for (const agent of agents)
       configure({
         ...options,
         agent,
         enable: stage === 'enabled',
         node: process.execPath,
-        feedback: true,
-        fallback: true,
+        feedback: !reliability,
+        fallback: !reliability || agent === 'antigravity',
       });
   }
   if (stage === 'stale') fs.appendFileSync(home, '// format revised\n');
@@ -95,26 +95,22 @@ function setup(stage) {
   }
 }
 function expected() {
-  const b = new Brain({ root, storage, trusted: true });
+  const identity = require(dir + '/scope.cjs').identity(root);
+  const { DatabaseSync } = require('node:sqlite');
+  const db = new DatabaseSync(path.join(storage, identity.key + '.sqlite'), { readOnly: true });
   try {
-    const identity = require(dir + '/scope.cjs').identity(root);
-    const { DatabaseSync } = require('node:sqlite');
-    const db = new DatabaseSync(path.join(storage, identity.key + '.sqlite'), { readOnly: true });
-    try {
-      const note = notes(db).find((n) => n.body.startsWith(statement));
-      return {
-        tag: note.body.slice(statement.length, statement.length + 16),
-        status: note.status,
-        scope: identity.key,
-      };
-    } finally {
-      db.close();
-    }
+    const note = notes(db).find((n) => n.body.startsWith(statement));
+    return {
+      tag: note.body.slice(statement.length, statement.length + 16),
+      status: note.status,
+      scope: identity.key,
+      id: note.id,
+    };
   } finally {
-    b.close();
+    db.close();
   }
 }
-module.exports = { run, root, storage, expected, setup };
+module.exports = { run, root, storage, expected, setup, dir };
 if (require.main === module) {
   if (!['control', 'enabled', 'updated', 'stale', 'cleanup'].includes(process.argv[2]))
     throw Error('Choose a fixture stage');

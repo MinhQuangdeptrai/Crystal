@@ -37,6 +37,11 @@
         "icon": "$(search)"
       },
       {
+        "command": "crystal.brain.manual",
+        "category": "Crystal Brain",
+        "title": "Preview Task Context for Manual Sharing"
+      },
+      {
         "command": "crystal.brain.refresh",
         "category": "Crystal Brain",
         "title": "Refresh Project Index",
@@ -93,6 +98,11 @@
           "command": "crystal.brain.memory",
           "when": "view == crystal.brain",
           "group": "navigation@2"
+        },
+        {
+          "command": "crystal.brain.manual",
+          "when": "view == crystal.brain",
+          "group": "brain@0"
         },
         {
           "command": "crystal.brain.rebuild",

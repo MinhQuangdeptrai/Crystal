@@ -69,4 +69,6 @@ A short-lived hook adapter filters event type, working directory, workspace and 
 
 The log retains operation metadata, opaque project scope, status, counts, bytes and service timing. Prompt bodies, raw responses and project text are absent. Inspector details are in memory. Proposal writes require existing evidence, use the agent origin and remain unverified. The service rate limits proposals. Only the local review command can promote them through the UI. Verification rechecks source fingerprints. M2 read-only sharing keeps its original schema.
 
+Manual retrieval uses the same bounded evidence selection without opening a vendor bridge. The user previews the data locally. A copy request triggers a second lookup and requires identical scope and text before writing to the system clipboard. The user controls any subsequent paste. The Inspector separates preparation, the last observed lookup, and unverified session use. The versioned M3 experiment summary is static and checked against archived receipts.
+
 See [operating instructions](extensions/crystal-foundation/BRAIN.md) and [M3 verification](M3_REPORT.md) for client-specific limits.

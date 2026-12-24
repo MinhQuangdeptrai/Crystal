@@ -2,8 +2,8 @@
 
 ## Current checkpoint
 
-- **Milestone** M3 automatic agent integration is PARTIAL. See [M3 report](M3_REPORT.md) and [sanitized evidence](evidence/m3/live.json). M2 local Brain and MCP retrieval remain verified. The approved Crystal.exe has verified Workspace Trust, editor, Git/Source Control, integrated terminal, debugger, layout, registry, first-party diagnostics and isolated storage behavior.
-- **Crystal revision** Branch `m3-integration` from `m2-final`, checkpoint `m3-partial`. Prior branch `m2-brain` from `m1-final`, implementation `0901da6`, verified checkpoint `m2-final`. The final M1 checkpoint is `m1-final`. The earlier `m1-foundation-partial` tag remains historical. The M0 baseline remains on `main`.
+- **Milestone** M3 reliability investigation complete, vendor integration PARTIAL. [Report](M3_REPORT.md) · [New receipts](evidence/m3/reliability.json) · [M4 plan for review](M4_PLAN.md). The existing M1 package has the updated Crystal Foundation extension. The executable and installer were not rebuilt.
+- **Crystal revision** Branch `m3-integration` from `m2-final`, reliability checkpoint `m3-reliability`. The original M3 checkpoint is `m3-partial` at `1841f66`. Prior M2 implementation `0901da6`, verified checkpoint `m2-final`. The final M1 checkpoint is `m1-final`. The M0 baseline remains on `main`.
 - **Upstream revision** Code - OSS `1.151.1` at `5333c1dd678257d8b3d71cbd683e0923ad2d3d0d` in `upstream/code-oss`.
 - **Completed** M0-01 through M0-08, including T01–T07 on the pinned baseline. See [TASKS.md](TASKS.md) for acceptance evidence.
 - **Completed** M1-01 including real vendor tasks, Claude gateway, shared MCP and session continuity. [M1 verification](M1_REPORT.md)
@@ -28,7 +28,11 @@ On M0 Code - OSS, both official extensions activated and made exact one-line fix
 
 ## Next action
 
-Keep M3 open. Claude used the first reviewed value but returned null on the separate context-only task after the decision changed. A previous attempt was interrupted by denial of Bash. Antigravity used the updated record twice via the GEMINI.md MCP fallback. Native PreInvocation support in this extension is unverified. Both excluded stale knowledge. The initial 4+4 and extensions of 1 Claude and 2 Antigravity sends are exhausted. No vendor grants remain in the fixture. Obtain a new budget for blinded paired tasks with the same revised decision, including the existing GEMINI.md case. Recheck T15 separately before the release gate. No Manager or Swarm work. Keep the approved branding and development installer unchanged.
+Review [M4_PLAN.md](M4_PLAN.md) before starting workspace work. The reliability run consumed 3/3 Claude and 2/3 Antigravity prompts. The spare prompt was unused. No further sends are authorized by this run. Prior M3 receipts and quota are separate. The isolated workbench was closed and its temporary grants and synthetic files removed. Preserve existing user profiles.
+
+Claude returned null twice despite successful stdout with the active value. The downstream cause remains unknown. Use **Crystal Brain → Preview Task Context for Manual Sharing** for either vendor. Review the exact payload, copy only if suitable, and paste in the official composer. The packaged preview and cancellation passed. Clipboard transfer and use after paste remain unverified. Antigravity retrieved both values through MCP with a pre-existing GEMINI.md preserved. Automatic Antigravity delivery remains unverified. The Inspector's M3 counts are historical.
+
+If T05 is required for advancement, obtain a separate budget for explicit MCP requests to both clients with a fresh random decision before and after restart. Use the real tool receipts, exact answers and provenance. Do not repeat the hook trial without new vendor-side evidence. T15 still requires separate authorized sessions with a user approval and rejection. No Manager or Swarm work.
 
 M2 used no model turns. The M1 budget is exhausted. Do not submit further agent turns without new authorization. Use the [efficient regression procedure](TEST_PLAN.md) and [sanitized final checks](evidence/m1/checks.json). Playwright returned a launcher PID on Windows. The verifier follows it to the real package and extension host. UI Automation alone left the Claude send button disabled. Playwright text input worked. If a vendor changes its UI, require a unique composer or use manual submission. Taskbar appearance remains unverified.
 

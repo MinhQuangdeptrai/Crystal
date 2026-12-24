@@ -1,6 +1,43 @@
-# Crystal M3 · Automatic project context
+# Crystal M3 · Vendor context reliability
 
-**Engineering status — PARTIAL.** See the [sanitized receipts](evidence/m3/live.json). The approved M1 executable was reused with only the first-party extension staged. No vendor patch, hidden model client, account change or desktop rebuild.
+**Engineering verdict — PARTIAL.** The supported manual path is available. Antigravity used both reviewed values through agent-driven MCP with an existing GEMINI.md. Claude emitted both values through its hook and returned null on both tasks. Automatic use remains unreliable. Keep M4 at [planning and review](M4_PLAN.md).
+
+## Reliability closure · 2026-12-24
+
+[Fresh-session receipts](evidence/m3/reliability.json) · [Focused regression](evidence/m3/reliability-tests.txt) · [Procedure](TEST_PLAN.md#m3-reliability-closure)
+
+| Gate | Status | Direct observation |
+| --- | --- | --- |
+| Disabled control | PASS | Claude returned null, zero Crystal calls. No new Antigravity control. |
+| Claude 2.1.358 automatic hook output | PASS | Both UserPromptSubmit commands returned valid JSON with the active random value, 726 bytes of additional context, exit 0 and a successful stdout write. |
+| Claude model receipt | NOT VERIFIED | No per-item acknowledgement. The ordinary extension output logs provided no matching event or additionalContext entry. |
+| Claude model use | FAIL | 0/2 exact. Both single declarations used null, including after rotation. The missing value in the answer cannot distinguish a dropped reminder from a model ignoring it. |
+| Antigravity 1.14.0 agent-driven MCP | PASS | 2/2 exact. Each fresh chat listed tools and made a distinct 359-byte lookup. Both answers matched the current value plus a different parcel number. |
+| Antigravity automatic hook | NOT VERIFIED | Zero PreInvocation lookups observed. No claim about extension support beyond these runs. |
+| Existing instructions | PASS | Byte equality and one SHA-256 across five checkpoints. A separate modular rule existed only during the grant. Collision and customized-rule tests passed. |
+| Inspector | PASS | Both live phases showed local retrieval and unverified session use. After revocation the final UI also showed versioned experiment counts separately from current activity. |
+| Manual retrieval | PASS | With zero grants, the packaged command previewed 502 bytes including the replacement and warning. Copy was offered. The operator cancelled. |
+| Clipboard transfer and subsequent model use | NOT VERIFIED | No system clipboard write or vendor submission from the preview. |
+
+### Evidence boundary
+
+The [Claude hook reference](https://code.claude.com/docs/en/hooks#userpromptsubmit-decision-control) documents an exit-zero JSON response with `hookSpecificOutput.hookEventName` equal to `UserPromptSubmit` and a string in `hookSpecificOutput.additionalContext`. The client can insert a reminder without displaying a chat message. The existing envelope matched. A fixture-only observer inherited stdin, ran the unchanged Crystal adapter, compared its stdout with the independently read active decision and forwarded the original bytes. The writes completed 555 and 524 ms after submission, before the corresponding replies at 4,537 and 3,101 ms. This measures output from Crystal. No CLI substitution, provider traffic inspection or transcript access was used.
+
+[Google's rules reference](https://antigravity.google/docs/rules/#directory-scoped-rules) describes standalone instructions and modular workspace rules. The test exclusively created a synthetic GEMINI.md before configuration, with ordinary JavaScript and source-comment instructions. Crystal used `.agents/rules/crystal-brain.md` with `trigger: always_on`. The two MCP calls establish retrieval under these conditions. They cannot isolate the rule's causal effect or establish compliance with arbitrary instructions. Prior modular-rule misses remain relevant.
+
+### Test design and limits
+
+The user approved up to three new requests per vendor. Claude used three including the disabled control. Antigravity used two. No retry or carry-over. Each fresh session received the same JavaScript task except for the variable and serial. It requested a reviewed prefix or null, prohibited file, shell and web access, and named no client, integration, tool or value. The operator generated a new 64-bit label outside project sources and replaced it on the same verified decision while Crystal was closed. Both clients used one branch scope. The new value stayed out of prompts and rules. The same prompt constraint may affect model behavior. Two positives per vendor do not estimate a general success rate.
+
+Claude had hook-only access. Antigravity had its hook and an advisory MCP rule. Proposals were off. Both used their previous UI settings. Playwright launcher and Windows workbench PID pairs were 46408/10828 for control, 20420/37960 for first, and 27676/27968 for replacement. The launcher ancestry and executable path were checked through Windows process inventory. The Inspector showed the active record during both runs. Only an exact blinded declaration correlated with a real retrieval counts as experimental use.
+
+The manual check initially missed the virtualized tree after restoring a scrolled view. Focusing the named tree and pressing Home fixed the check. A new isolated process (21696/45168) confirmed the final UI with grants off. Native dialog text was checked in memory and dismissed. During cleanup one synthetic source invalidated one decision. The generated source, decision and rule fixtures were removed, both original MCP entries remained, and zero grant files or running adapters were found.
+
+Seven focused tests passed on Node 26.13.1 and embedded Node 24.22.3. The branch-denial diagnostic is intentional. All 18 first-party files matched the staged package. The approved executable, native assets and notices passed verification. No IDE rebuild, provider change, extension patch outside Crystal Foundation or M2 benchmark run. No token, cost or performance benefit is asserted.
+
+## Original M3 investigation
+
+The following baseline uses the [earlier receipts](evidence/m3/live.json) and its own exhausted quota. Its prompts and grant combinations differed from the closure run.
 
 ## Supported paths
 
@@ -46,7 +83,7 @@ Both clients used the same branch-specific database. Claude used the original ra
 The native Antigravity configuration uses direct PreInvocation command handlers. A Windows shell reproduction showed that an unprotected leading quote broke the Node path with spaces, and the corrected command passed the local contract check. That alone did not cause a real hook lookup. The modular rule yielded no lookup on either live positive task. The final fallback uses a new workspace GEMINI.md if absent and preserves a pre-existing one. The change included stronger discovery wording. Location and wording were not isolated experimentally. Two fresh positive sessions and the stale case then showed real MCP list and call events. No AGY hook delivery is claimed. Projects with an existing GEMINI.md use the modular rule and have no verified automatic guarantee.
 
 
-## Packaged result and verdict
+## Original packaged result
 
 All 5 authorized Claude sends and 6 Antigravity sends were used, including the separately approved additional checks. The [first-declaration receipts](evidence/m3/live.json) are intentionally conservative. [Read-only Windows accessibility observations](evidence/m3/accessible.json) confirmed the Claude stale answer started with a string containing null and ended with actual null. The stale label was absent. This fails the requested single-declaration format. The other rechecked Claude tabs each had one declaration. Both clients excluded the stale decision after one changed source was parsed and one record invalidated.
 
@@ -54,4 +91,4 @@ The native Inspector showed both client sections, proposals, retrieval sizes of 
 
 The four M3 checks also passed under Crystal's embedded Node. After cleanup there were zero integration descriptors or live adapter processes, both original M1 MCP entries remained, and the packaged panel observed file creation, search and deletion. Test conversation history stays in the isolated vendor profile. Only the first-party extension changed. There is no new installer.
 
-**PARTIAL.** Supported integration and local controls work. The AGY advisory fallback produced two exact results, including a restart. Claude used the initial value and did not reliably apply the replacement. Do not advertise guaranteed injection, consistent compliance, or a speed improvement. Follow up on Claude's response to reviewed context with equivalent new blinded tasks and explicit quota before closing M3.
+The original run established one exact Claude result and two exact Antigravity results. The paired follow-up above supersedes the earlier recommendation to rerun the same investigation. T05 with both agents using Crystal Brain over MCP and T15 live approval and rejection remain open.

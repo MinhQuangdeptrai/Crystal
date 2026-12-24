@@ -1,0 +1,4 @@
+{
+  "claude": { "version": "2.1.358", "mode": "hook", "exact": 0, "trials": 2 },
+  "antigravity": { "version": "1.14.0", "mode": "mcp", "exact": 2, "trials": 2 }
+}

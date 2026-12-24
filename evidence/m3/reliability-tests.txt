@@ -1,0 +1,38 @@
+node v26.13.1 --test --test-timeout=60000 --test-concurrency=1 scripts/m3.test.cjs
+2026-12-24T18:50:52.6484966+07:00
+✔ native adapter contracts, no unrelated prompt logging, bounded verified data, restart, changed evidence (3017.1412ms)
+✔ real stdio proposal is never trusted without review, unsupported mutations rejected (714.3579ms)
+✔ explicit configuration, native names, vendor merge and path boundaries (129.041ms)
+Crystal Brain operation failed deliver Error undefined undefined     at Brain.guard
+✔ preserve preexisting GEMINI rules and fail closed across branch switch (1314.6312ms)
+✔ modular rule collisions and user edits survive grant and revocation (70.571ms)
+✔ manual preview needs no grants and rechecks evidence before copying (667.189ms)
+✔ Inspector historical counts agree with the archived blinded receipts (0.7559ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5981.2936
+exit 0
+Crystal embedded Node v24.22.3 --test --test-timeout=60000 --test-concurrency=1 scripts/m3.test.cjs
+2026-12-24T18:50:58.7178381+07:00
+✔ native adapter contracts, no unrelated prompt logging, bounded verified data, restart, changed evidence (3030.0124ms)
+✔ real stdio proposal is never trusted without review, unsupported mutations rejected (746.428ms)
+✔ explicit configuration, native names, vendor merge and path boundaries (147.1534ms)
+Crystal Brain operation failed deliver Error undefined undefined     at Brain.guard
+✔ preserve preexisting GEMINI rules and fail closed across branch switch (1370.6577ms)
+✔ modular rule collisions and user edits survive grant and revocation (87.3875ms)
+✔ manual preview needs no grants and rechecks evidence before copying (643.9897ms)
+✔ Inspector historical counts agree with the archived blinded receipts (0.6691ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6113.8259
+exit 0

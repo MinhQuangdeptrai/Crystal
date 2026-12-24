@@ -5,6 +5,8 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const { agents, connect, descriptor } = require('./brain/integration.cjs');
 const { configure } = require('./brain/configure.cjs');
+const { contextText } = require('./brain/agent.cjs');
+const experiments = require('./brain/m3-results.json');
 const { Client } = require('./brain/client.cjs');
 const { types } = require('./brain/store.cjs');
 const { serve } = require('./brain/mcp.cjs');
@@ -122,6 +124,7 @@ function install(context) {
   const notify = () => changed.fire(undefined);
   async function scan(s, force = false) {
     if (!valid(s) || s.cleared) return;
+    s.manual = null;
     if (s.scanning) {
       s.full = true;
       s.force ||= force;
@@ -170,6 +173,7 @@ function install(context) {
       if (p.endsWith('.gitignore') || s.paths.size > 100) s.full = true;
       else if (!s.full) s.paths.add(p);
     } else s.full = true;
+    s.manual = null;
     s.results = null;
     s.force ||= force;
     if (!s.timer)
@@ -270,7 +274,7 @@ function install(context) {
             return;
           }
           let s;
-          if (name === 'open') s = roots.get(args[0]);
+          if (name === 'open' || (name === 'manual' && typeof args[0] === 'string')) s = roots.get(args[0]);
           else if (roots.size === 1) s = [...roots.values()][0];
           else
             s = (
@@ -332,6 +336,7 @@ function install(context) {
       return;
     s.panel = await s.client.call('clear');
     s.cleared = true;
+    s.manual = null;
     for (const a of Object.values(s.agents)) {
       a.result = null;
       a.event = null;
@@ -354,6 +359,45 @@ function install(context) {
     notify();
     await vscode.commands.executeCommand('crystal.brain.focus');
     if (!s.results?.items.length) ui.showInformationMessage('No indexed matches.');
+  });
+  command('manual', async (s) => {
+    const query = await ui.showInputBox({
+      title: 'Manual context · local preview only',
+      placeHolder: 'Short task topic without secrets',
+    });
+    if (!query?.trim() || !valid(s)) return;
+    s.manual = null;
+    notify();
+    const current = () => valid(s) && !s.cleared && !s.timer && !s.scanning && !s.error;
+    const prepare = async () => {
+      if (!current()) throw Error('Refresh the index and try again.');
+      const { result, scope } = await s.client.call('deliver', { query });
+      if (!current()) throw Error('Index changed. Preview again.');
+      return { scope, text: contextText(result) };
+    };
+    const preview = await prepare();
+    if (!preview.text) return ui.showInformationMessage('No current matches. Nothing copied.');
+    const bytes = Buffer.byteLength(preview.text);
+    s.manual = 'Prepared · ' + bytes + ' bytes';
+    notify();
+    const answer = await ui.showInformationMessage(
+      'Review before copying ' +
+        bytes +
+        ' bytes to the system clipboard. Paste into a vendor chat only if safe to share.',
+      { modal: true, detail: preview.text },
+      'Copy context',
+    );
+    if (answer !== 'Copy context' || !valid(s)) return;
+    s.manual = null;
+    notify();
+    const latest = await prepare();
+    if (latest.scope !== preview.scope || latest.text !== preview.text)
+      throw Error('Context changed. Preview again.');
+    await vscode.env.clipboard.writeText(preview.text);
+    if (current()) {
+      s.manual = 'Copied · no automatic send';
+      notify();
+    }
   });
   command('memory', async (s) => {
     const choice = await ui.showQuickPick(
@@ -402,6 +446,7 @@ function install(context) {
       return;
     if (valid(s)) {
       s.panel = await s.client.call('write', args);
+      s.manual = null;
       for (const a of Object.values(s.agents)) a.result = null;
       s.results = null;
       notify();
@@ -422,6 +467,7 @@ function install(context) {
           if (!valid(s) || s.agents[agent] !== state) return;
           if (panel) {
             s.panel = panel;
+            s.manual = null;
             s.results = null;
           }
           if (event) {
@@ -448,20 +494,38 @@ function install(context) {
       const a = s.agents[agent] || {};
       const e = a.event;
       const label = agent === 'claude' ? 'Claude Code' : 'Antigravity';
-      const children = [];
+      // Versioned fixture results only. No vendor transcript access.
+      const trial = experiments[agent];
+      const experiment = item(
+        'M3 experiment · v' + trial.version,
+        trial.exact + '/' + trial.trials + ' exact via ' + (trial.mode === 'hook' ? 'hook' : 'MCP'),
+      );
+      experiment.tooltip =
+        'Historical blinded fixture, initial and updated values. See M3_REPORT.md. ' +
+        'A successful lookup alone does not verify model use in this conversation.';
+      const children = [
+        item(
+          'Automatic hook',
+          a.connection
+            ? (agent === 'claude' ? 'UserPromptSubmit' : 'PreInvocation') + ' · registered locally'
+            : 'Off',
+        ),
+        item(
+          'Agent-driven MCP',
+          a.connection?.fallback ? 'Advisory rule' : a.connection?.feedback ? 'Configured' : 'Off',
+        ),
+        item('Last lookup', e ? (e.mode === 'hook' ? 'Hook' : 'MCP') + ' · ' + e.status : 'None observed'),
+        item('Context prepared', a.result?.items.length ? e.bytes + ' bytes' : 'No current preview'),
+        item('Model use', 'Unverified for this session'),
+        experiment,
+      ];
       if (a.connection) {
-        children.push(
-          item(
-            agent === 'claude' ? 'UserPromptSubmit' : 'PreInvocation',
-            a.connection.fallback ? 'MCP rule fallback' : 'Hook configured',
-          ),
-        );
         children.push(item('Proposal tool', a.connection.feedback ? 'Enabled' : 'Off'));
       }
       if (e) {
         children.push(
           item(
-            e.mode === 'hook' ? 'Pre-prompt retrieval' : 'Agent MCP retrieval',
+            e.mode === 'hook' ? 'Local hook result' : 'Local MCP result',
             e.status + ' · ' + e.bytes + ' bytes',
           ),
         );
@@ -487,10 +551,17 @@ function install(context) {
       }
       return item(
         label,
-        a.error || (!a.connection ? 'Off' : e?.status || 'Configured · no retrieval'),
+        a.error || (!a.connection ? 'Off' : e ? e.mode + ' · ' + e.status : 'Configured · no retrieval'),
         children,
       );
     });
+    const manual = item('Manual retrieval', s.manual || 'Preview task context…');
+    manual.command = {
+      command: 'crystal.brain.manual',
+      title: 'Preview Task Context for Manual Sharing',
+      arguments: [s.folder.uri.toString()],
+    };
+    entries.unshift(manual);
     const pending = s.panel.notes.filter((n) => n.origin === 'agent' && n.status === 'proposal');
     entries.push(
       item(
@@ -581,8 +652,7 @@ function install(context) {
       return;
     const key = crypto.randomBytes(24).toString('hex');
     const bridge = serve(key, (name, params) => {
-      if (!valid(s) || s.share !== bridge || s.scanning || s.timer || s.cleared)
-        throw Error('Not available');
+      if (!valid(s) || s.share !== bridge || s.scanning || s.timer || s.cleared) throw Error('Not available');
       return s.client.call('query', { name, params });
     });
     bridge.server.on('error', () => {

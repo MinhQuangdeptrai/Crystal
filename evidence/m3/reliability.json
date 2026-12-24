@@ -1,0 +1,245 @@
+{
+  "scope": "8d2ece5df5528e318a375dbdd969e117f97d0b9122f307a315ff5ae423617e58",
+  "records": [
+    {
+      "agent": "claude",
+      "stage": "blind",
+      "serial": 841,
+      "models": [
+        "Default (recommended)",
+        "High",
+        "Auto"
+      ],
+      "submittedAt": 1798112624267,
+      "elapsedMs": 3140,
+      "answer": "null",
+      "events": [],
+      "launcherPid": 46408,
+      "fresh": true,
+      "declarations": 1,
+      "answerHasCurrentValue": false,
+      "verifiedUse": false
+    },
+    {
+      "agent": "claude",
+      "stage": "first",
+      "serial": 852,
+      "models": [
+        "Default (recommended)",
+        "High",
+        "Auto"
+      ],
+      "submittedAt": 1798112664869,
+      "elapsedMs": 4537,
+      "answer": "null",
+      "events": [
+        {
+          "mode": "hook",
+          "status": "retrieved",
+          "count": 6,
+          "stale": 0,
+          "excluded": 0,
+          "bytes": 726,
+          "elapsedMs": 13.36,
+          "offsetMs": 392
+        }
+      ],
+      "launcherPid": 20420,
+      "fresh": true,
+      "declarations": 1,
+      "answerHasCurrentValue": false,
+      "stdout": {
+        "exit": 0,
+        "eventValid": true,
+        "currentValue": true,
+        "bytes": 726,
+        "flushed": true,
+        "offsetMs": 555
+      },
+      "verifiedUse": false
+    },
+    {
+      "agent": "claude",
+      "stage": "rotation",
+      "serial": 863,
+      "models": [
+        "Default (recommended)",
+        "High",
+        "Auto"
+      ],
+      "submittedAt": 1798112748833,
+      "elapsedMs": 3101,
+      "answer": "null",
+      "events": [
+        {
+          "mode": "hook",
+          "status": "retrieved",
+          "count": 6,
+          "stale": 0,
+          "excluded": 0,
+          "bytes": 726,
+          "elapsedMs": 5.36,
+          "offsetMs": 385
+        }
+      ],
+      "launcherPid": 27676,
+      "fresh": true,
+      "declarations": 1,
+      "answerHasCurrentValue": false,
+      "stdout": {
+        "exit": 0,
+        "eventValid": true,
+        "currentValue": true,
+        "bytes": 726,
+        "flushed": true,
+        "offsetMs": 524
+      },
+      "verifiedUse": false
+    },
+    {
+      "agent": "antigravity",
+      "stage": "first",
+      "serial": 853,
+      "models": [
+        "Gemini Hydrogen Medium"
+      ],
+      "submittedAt": 1798112683915,
+      "elapsedMs": 9858,
+      "answer": "exact",
+      "events": [
+        {
+          "mode": "mcp",
+          "status": "tools-listed",
+          "count": 1,
+          "offsetMs": 333
+        },
+        {
+          "mode": "mcp",
+          "status": "retrieved",
+          "count": 1,
+          "stale": 0,
+          "excluded": 0,
+          "bytes": 359,
+          "elapsedMs": 2.33,
+          "offsetMs": 6665
+        }
+      ],
+      "launcherPid": 20420,
+      "fresh": true,
+      "declarations": 1,
+      "answerHasCurrentValue": true,
+      "verifiedUse": true
+    },
+    {
+      "agent": "antigravity",
+      "stage": "rotation",
+      "serial": 864,
+      "models": [
+        "Gemini Hydrogen Medium"
+      ],
+      "submittedAt": 1798112766449,
+      "elapsedMs": 9086,
+      "answer": "exact",
+      "events": [
+        {
+          "mode": "mcp",
+          "status": "tools-listed",
+          "count": 1,
+          "offsetMs": 342
+        },
+        {
+          "mode": "mcp",
+          "status": "retrieved",
+          "count": 1,
+          "stale": 0,
+          "excluded": 0,
+          "bytes": 359,
+          "elapsedMs": 2.14,
+          "offsetMs": 5513
+        }
+      ],
+      "launcherPid": 27676,
+      "fresh": true,
+      "declarations": 1,
+      "answerHasCurrentValue": true,
+      "verifiedUse": true
+    }
+  ],
+  "transitions": [
+    {
+      "stage": "blind",
+      "at": 1798112579277,
+      "geminiSha256": "e7b802bdfa9dd7ed60af5ec2e0b03f78847aba18a009b0656c3fc504e6575705",
+      "sameDecision": true,
+      "rotated": false,
+      "modularRule": false
+    },
+    {
+      "stage": "first",
+      "at": 1798112638367,
+      "geminiSha256": "e7b802bdfa9dd7ed60af5ec2e0b03f78847aba18a009b0656c3fc504e6575705",
+      "sameDecision": true,
+      "rotated": false,
+      "modularRule": true
+    },
+    {
+      "stage": "rotation",
+      "at": 1798112718524,
+      "geminiSha256": "e7b802bdfa9dd7ed60af5ec2e0b03f78847aba18a009b0656c3fc504e6575705",
+      "sameDecision": true,
+      "rotated": true,
+      "modularRule": true
+    },
+    {
+      "stage": "revoke",
+      "at": 1798112842266,
+      "geminiSha256": "e7b802bdfa9dd7ed60af5ec2e0b03f78847aba18a009b0656c3fc504e6575705",
+      "sameDecision": true,
+      "rotated": false,
+      "modularRule": false
+    },
+    {
+      "stage": "done",
+      "at": 1798113003997,
+      "geminiSha256": "e7b802bdfa9dd7ed60af5ec2e0b03f78847aba18a009b0656c3fc504e6575705",
+      "sameDecision": true,
+      "rotated": false,
+      "modularRule": false
+    }
+  ],
+  "manual": {
+    "timestamp": 1798112983920,
+    "pid": 45168,
+    "current": true,
+    "verified": true,
+    "copyOffered": true,
+    "warning": true,
+    "bytes": 502,
+    "cancelled": true,
+    "grants": 0,
+    "previewReady": true,
+    "historicalHook": true,
+    "historicalMcp": true,
+    "unverified": true
+  },
+  "inspector": [
+    {
+      "stage": "first",
+      "manual": true,
+      "automatic": true,
+      "agentDriven": true,
+      "prepared": true,
+      "unverified": true,
+      "currentValue": true
+    },
+    {
+      "stage": "rotation",
+      "manual": true,
+      "automatic": true,
+      "agentDriven": true,
+      "prepared": true,
+      "unverified": true,
+      "currentValue": true
+    }
+  ]
+}

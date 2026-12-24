@@ -34,7 +34,9 @@ function replace(p, prior, next) {
   const tmp = p + '.' + token() + '.tmp';
   fs.writeFileSync(tmp, next, { flag: 'wx', mode: 0o600 });
   try {
-    fs.renameSync(tmp, p);
+    // Publish new files exclusively. A rule created after preflight belongs to the user.
+    if (prior === null) fs.linkSync(tmp, p);
+    else fs.renameSync(tmp, p);
   } finally {
     if (fs.existsSync(tmp)) fs.unlinkSync(tmp);
   }
