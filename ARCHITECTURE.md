@@ -9,7 +9,7 @@ Crystal targets Windows x64 and uses Microsoft Code - OSS as its editor and work
 | Component | Ownership and interfaces | Status |
 | --- | --- | --- |
 | Code - OSS | Workbench, desktop process, extension host, developer tools, workspace trust, and installation CLI | Frozen install, compilation, isolated desktop startup, editor save, and restart verified on the pinned source. |
-| Official Claude Code and Google Antigravity extensions | Vendor lifecycle, configuration, authentication, permissions, and native views. Public commands, workspace context, and MCP are the integration points to verify. | Both installed in the isolated pinned build. Activation, real tasks, and integrations await Workspace Trust approval. |
+| Official Claude Code and Google Antigravity extensions | Vendor lifecycle, configuration, authentication, permissions, and native views. Public commands, workspace context, and MCP are the integration points to verify. | Both activated and performed real edits. Claude's configured gateway and Antigravity's MCP call passed. Claude MCP invocation and session continuity remain open. |
 | Crystal Brain | Local store, incremental indexing, source provenance, context retrieval, and reviewable project knowledge | Proposed |
 | Crystal Manager | Agent selection, session links and labels, permission visibility, and handoff context where vendor APIs expose them | Proposed. Vendor systems remain authoritative for their state and approvals. |
 | Crystal MCP | Shared local entry point to Crystal Brain through documented MCP transports and tool schemas | Proposed. Both extension clients must connect to the same project scope. |

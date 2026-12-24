@@ -4,7 +4,7 @@
 - **Target** Crystal 0.1 Alpha for Windows x64
 - **Audit date** 2026-12-24
 
-The Visual Studio 2026 x64 toolchain passed verification. The frozen install and both compile steps passed on the pinned Code - OSS source. The actual Windows desktop launched, saved a fixture file, and reopened the same workspace. Both official extensions and the EditorConfig control installed into the isolated profile. Workspace Trust approval for the disposable fixture is pending.
+The Visual Studio 2026 x64 toolchain, frozen install, and both compile steps passed on the pinned Code - OSS source. The isolated desktop launched, saved and reopened a fixture file, and opened an integrated PowerShell terminal. Both official extensions activated and completed real one-line edits. Claude used the existing gateway. Antigravity invoked the shared MCP probe and reported the exact verification value. Claude discovered the tool but paused at an Auto mode classifier billing notice before the server logged a call. Full session and layout restoration remain pending.
 
 ## M0 completion criteria
 
@@ -15,7 +15,7 @@ The Visual Studio 2026 x64 toolchain passed verification. The frozen install and
 | All required project documents exist | PASS | [AGENTS](AGENTS.md), [Architecture](ARCHITECTURE.md), [Roadmap](ROADMAP.md), [Test plan](TEST_PLAN.md), [Tasks](TASKS.md), [Handoff](HANDOFF.md), and [Master prompt](MASTER_PROMPT.md). |
 | Build prerequisites verified | PASS | Visual Studio Build Tools 18.13.2 with MSVC 14.52.37025, Windows SDK 10.0.26100.0, required Spectre libraries, pinned Node and pnpm, Python 3.14.10, and node-gyp 12.4.0 were verified. |
 | Baseline build and desktop startup | PASS | Frozen install, client compile, bundled Copilot compile, and actual isolated desktop launch succeeded on the unchanged source. T01's terminal and Source Control checks are separate. |
-| Official extension compatibility investigated | PARTIAL | Both official packages and the EditorConfig control installed. Activation and real requests await Workspace Trust approval. |
+| Official extension compatibility investigated | PARTIAL | Both official packages activated and completed real tasks. EditorConfig activated, while its three-space fixture check and both agents' restart continuity remain open. |
 | Integration capabilities and limitations documented | PASS | Runtime evidence and documentation-based findings are distinguished in the matrix below and in [Architecture](ARCHITECTURE.md). |
 | Architecture and roadmap reflect evidence | PASS | The stable pin, current blocker, authorized distribution candidate, testable proposals, and release gates are documented. |
 
@@ -24,13 +24,13 @@ The Visual Studio 2026 x64 toolchain passed verification. The frozen install and
 | # | Check | Status | Result |
 | --- | --- | --- | --- |
 | 1 | Build and start Code - OSS on this machine | PASS | Frozen install and both compile tasks exited 0. The first desktop window appeared in 6.59 seconds, a fixture edit was saved, and the workspace reopened after a full restart. |
-| 2 | Install and activate official Claude Code | PARTIAL | `anthropic.claude-code@2.1.358` installed and listed in the isolated profile. Activation remains unverified. |
-| 3 | Install and activate official Google Antigravity | PARTIAL | `google.google-antigravity@1.14.0` installed and listed in the isolated profile. Activation remains unverified. |
-| 4 | Execute real tasks in both extensions | NOT VERIFIED | Pending startup, installation, activation, and supported auth flows. |
-| 5 | Connect both extensions to a shared local MCP server | NOT VERIFIED | Vendor documentation describes MCP at the product level. Exact extension configuration, supported transports, and successful calls still need a probe in each extension. |
-| 6 | Reuse the existing Claude gateway safely | NOT VERIFIED | Anthropic documents environment variables and credential helpers. The test needs a running extension and a real routed request, with existing credentials and settings preserved. |
-| 7 | Arrange both views for vibe coding using supported mechanisms | PARTIAL | Native workbench view movement is documented. Public manifests contribute Claude sidebars and an Antigravity sidebar. Placement and persistence need runtime testing. |
-| 8 | Inventory public session, context, permission and orchestration surfaces | PARTIAL | Vendor UI and declared commands cover parts of session control, focus, contextual input, and review. Public API behavior, cross-agent orchestration, and programmatic state visibility remain open. |
+| 2 | Install and activate official Claude Code | PASS | `anthropic.claude-code@2.1.358` installed, appears in extension-host activation logs, and opened an interactive session. |
+| 3 | Install and activate official Google Antigravity | PASS | `google.google-antigravity@1.14.0` installed, appears in extension-host activation logs, and presented a functioning authenticated session. |
+| 4 | Execute real tasks in both extensions | PASS | Both inspected their assigned source file and changed only the requested return value. T03 and T04 additionally require conversation continuity after a full restart. |
+| 5 | Connect both extensions to a shared local MCP server | PARTIAL | Both initialized and listed the same read-only probe. Antigravity returned the exact value and knowledge record. Claude reached a permission classifier billing prompt before executing the tool. |
+| 6 | Reuse the existing Claude gateway safely | PASS | The vendor UI attributed the request to the configured gateway. During the model request, the isolated Claude process matched an established connection to that gateway in 8 of 8 samples. |
+| 7 | Arrange both views for vibe coding using supported mechanisms | PARTIAL | Moved Antigravity to the Secondary Side Bar through the native Activity Bar menu while Claude remained in the editor area and the integrated terminal was open. Restart restoration remains open. |
+| 8 | Inventory public session, context, permission and orchestration surfaces | PARTIAL | Native session creation, vendor model and permission UI, source edits, and documented MCP setup were observed. Restored sessions and additional public command behavior remain open. |
 
 ### Distribution and integration findings
 
@@ -40,6 +40,6 @@ The Visual Studio 2026 x64 toolchain passed verification. The frozen install and
 
 ## Gate to resume
 
-Approve Workspace Trust for the isolated disposable fixture, then finish the T01 terminal and Source Control checks and run extension activation, real-agent, shared MCP, gateway, and layout probes. The disposable MCP probe passed a local protocol test. Live results are tracked in [remediation evidence](evidence/M0_REMEDIATION.md).
+The user stopped Computer Use while Claude's billing notice was open. Resolve the notice through the vendor UI, verify Claude's MCP invocation, then restart the isolated workbench to test both saved conversations and layout restoration. The startup runner includes a process-scoped fix for Git's inherited empty configuration values. Verify Source Control and the EditorConfig fixture after that restart. [Live evidence](evidence/M0_REMEDIATION.md)
 
 Keep M0 open until its critical compatibility gates are satisfied. [Upstream Windows prerequisites](https://github.com/microsoft/vscode/wiki/How-to-Contribute#prerequisites) · [Reproduction steps and logs](evidence/M0.md) · [Handoff](HANDOFF.md)

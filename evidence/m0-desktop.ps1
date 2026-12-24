@@ -20,6 +20,28 @@ $exe = Join-Path $source '.build\electron\Code - OSS.exe'
 $profileArgs = @('--user-data-dir', (Join-Path $audit 'user-data'), '--extensions-dir', (Join-Path $audit 'extensions'))
 $evidence = (New-Item -ItemType Directory -Force (Join-Path $audit 'desktop-evidence')).FullName
 
+function ConvertTo-GitParameter([AllowEmptyString()][string]$value) {
+    return "'" + $value.Replace("'", "'\''") + "'"
+}
+
+function Preserve-GitConfigForDesktop {
+    $count = 0
+    if (-not [int]::TryParse($env:GIT_CONFIG_COUNT, [ref]$count) -or $count -le 0) { return }
+    $entries = for ($index = 0; $index -lt $count; $index++) {
+        $name = [Environment]::GetEnvironmentVariable("GIT_CONFIG_KEY_$index")
+        $value = [Environment]::GetEnvironmentVariable("GIT_CONFIG_VALUE_$index")
+        if ([string]::IsNullOrEmpty($name) -or $null -eq $value) {
+            throw "Missing inherited Git configuration entry at index $index."
+        }
+        (ConvertTo-GitParameter $name) + '=' + (ConvertTo-GitParameter $value)
+    }
+    $env:GIT_CONFIG_PARAMETERS = (($entries -join ' ') + ' ' + $env:GIT_CONFIG_PARAMETERS).Trim()
+    Remove-Item Env:GIT_CONFIG_COUNT
+    for ($index = 0; $index -lt $count; $index++) {
+        Remove-Item "Env:GIT_CONFIG_KEY_$index", "Env:GIT_CONFIG_VALUE_$index"
+    }
+}
+
 Push-Location -LiteralPath $source
 try {
     if ($Mode -eq 'install-extensions') {
@@ -46,6 +68,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Upstream prelaunch failed.' }
     $env:ELECTRON_ENABLE_LOGGING = '1'
     $env:ELECTRON_ENABLE_STACK_DUMPING = '1'
+    Preserve-GitConfigForDesktop
     $claudeSource = Join-Path $HOME '.claude\settings.json'
     if (Test-Path -LiteralPath $claudeSource) {
         $claudeSettings = Get-Content -LiteralPath $claudeSource -Raw | ConvertFrom-Json -AsHashtable

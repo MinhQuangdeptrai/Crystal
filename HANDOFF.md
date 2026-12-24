@@ -3,7 +3,7 @@
 ## Current checkpoint
 
 - **Milestone** M0, environment and compatibility audit. Verdict **HOLD**.
-- **Crystal revision** `m0-desktop-audit` on `main`. Earlier checkpoints are tagged `m0-bootstrap-audit` and `m0-remediation`.
+- **Crystal revision** `m0-live-audit` on `main`. Earlier desktop and remediation checkpoints remain tagged.
 - **Upstream revision** Code - OSS `1.151.1` at `5333c1dd678257d8b3d71cbd683e0923ad2d3d0d` in `upstream/code-oss`.
 - **Completed** M0-01, M0-02, M0-04, and M0-08. Verified the installed x64 native toolchain and cached the official VSIX files from Open VSX.
 - **Pending** M0-03, M0-05, M0-06, and M0-07. See [TASKS.md](TASKS.md) for acceptance evidence.
@@ -12,7 +12,7 @@
 
 Track stable upstream with a submodule. Keep Crystal identity and future product changes in the parent repository. Start Project Intelligence with local SQLite and source provenance. Probe shared MCP and supported vendor integration on the pinned executable before committing to orchestration or layout features.
 
-The native toolchain, frozen install, client compile, and bundled Copilot compile passed. The isolated Code - OSS workbench saved and reopened the fixture file. Both official VSIX files and EditorConfig are installed. The restarted window is open in Restricted Mode for the disposable Git fixture. Build metrics are in `.crystal-local/baseline-20261224-151052`, and startup and CLI logs are in `.crystal-local/desktop-evidence`.
+The trusted isolated workbench is open. Both official extensions activated and made exact one-line fixture edits. Claude used the existing gateway, and Antigravity completed the MCP call with an exact fixture match. Both extensions discovered the probe. Claude is paused at its Auto mode classifier billing notice. Antigravity is now in the Secondary Side Bar, the Claude conversation is open in the editor, and integrated PowerShell opened on the right fixture directory.
 
 | Path | Purpose |
 | --- | --- |
@@ -25,4 +25,4 @@ The native toolchain, frozen install, client compile, and bundled Copilot compil
 
 ## Next action
 
-Continue from the open isolated window after the user approves Workspace Trust for the disposable `.crystal-local/live-fixture` folder. Finish the terminal and Source Control checks, verify extension activation, and execute the real-agent, MCP, gateway, and layout tests. Use [the desktop runner](evidence/m0-desktop.ps1) for a full restart when checking continuity. [Remediation evidence](evidence/M0_REMEDIATION.md)
+Resume Computer Use only after the user is ready. Let the user resolve Claude's billing notice, then observe its MCP call and exact value. Close the isolated app and relaunch with [the desktop runner](evidence/m0-desktop.ps1), reusing the successful build. Confirm Git Source Control opens with the preserved Git configuration and EditorConfig shows three spaces for the fixture. Verify the sidebar positions, reopen the original conversations, and ask each agent to recall its unprompted marker. The test expects `LANTERN-5042` for Claude and `PRISM-8061` for Antigravity. [Live evidence](evidence/M0_REMEDIATION.md)
