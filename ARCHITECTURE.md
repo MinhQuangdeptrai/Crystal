@@ -8,8 +8,8 @@ Crystal targets Windows x64 and uses Microsoft Code - OSS as its editor and work
 
 | Component | Ownership and interfaces | Status |
 | --- | --- | --- |
-| Code - OSS | Workbench, desktop process, extension host, developer tools, workspace trust, and installation CLI | M1 packaged editor, profile, extension registry and native layout verified. Trusted terminal, Source Control and debugger are pending in M1. |
-| Crystal Foundation | A first-party extension activated by `crystal.diagnostics`. Uses stable VS Code APIs to report product, trust, and extension presence and activation. | Packaged command verified in Restricted Mode. Read-only and credential-free. |
+| Code - OSS | Workbench, desktop process, extension host, developer tools, workspace trust, and installation CLI | M1 packaged editor, profile, extension registry and native layout verified. The trusted fixture exercised the Git diff viewer and the Node debugger with the integrated terminal. |
+| Crystal Foundation | A first-party extension activated by `crystal.diagnostics`. Uses stable VS Code APIs to report product, trust, and extension presence and activation. | Packaged command verified before and after workspace trust. Trust applies to the workbench. A vendor can still request independent approval for the folder and MCP tools. Read-only and credential-free. |
 | Official Claude Code and Google Antigravity extensions | Vendor lifecycle, configuration, authentication, permissions, and native views. Public commands, workspace context, and MCP are the integration points. | M0 verified real edits, shared MCP, continuation and the existing Claude gateway. M1 live verification is tracked separately. |
 | Crystal Brain | Local store, incremental indexing, source provenance, context retrieval, and reviewable project knowledge | Proposed |
 | Crystal Manager | Agent selection, session links and labels, permission visibility, and handoff context where vendor APIs expose them | Proposed. Vendor systems remain authoritative for their state and approvals. |

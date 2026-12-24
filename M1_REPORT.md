@@ -1,6 +1,6 @@
 # Crystal M1 branding and foundation
 
-**Verdict** PARTIAL. The approved Windows executable, editor, registry, first-party diagnostics, independent storage, native layout restoration, and checked native dependencies are verified. The remaining trusted-workspace and live vendor gates are open.
+**Verdict** PARTIAL. The approved Windows executable, editor, registry, first-party diagnostics, independent storage, native layout restoration, and checked native dependencies are verified. The trusted IDE checks passed. Live vendor gates remain open.
 
 ## Approved identity
 
@@ -22,9 +22,9 @@ The three attached reference compositions were treated as visual assets. The sup
 
 | # | Requirement | Status | Evidence |
 | --- | --- | --- | --- |
-| 1 | Workspace Trust | BLOCKED | Opened the supported Workspace Trust editor for the isolated `m1-runtime/fixture`. The UI still reported Restricted Mode. The user must grant trust to the fixture folder when present. |
-| 2 | Editor, terminal, Git, Source Control and debugger | PARTIAL | The packaged editor saved the exact text in a second disposable file. External Git located the primary fixture repository and its known edits. Packaged integrated terminal, Git/Source Control operations and a debugger breakpoint remain pending trust. |
-| 3 | Official Claude Code and Antigravity tasks | BLOCKED | Verified installed versions in the packaged profile. The prior M0 run used Code - OSS. M1 needs live extension requests after trust and provider budget approval. |
+| 1 | Workspace Trust | PASS | The user trusted only `m1-runtime/fixture` through the UI. On relaunch Crystal Diagnostics reported one folder and `trusted: true`. Claude Code has its own separate folder prompt. |
+| 2 | Editor, terminal, Git, Source Control and debugger | PASS | Saved a disposable file. Source Control listed five changes on `main` and displayed the saved comment in the working-tree diff. The Node debugger paused at entry on line 1, stepped to line 2, and printed `crystal-m1-smoke` in the integrated terminal on Continue. |
+| 3 | Official Claude Code and Antigravity tasks | BLOCKED | Both official extensions activated on startup in the packaged profile. Claude Code requested separate folder trust before the first submission. The approved limit is two turns per extension. |
 | 4 | Existing Claude gateway and shared MCP | BLOCKED | The launch environment matches the pre-existing gateway configuration and selects the isolated Claude config. Both fixture MCP descriptors exist. No M1 live model or MCP invocation was sent. |
 | 5 | Sessions across restart | PARTIAL | The diagnostics profile restarted in a new process, restoring the open file, split editor groups, and secondary sidebar. Vendor session persistence must be checked on M1 after both real requests. |
 | 6 | Live Open VSX | PASS | Searched by exact extension ID in Crystal. The packaged CLI installed DavidAnson markdownlint 0.63.1 directly from the registry with signature verification successful. Opening Markdown activated the extension and emitted MD001. Uninstallation removed the package from the isolated profiles and the warning disappeared after restart. |
