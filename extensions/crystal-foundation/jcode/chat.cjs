@@ -318,6 +318,43 @@ function install(context, inspector, embedded, checkpoint) {
       if (self.busy) return;
       if (m.action === 'manage') return manage();
       if (m.action === 'new') return chat();
+      if (m.action === 'fetch_models') {
+        if (typeof m.provider !== 'string' || !m.provider) return;
+        post({ type: 'discovery', state: 'loading', provider: m.provider });
+        const res = await profiles.fetchModels(m.provider);
+        for (const item of panels) item.choices();
+        post({
+          type: 'discovery',
+          state: res.ok ? 'ok' : 'error',
+          provider: m.provider,
+          code: res.code,
+          message: res.ok ? 'Fetched ' + res.count + ' models.' : res.message,
+        });
+        return;
+      }
+      if (m.action === 'add_model') {
+        if (typeof m.provider !== 'string' || !m.provider) return;
+        const res = await profiles.addManualModel(m.provider, m.model);
+        if (res.ok) {
+          for (const item of panels) item.choices();
+          post({
+            type: 'discovery',
+            state: 'ok',
+            provider: m.provider,
+            selectedModel: res.model,
+            message: 'Added model ' + res.model + '.',
+          });
+        } else {
+          post({
+            type: 'discovery',
+            state: 'error',
+            provider: m.provider,
+            code: res.code,
+            message: res.message,
+          });
+        }
+        return;
+      }
       if (m.action === 'diff' || m.action === 'rollback') {
         const row = changes.get(m.batch + '|' + m.file);
         if (row) await checkpoint.review(row.batch, row.file, m.action);
@@ -386,6 +423,10 @@ function install(context, inspector, embedded, checkpoint) {
         );
         if (stopping || status === 'Cancelled') throw Error('Cancelled');
         await checkpoint();
+        if (status === 'Complete' && !denied) {
+          const marked = await profiles.markVerified(selected.provider, selected.model);
+          if (marked) for (const item of panels) item.choices();
+        }
         post({ type: 'status', text: denied ? 'Permission denied' : status });
       } catch (e) {
         turn?.abort();

@@ -33,6 +33,7 @@
       }
       button,
       select,
+      input,
       textarea {
         max-width: 100%;
         font: inherit;
@@ -51,7 +52,8 @@
         background: var(--vscode-button-secondaryHoverBackground);
       }
       button:disabled,
-      select:disabled {
+      select:disabled,
+      input:disabled {
         opacity: 0.55;
         cursor: default;
       }
@@ -151,6 +153,32 @@
         flex: 1;
         min-width: 105px;
       }
+      #modelBar,
+      #manualModelRow {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding-top: 8px;
+      }
+      #modelFilter,
+      #manualModelInput {
+        flex: 1;
+        min-width: 140px;
+        padding: 5px 8px;
+        font-size: 12px;
+      }
+      #discoveryStatus {
+        font-size: 12px;
+        color: var(--vscode-descriptionForeground);
+        width: 100%;
+      }
+      #discoveryStatus[data-state='error'] {
+        color: var(--vscode-errorForeground, var(--vscode-descriptionForeground));
+      }
+      #discoveryStatus[data-state='ok'] {
+        color: var(--vscode-testing-iconPassed, var(--vscode-descriptionForeground));
+      }
       #project {
         overflow: hidden;
         text-overflow: ellipsis;
@@ -229,6 +257,24 @@
         placeholder="Ask about this project… (Enter to send, Shift+Enter for new line)"
         aria-label="Message"
       ></textarea>
+      <div id="modelBar">
+        <input id="modelFilter" type="search" placeholder="Search models…" aria-label="Search models" />
+        <button id="fetchModels" type="button" title="Fetch models from provider /models endpoint">
+          Fetch Models
+        </button>
+        <button id="addModel" type="button" title="Manually add a model ID">+ Model</button>
+      </div>
+      <div id="manualModelRow" hidden>
+        <input
+          id="manualModelInput"
+          type="text"
+          maxlength="160"
+          placeholder="Enter model ID…"
+          aria-label="Manual model ID"
+        />
+        <button id="saveManualModel" type="button">Add</button>
+      </div>
+      <span id="discoveryStatus" role="status"></span>
       <footer>
         <select id="provider" aria-label="Provider"></select
         ><select id="model" aria-label="Model"></select>
@@ -245,10 +291,18 @@
         draft = el('draft'),
         provider = el('provider'),
         model = el('model'),
+        modelFilter = el('modelFilter'),
+        fetchModelsBtn = el('fetchModels'),
+        addModelBtn = el('addModel'),
+        manualModelRow = el('manualModelRow'),
+        manualModelInput = el('manualModelInput'),
+        saveManualModelBtn = el('saveManualModel'),
+        discoveryStatus = el('discoveryStatus'),
         historySelect = el('history');
       let options = [],
         locked = false,
         busy = false,
+        fetching = false,
         offline = false,
         thought,
         body;
@@ -310,6 +364,10 @@
       function update() {
         for (const name of ['review', 'new', 'manage', 'attach', 'history']) el(name).disabled = busy;
         provider.disabled = model.disabled = busy || locked;
+        modelFilter.disabled = addModelBtn.disabled = manualModelInput.disabled = saveManualModelBtn.disabled =
+          busy || locked;
+        fetchModelsBtn.disabled = busy || locked || fetching || !provider.value;
+        fetchModelsBtn.textContent = fetching ? 'Fetching…' : 'Fetch Models';
         el('cancel').hidden = !busy;
         el('send').hidden = busy;
         el('send').disabled = offline || !model.value || !draft.value.trim();
@@ -317,10 +375,29 @@
         for (const b of el('changes').querySelectorAll('button')) b.disabled = busy;
         draft.readOnly = busy;
       }
-      function models() {
-        model.replaceChildren(
-          ...(options.find((p) => p.id === provider.value)?.models || []).map((s) => new Option(s, s)),
-        );
+      function modelLabel(p, id) {
+        if (Array.isArray(p?.verifiedModels) && p.verifiedModels.includes(id)) return id + ' · verified';
+        if (Array.isArray(p?.discoveredModels) && p.discoveredModels.includes(id)) return id + ' · discovered';
+        if (Array.isArray(p?.manualModels) && p.manualModels.includes(id)) return id + ' · manual';
+        return id;
+      }
+      function models(preferred) {
+        const currentProv = options.find((p) => p.id === provider.value);
+        const list = currentProv?.models || [];
+        const needle = (modelFilter.value || '').trim().toLowerCase();
+        const prior = preferred ?? model.value;
+        const filtered = needle ? list.filter((s) => s.toLowerCase().includes(needle)) : list;
+        if (filtered.length > 0) {
+          model.replaceChildren(...filtered.map((s) => new Option(modelLabel(currentProv, s), s)));
+          if (prior && filtered.includes(prior)) model.value = prior;
+        } else if (needle) {
+          const empty = new Option('No matching models', '');
+          empty.disabled = true;
+          model.replaceChildren(empty);
+          model.value = '';
+        } else {
+          model.replaceChildren();
+        }
         update();
       }
       function add(tag, text, kind, parent = thread) {
@@ -341,8 +418,32 @@
       function image(name) {
         el('attach').textContent = name ? 'Remove ' + name : 'Image';
       }
-      provider.onchange = models;
+      provider.onchange = () => {
+        discoveryStatus.textContent = '';
+        delete discoveryStatus.dataset.state;
+        models();
+      };
       model.onchange = update;
+      modelFilter.oninput = () => models();
+      fetchModelsBtn.onclick = () => {
+        if (!provider.value || fetching || busy) return;
+        send('fetch_models', { provider: provider.value });
+      };
+      addModelBtn.onclick = () => {
+        manualModelRow.hidden = !manualModelRow.hidden;
+        if (!manualModelRow.hidden) manualModelInput.focus();
+      };
+      saveManualModelBtn.onclick = () => {
+        const value = manualModelInput.value.trim();
+        if (!value || !provider.value) return;
+        send('add_model', { provider: provider.value, model: value });
+      };
+      manualModelInput.onkeydown = (e) => {
+        if (e.key === 'Enter' && !e.isComposing) {
+          e.preventDefault();
+          saveManualModelBtn.click();
+        }
+      };
       draft.oninput = update;
       for (const action of ['new', 'review', 'manage', 'attach', 'cancel'])
         el(action).onclick = () => send(action);
@@ -376,15 +477,24 @@
               historySelect.value = current.uid;
             }
             if (!current && options.some((p) => p.id === priorProvider)) provider.value = priorProvider;
-            models();
-            if (current) model.value = current.model;
-            else if (
-              provider.value === priorProvider &&
-              Array.from(model.options).some((o) => o.value === priorModel)
-            )
-              model.value = priorModel;
+            models(current ? current.model : provider.value === priorProvider ? priorModel : undefined);
             el('project').textContent = m.root;
-            if (!model.value) el('status').textContent = 'Add a provider and model in Providers.';
+            if (!model.value && !modelFilter.value.trim())
+              el('status').textContent = 'Add a provider and model in Providers.';
+            break;
+          }
+          case 'discovery': {
+            if (m.provider && provider.value && m.provider !== provider.value) break;
+            fetching = m.state === 'loading';
+            discoveryStatus.dataset.state = m.state || '';
+            discoveryStatus.textContent =
+              m.state === 'loading' ? 'Fetching models…' : m.message || '';
+            if (m.state === 'ok' && m.selectedModel) {
+              modelFilter.value = '';
+              manualModelInput.value = '';
+              manualModelRow.hidden = true;
+              models(m.selectedModel);
+            }
             break;
           }
           case 'draft':

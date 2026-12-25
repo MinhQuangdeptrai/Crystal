@@ -35,6 +35,8 @@ function catalogModels(profiles) {
         model,
         profileId: profile.id,
         supportsVision: supportsVision(model, profile),
+        verified: Array.isArray(profile.verifiedModels) && profile.verifiedModels.includes(model),
+        discovered: Array.isArray(profile.discoveredModels) && profile.discoveredModels.includes(model),
         ...(Array.isArray(rates) && rates.length === 2 ? { pricing: rates } : {}),
       });
     }

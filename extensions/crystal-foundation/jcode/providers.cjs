@@ -4,6 +4,7 @@ const { secret } = require('../brain/scope.cjs');
 const VILAO = 'https://api.vilao.ai/v1';
 const modelId = (value) =>
   typeof value === 'string' && /^[a-zA-Z0-9][\w.:/@+-]{0,159}$/.test(value) && !secret.test(value);
+const dedupe = (list) => [...new Set((Array.isArray(list) ? list : []).filter((s) => modelId(s)))];
 function normalize(value) {
   const url = new URL(value);
   if (
@@ -18,30 +19,105 @@ function normalize(value) {
     throw Error('Invalid endpoint');
   return url.href.replace(/\/+$/, '');
 }
-async function discover(base, key) {
-  const response = await fetch(normalize(base) + '/models', {
-    method: 'GET',
-    headers: { Authorization: 'Bearer ' + key },
-    redirect: 'error',
-    signal: AbortSignal.timeout(12000),
-  });
-  if (!response.ok) {
-    await response.body?.cancel();
-    throw Error('HTTP ' + response.status);
+function discoveryError(code, message) {
+  const err = new Error(message);
+  err.code = code;
+  return err;
+}
+function sanitizeMessage(msg, key) {
+  let text = typeof msg === 'string' ? msg : 'Model discovery failed.';
+  if (typeof key === 'string' && key.length >= 6) text = text.replaceAll(key, '[REDACTED]');
+  text = text.replace(secret, '[REDACTED]');
+  return text.slice(0, 200);
+}
+async function discover(base, key, opts = {}) {
+  const fetchImpl = typeof opts.fetchImpl === 'function' ? opts.fetchImpl : fetch;
+  const timeoutMs = Number.isFinite(opts.timeoutMs) && opts.timeoutMs > 0 ? opts.timeoutMs : 12000;
+  let url;
+  try {
+    url = normalize(base) + '/models';
+  } catch {
+    throw discoveryError('INVALID_ENDPOINT', 'Invalid HTTPS endpoint URL.');
   }
-  let size = 0;
-  const buffers = [];
-  for await (const chunk of response.body) {
-    if ((size += chunk.length) > 2 * 1024 * 1024) throw Error('Oversized catalog');
-    buffers.push(chunk);
+  let response;
+  try {
+    response = await fetchImpl(url, {
+      method: 'GET',
+      headers: { Authorization: 'Bearer ' + key, Accept: 'application/json' },
+      redirect: 'error',
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+  } catch (err) {
+    if (err?.name === 'TimeoutError' || err?.name === 'AbortError' || err?.code === 'TIMEOUT') {
+      throw discoveryError('TIMEOUT', 'Model discovery timed out. Check network connectivity.');
+    }
+    throw discoveryError('NETWORK_ERROR', 'Could not reach provider endpoint.');
   }
-  const rows = JSON.parse(Buffer.concat(buffers)).data;
-  if (!Array.isArray(rows)) throw Error('Unknown catalog');
+  if (!response?.ok) {
+    await response?.body?.cancel?.().catch(() => {});
+    const status = response?.status || 0;
+    if (status === 401 || status === 403) {
+      throw discoveryError('AUTH_ERROR', 'Authentication failed (HTTP ' + status + '). Check your API key.');
+    }
+    if (status === 429) {
+      throw discoveryError('RATE_LIMIT', 'Rate limited (HTTP 429). Try again shortly.');
+    }
+    if (status === 404 || status === 405 || status === 501) {
+      throw discoveryError(
+        'UNSUPPORTED',
+        'Model discovery not supported (HTTP ' + status + '). Add a model ID manually.',
+      );
+    }
+    throw discoveryError('HTTP_ERROR', 'Model discovery failed (HTTP ' + status + ').');
+  }
+  let rawText;
+  try {
+    if (response.body && typeof response.body[Symbol.asyncIterator] === 'function') {
+      let size = 0;
+      const buffers = [];
+      for await (const chunk of response.body) {
+        const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+        if ((size += buf.length) > 2 * 1024 * 1024) {
+          throw discoveryError('MALFORMED', 'Malformed model catalog response (exceeded 2 MiB limit).');
+        }
+        buffers.push(buf);
+      }
+      rawText = Buffer.concat(buffers).toString('utf8');
+    } else if (typeof response.text === 'function') {
+      rawText = await response.text();
+      if (Buffer.byteLength(rawText, 'utf8') > 2 * 1024 * 1024) {
+        throw discoveryError('MALFORMED', 'Malformed model catalog response (exceeded 2 MiB limit).');
+      }
+    } else {
+      throw discoveryError('MALFORMED', 'Malformed model catalog response.');
+    }
+  } catch (err) {
+    if (err?.code === 'MALFORMED') throw err;
+    if (err?.name === 'TimeoutError' || err?.name === 'AbortError') {
+      throw discoveryError('TIMEOUT', 'Model discovery timed out. Check network connectivity.');
+    }
+    throw discoveryError('MALFORMED', 'Malformed model catalog response.');
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(rawText);
+  } catch {
+    throw discoveryError('MALFORMED', 'Malformed model catalog response (invalid JSON).');
+  }
+  const rows = parsed?.data;
+  if (!Array.isArray(rows)) {
+    throw discoveryError('MALFORMED', 'Malformed model catalog response (missing data array).');
+  }
   return [...new Set(rows.map((r) => r?.id).filter((s) => modelId(s) && !s.includes(key)))].slice(0, 1000);
 }
-function providers(context, window) {
+function providers(context, window, opts = {}) {
   const state = 'crystal.jcode.profiles.v1';
+  const catalogState = 'crystal.jcode.modelCatalog.v1';
   const list = () => context.globalState.get(state, []);
+  const catalogs = () => {
+    const raw = context.globalState.get(catalogState, {});
+    return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  };
   const secretId = (p) => 'crystal.provider.' + p.id;
   const usable = (key) => typeof key === 'string' && /^[!-~]{6,4096}$/.test(key);
   const builtin = {
@@ -50,7 +126,51 @@ function providers(context, window) {
     name: 'Vilao · environment',
     models: ['deepseek-v4.1-flash'],
   };
-  const all = () => (usable(process.env.VILAO_API_KEY) ? [...list(), builtin] : list());
+  function entryFor(id) {
+    const raw = catalogs()[id];
+    return {
+      discovered: dedupe(raw?.discovered),
+      manual: dedupe(raw?.manual),
+      verified: dedupe(raw?.verified),
+      fetchedAt: Number.isFinite(raw?.fetchedAt) ? raw.fetchedAt : undefined,
+    };
+  }
+  function hydrate(p) {
+    const hasCatalog = Object.prototype.hasOwnProperty.call(catalogs(), p.id);
+    const entry = entryFor(p.id);
+    const savedModels = dedupe(p.models);
+    const discoveredModels = entry.discovered;
+    const verifiedModels = entry.verified;
+    const manualModels =
+      p.id === builtin.id || hasCatalog
+        ? entry.manual
+        : dedupe([...entry.manual, ...savedModels.filter((m) => !discoveredModels.includes(m))]);
+    let models = dedupe([...verifiedModels, ...discoveredModels, ...manualModels]);
+    if (p.id === builtin.id && models.length === 0) {
+      models = [...builtin.models];
+    }
+    return {
+      ...p,
+      models,
+      discoveredModels,
+      manualModels,
+      verifiedModels,
+      ...(entry.fetchedAt ? { fetchedAt: entry.fetchedAt } : {}),
+    };
+  }
+  async function saveCatalogEntry(id, entry) {
+    const next = { ...catalogs(), [id]: entry };
+    await context.globalState.update(catalogState, next);
+  }
+  async function removeCatalogEntry(id) {
+    const current = catalogs();
+    if (!(id in current)) return;
+    const next = { ...current };
+    delete next[id];
+    await context.globalState.update(catalogState, next);
+  }
+  const rawAll = () => (usable(process.env.VILAO_API_KEY) ? [...list(), builtin] : list());
+  const all = () => rawAll().map(hydrate);
   async function credential(p) {
     const key =
       p.id === builtin.id && p.base === VILAO
@@ -60,9 +180,111 @@ function providers(context, window) {
     return key;
   }
   async function save(p, previous) {
-    const next = list().filter((row) => row.id !== previous?.id && row.id !== p.id);
-    await context.globalState.update(state, [p, ...next]);
-    if (previous && previous.id !== p.id) await context.secrets.delete(secretId(previous));
+    const stored = { id: p.id, base: p.base, name: p.name, models: dedupe(p.models) };
+    const next = list().filter((row) => row.id !== previous?.id && row.id !== stored.id);
+    await context.globalState.update(state, [stored, ...next]);
+    if (previous && previous.id !== stored.id) {
+      await context.secrets.delete(secretId(previous));
+      await removeCatalogEntry(previous.id);
+    }
+  }
+  async function fetchModels(profileId, fetchOpts = {}) {
+    const raw = rawAll().find((i) => i.id === profileId);
+    if (!raw) {
+      return { ok: false, profileId, code: 'NOT_FOUND', message: 'Provider profile not found.', models: [] };
+    }
+    const previous = hydrate(raw);
+    const prevEntry = entryFor(raw.id);
+    let key;
+    try {
+      key = await credential(raw);
+    } catch {
+      return {
+        ok: false,
+        profileId: raw.id,
+        code: 'AUTH_ERROR',
+        message: 'Missing or invalid API key.',
+        models: previous.models,
+      };
+    }
+    try {
+      const ids = await discover(raw.base, key, {
+        fetchImpl: fetchOpts.fetchImpl ?? opts.fetchImpl,
+        timeoutMs: fetchOpts.timeoutMs ?? opts.timeoutMs,
+      });
+      const fetchedAt = Date.now();
+      const nextEntry = {
+        discovered: dedupe(ids),
+        manual: previous.manualModels,
+        verified: prevEntry.verified,
+        fetchedAt,
+      };
+      await saveCatalogEntry(raw.id, nextEntry);
+      const updated = hydrate(raw);
+      if (raw.id !== builtin.id) {
+        await save({ ...raw, models: updated.models });
+      }
+      return {
+        ok: true,
+        profileId: raw.id,
+        count: ids.length,
+        models: updated.models,
+        discoveredModels: updated.discoveredModels,
+        manualModels: updated.manualModels,
+        verifiedModels: updated.verifiedModels,
+        fetchedAt,
+      };
+    } catch (err) {
+      return {
+        ok: false,
+        profileId: raw.id,
+        code: err?.code || 'ERROR',
+        message: sanitizeMessage(err?.message, key),
+        models: previous.models,
+      };
+    }
+  }
+  async function addManualModel(profileId, rawId) {
+    const raw = rawAll().find((i) => i.id === profileId);
+    if (!raw) return { ok: false, code: 'NOT_FOUND', message: 'Provider profile not found.' };
+    const id = typeof rawId === 'string' ? rawId.trim() : '';
+    if (!modelId(id)) {
+      return { ok: false, code: 'INVALID_MODEL', message: 'Enter a valid model ID (letters, digits, .:/@+-).' };
+    }
+    let key;
+    try {
+      key = await credential(raw);
+    } catch {}
+    if (key && id.includes(key)) {
+      return { ok: false, code: 'INVALID_MODEL', message: 'Model ID cannot contain credentials.' };
+    }
+    const prevEntry = entryFor(raw.id);
+    const nextEntry = {
+      discovered: prevEntry.discovered,
+      manual: dedupe([...prevEntry.manual, id]),
+      verified: prevEntry.verified,
+      ...(prevEntry.fetchedAt ? { fetchedAt: prevEntry.fetchedAt } : {}),
+    };
+    await saveCatalogEntry(raw.id, nextEntry);
+    const updated = hydrate(raw);
+    if (raw.id !== builtin.id) {
+      await save({ ...raw, models: updated.models });
+    }
+    return { ok: true, model: id, profile: updated };
+  }
+  async function markVerified(profileId, id) {
+    const raw = rawAll().find((i) => i.id === profileId);
+    if (!raw || !modelId(id)) return false;
+    const prevEntry = entryFor(raw.id);
+    if (prevEntry.verified.includes(id)) return false;
+    const nextEntry = {
+      discovered: prevEntry.discovered,
+      manual: prevEntry.manual,
+      verified: dedupe([...prevEntry.verified, id]),
+      ...(prevEntry.fetchedAt ? { fetchedAt: prevEntry.fetchedAt } : {}),
+    };
+    await saveCatalogEntry(raw.id, nextEntry);
+    return true;
   }
   async function edit(previous) {
     const ask = (title, value, validateInput) =>
@@ -108,7 +330,16 @@ function providers(context, window) {
     if (JSON.stringify(profile).includes(actual)) throw Error('Invalid profile');
     if (key) await context.secrets.store(secretId(profile), key);
     await save(profile, previous);
-    return profile;
+    if (models.length) {
+      const prevEntry = entryFor(profile.id);
+      await saveCatalogEntry(profile.id, {
+        discovered: prevEntry.discovered,
+        manual: dedupe(models.filter((m) => !prevEntry.discovered.includes(m))),
+        verified: prevEntry.verified,
+        ...(prevEntry.fetchedAt ? { fetchedAt: prevEntry.fetchedAt } : {}),
+      });
+    }
+    return hydrate(profile);
   }
   const priceKey = (id, model) => 'crystal.jcode.pricing.' + id + '.' + model;
   const pricing = (id, model) => context.globalState.get(priceKey(id, model));
@@ -158,29 +389,18 @@ function providers(context, window) {
           state,
           list().filter((i) => i.id !== p.id),
         );
+        await removeCatalogEntry(p.id);
         await context.secrets.delete(secretId(p));
       }
       return;
     }
-    try {
-      const ids = await discover(p.base, await credential(p));
-      if (!fixed) await save({ ...p, models: [...new Set([...p.models, ...ids])] });
-      void window.showInformationMessage(
-        p.name +
-          ' connected · ' +
-          ids.length +
-          ' models found.' +
-          (fixed ? ' Add a saved profile to customize models.' : ''),
-      );
-    } catch (e) {
-      const code = /^HTTP (\d{3})$/.exec(e.message)?.[1];
-      void window.showWarningMessage(
-        'Model discovery failed' +
-          (code ? ' (HTTP ' + code + ')' : '') +
-          '. Verify access or enter model IDs manually.',
-      );
+    const res = await fetchModels(p.id);
+    if (res.ok) {
+      void window.showInformationMessage(p.name + ' connected · ' + res.count + ' models found.');
+    } else {
+      void window.showWarningMessage(res.message || 'Model discovery failed. Previous models kept.');
     }
   }
-  return { all, credential, manage, pricing };
+  return { all, credential, manage, pricing, fetchModels, addManualModel, markVerified };
 }
 module.exports = { providers, normalize, discover, modelId, VILAO };
