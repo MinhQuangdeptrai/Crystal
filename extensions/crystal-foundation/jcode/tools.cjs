@@ -103,7 +103,7 @@ function hostTools(options) {
         return 'Exit 0\n' + (stdout + stderr).slice(-32000);
       } catch (e) {
         if (signal.aborted) throw e;
-        if (e.killed) throw new FileProblem('PowerShell timed out or exceeded the output limit.');
+        if (e.killed || e.code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER') throw new FileProblem('PowerShell timed out or exceeded the output limit.');
         if (!Number.isInteger(e.code)) throw e;
         const details = 'Exit ' + e.code + '\n' + (e.stdout + e.stderr).slice(-24000);
         if (scope.secret.test(details) || details.includes(key)) throw Error();
