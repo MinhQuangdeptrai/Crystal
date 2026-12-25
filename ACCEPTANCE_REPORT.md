@@ -1,12 +1,21 @@
-# Acceptance Report — Crystal 0.3 Alpha `c-41`
+# Acceptance Report — Crystal 0.3 Alpha `c-43` (Dynamic Model Discovery + QA + Arduino)
 
 ## Final Classification: **PARTIAL**
 
-**Crystal `c-41` closes the Native Agents Jcode integration gap.** All **Native Agents full-coding-runtime parity, source and packaged test (`85/85`), stress reliability, performance, packaging, and real end-to-end Native Agents GUI acceptance gates PASS** on `package-c-41\Crystal.exe` with live Vilao `deepseek-v4.1-flash`.
+**Crystal `c-43`** (built on top of `c-42` `39270be`, branch `codex/c42-corrective`, preserving `c-42`, `c-41`, `c-40`, `c-39`, and `c-13` untouched) delivers **dynamic OpenAI-compatible model discovery**, passes **98/98** source and packaged tests, and passes **real packaged GUI QA** with live Vilao `GET /models`, real discovered-model Jcode execution (`zai-org/glm-5.3-flash`), real `arduino-cli` compilation + AI-assisted debugging (`arduino:avr@1.8.8`), and calm stability checks (`0` stray processes).
 
-Overall release acceptance remains truthfully classified as **`PARTIAL`** because physical Arduino USB hardware validation, live vision model inference (unit-tested offline only; `deepseek-v4.1-flash` is text-only), Windows code signing, and external redistribution review remain open/`NOT VERIFIED`.
+Overall classification remains truthfully **`PARTIAL`** because physical Arduino USB upload & live hardware serial (`0` serial ports connected), live vision model inference, Windows code signing, and external redistribution review remain open/`NOT VERIFIED`.
 
-## Feature Parity Matrix (Native Agents vs Classic Chat)
+### `c-43` highlights
+
+- **Dynamic model discovery**: Live `Fetch Models` inside `Crystal.exe` `c-43` returned `7` models from `https://api.vilao.ai/v1/models`; `#modelFilter`, `+ Model`, persistence across restart (`8` models), and `· discovered` → `· verified` badge upgrade (`zai-org/glm-5.3-flash`) all **PASS**.
+- **Real Arduino workflow**: `arduino-cli 1.6.1` + `arduino:avr@1.8.8` installed; real compile failed (`exit 1`, `expected ';' before '}'`) on `BlinkBug/BlinkBug.ino`, Jcode fixed it using the real compiler output, and recompile passed (`exit 0`). Upload remains `NOT VERIFIED` (`0` boards).
+- **Package integrity**: `package-c-43` (`3,475` files, inventory SHA-256 `b58308d9b1613c0788b1e674abe06b9fa2c003dc1ae503736c0c2f67958f04ea`); ZIP `dist/Crystal-0.3-Alpha-c-43-win32-x64-private.zip` (`3,482` entries, SHA-256 `C72A81A3D2128858246F85E133058CEAAE196EC50730B2C860B7891D7459D110`).
+- **Tests**: **98/98 PASS** source (`58.9 s`) and **98/98 PASS** packaged (`60.7 s`).
+
+---
+
+## Previous milestone: `c-41` Feature Parity Matrix
 
 | # | Capability | Classic Chat (`c-40`/`c-41`) | `c-40` Native Agents | `c-41` Native Agents | Verification Evidence |
 | --- | --- | :---: | :---: | :---: | --- |

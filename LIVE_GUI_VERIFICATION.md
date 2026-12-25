@@ -1,4 +1,23 @@
-# Live GUI Verification (`Crystal 0.3 Alpha · c-41`)
+# Live GUI Verification (`Crystal 0.3 Alpha · c-43` & `c-41`)
+
+## `c-43` Dynamic Model Discovery, Classic Chat QA & Arduino Verification
+
+Executed against packaged `D:\Crystal\.crystal-local\m7\package-c-43\Crystal.exe` in isolated profile `.crystal-local/gui-verify-c43/` via [scripts/c43-live-qa.cjs](scripts/c43-live-qa.cjs) and [scripts/c43-live-qa-part2.cjs](scripts/c43-live-qa-part2.cjs). No user settings modified, zero secrets logged, zero auto-retries of paid turns.
+
+| Scenario | Result | Evidence |
+| --- | --- | --- |
+| Live `Fetch Models` (`GET https://api.vilao.ai/v1/models`) | **PASS** | `state: ok`, `Fetched 7 models.` (`deepseek-v4.1-flash`, `zai-org/glm-5.3-flash`, `deepseek-ai/deepseek-v4.1-flash-1017`, `deepseek-v4-1-flash-1017`, `claude-haiku-5-5`, `deepseek-v4.1-flash-1214`, `qwen4-uncensored`) labeled `· discovered`. |
+| Searchable selector & manual model add | **PASS** | `#modelFilter` (`glm`) narrowed to `zai-org/glm-5.3-flash`; `+ Model` added `manual-qa-model · manual`. |
+| Discovery persistence across full restart | **PASS** | Relaunched `Crystal.exe` showed `count: 8` (`7` discovered + `1` manual). |
+| Turn 1 with **discovered** model `zai-org/glm-5.3-flash` | **PASS** (`Completed with tool errors`) | `34,226 ms`, `494` DOM updates, `12,651 in / 176 out`, `5` approvals (`read_file` × 2, `create_file helper.py`, `edit_file app.py`, `powershell python -B -m unittest test_app -v` exit 0). `delete_file obsolete.tmp` was legitimately rejected by the `.tmp` allowlist; Crystal honestly held off marking `verified`. |
+| Restart restore, Markdown, syntax highlight, native Monaco Diff | **PASS** | Restored `d04b566a-54fc-4746-95f3-6e0d88301709`, `h3: 1`, `codeTokens: 5`, `.monaco-diff-editor` showing `0.9`. |
+| Turn 2: real Arduino compile error fix & `delete_file` confirm | **PASS** | `arduino-cli 1.6.1` + `arduino:avr@1.8.8` failed (`exit 1`, `expected ';' before '}'`) on `BlinkBug/BlinkBug.ino`; Jcode (`zai-org/glm-5.3-flash`, `8,596 ms`, `13,219 in / 61 out`, `3` approvals incl. `Delete file?` on `old_note.txt`) fixed it (`status: Complete`); recompile exited **`0`**. |
+| `· discovered` → `· verified` provenance upgrade | **PASS** | `zai-org/glm-5.3-flash` upgraded to `· verified`; unrun `deepseek-v4.1-flash` stayed `· discovered`. |
+| Embedded Mode UI, Terminal, Local Preview Browser | **PASS** | All verified inside packaged `package-c-43\Crystal.exe`. |
+| Calm session-switch memory & process cleanup | **PASS** | `switch_1` `2,160.9 MiB` → `switch_2` `2,168.0 MiB` → `switch_3` `2,174.6 MiB` (CPU `0.36%`), `0` stray processes after exit. |
+| Arduino USB upload / live serial / live vision | **NOT VERIFIED** | `0` physical Arduino serial ports detected; no vision model inference run. |
+
+---
 
 ## `c-41` Native Agents (`Vibe Mode`) Acceptance — Real Vilao Model
 

@@ -2,6 +2,16 @@
 
 ## Current checkpoint
 
+**c-43 · Dynamic Model Discovery, Real-World QA & Arduino Verification · PARTIAL** — [Crystal.exe](.crystal-local/m7/package-c-43/Crystal.exe) and [private ZIP](dist/Crystal-0.3-Alpha-c-43-win32-x64-private.zip). Verified **3,475** payload files (inventory SHA-256 `b58308d9b1613c0788b1e674abe06b9fa2c003dc1ae503736c0c2f67958f04ea`, 10 workbench checksums, managed Jcode `575` files) and **3,482** ZIP entries (SHA-256 `c72a81a3d2128858246f85e133058ceaae196ec50730b2c860b7891d7459d110`). Built on `codex/c42-corrective` starting from `39270be` (`c-42`), keeping all `c-42` corrective fixes and preserving `c-42`, `c-41`, `c-40`, `c-39`, and `payload-c-13.json` untouched.
+
+Key outcomes:
+- **Dynamic OpenAI-compatible model discovery** (`339961a`): `providers.cjs`, `chat.cjs`, `chat.html`, `agents-bridge.cjs` fetch `GET /models` via backend (`Fetch Models` loading/ok/error states, `#modelFilter` searchable selector, `+ Model` manual add, per-profile `crystal.jcode.modelCatalog.v1` persistence, keep previous list on error, and `· verified` / `· discovered` / `· manual` badges keeping exact IDs unchanged).
+- **Tests**: **98 / 98 PASS** source (`58.9 s`) and **98 / 98 PASS** packaged `package-c-43` (`60.7 s`), zero weakened assertions.
+- **Real packaged GUI (`Crystal.exe` `c-43`)**: `Fetch Models` returned `7` real models from `https://api.vilao.ai/v1/models`; discovered model **`zai-org/glm-5.3-flash`** persisted across restart and ran 2 real Jcode turns (`read_file`, `create_file helper.py`, `edit_file app.py`, `powershell` `unittest` exit 0, `delete_file old_note.txt` confirmation, real `arduino-cli` `BlinkBug.ino` compile fail `exit 1` → AI fix → `exit 0`, native Monaco Diff, Markdown/syntax highlight, badge upgraded **`· discovered` → `· verified`** while unrun `deepseek-v4.1-flash` stayed `· discovered`, `0` stray processes). `delete_file obsolete.tmp` was legitimately rejected by the `.tmp` file allowlist (`Completed with tool errors`).
+- **Remaining `NOT VERIFIED` / HOLD**: Native Agents supervised live audit from `c-42` (`C42_REMEDIATION.md`) remains open; physical Arduino USB upload & live hardware serial (`0` serial ports connected), live vision model inference, Windows code signing, and external redistribution review remain open.
+
+## Prior checkpoint (`c-42`)
+
 **c-42 corrective candidate · HOLD for supervised Vilao and independent review.** c-41 (29fcc19) was rejected by the independent audit (9f0541f). Its original report below is historical. Do not promote c-41. Retain c-40 and c-39. Use [the manifest](release/current-candidate.json) and [remediation matrix](C42_REMEDIATION.md), never the largest package number.
 
 The source and packaged runs each passed 94 tests. The packaged desktop restarted and continued one loopback chat. No live model requests or GUI permissions were issued by the c-42 harness during this run. Human supervision is required before the next paid turn. Read the manual gate and the preflight failures in the report before running any acceptance harness. Do not reuse a paid lock. Unverified paths include simultaneous live UI decisions, fresh live diffs, live vision and long-duration resource behavior. Public distribution stays on hold.

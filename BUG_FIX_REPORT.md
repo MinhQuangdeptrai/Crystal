@@ -1,6 +1,13 @@
-# Bug Fix Report (`c-39` → `c-40` → `c-41`)
+# Bug Fix Report (`c-39` → `c-40` → `c-41` → `c-42` → `c-43`)
 
 All confirmed defects fixed since checkpoint `345be77` (`c-39`), with root cause, source location, and verifying test.
+
+## `c-43` additions (Dynamic Model Discovery & QA)
+
+| # | Item | Root cause | Fix | Verification |
+| --- | --- | --- | --- | --- |
+| 18 | Custom providers lacked interactive model discovery, searchable selector, persistence, and `discovered` vs `verified` distinction | `providers.cjs` only supported QuickPick discovery for saved profiles without persisting `vilao-env` or showing provenance | Enhanced `discover()` error classification (`AUTH_ERROR`, `RATE_LIMIT`, `UNSUPPORTED`, `TIMEOUT`, `MALFORMED`, `NETWORK_ERROR`), added `crystal.jcode.modelCatalog.v1` persistence (`fetchModels`, `addManualModel`, `markVerified`), added `#modelFilter` / `#fetchModels` / `+ Model` / `#discoveryStatus` in [chat.html](extensions/crystal-foundation/jcode/chat.html), wired [chat.cjs](extensions/crystal-foundation/jcode/chat.cjs) & [agents-bridge.cjs](extensions/crystal-foundation/jcode/agents-bridge.cjs) | `scripts/model-discovery.test.cjs` (`4/4 PASS`), `98/98` source & packaged `c-43`, live Vilao `Fetch Models` (`7` models) + real `zai-org/glm-5.3-flash` turns upgrading badge to `· verified` |
+| 19 | Re-hydration risk for removed discovered models on saved profiles | After `save()` synced `p.models`, removing a model from a subsequent `/models` fetch could re-promote it into `manualModels` | Checked `Object.prototype.hasOwnProperty.call(catalogs(), p.id)` in `hydrate()` inside [providers.cjs](extensions/crystal-foundation/jcode/providers.cjs) so saved profiles with an existing catalog never re-promote stale discovered IDs | `scripts/model-discovery.test.cjs` refresh-replace test (`PASS`) |
 
 ## `c-41` fixes (Native Agents Full Jcode Integration)
 
