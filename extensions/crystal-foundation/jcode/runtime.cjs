@@ -116,13 +116,34 @@ function failure(e) {
   if (/timeout|timed out/i.test(msg)) return 'Request timed out. Check the session before retrying.';
   return 'Jcode request failed. Check the connection, model and managed runtime.';
 }
+// The daemon may acknowledge subscription before it can supply the saved
+// session identity. Never configure tools or dispatch a turn on that channel.
+class IncompleteAttachment extends Error {}
+async function attach(client, id, cwd) {
+  let prior;
+  try {
+    prior = await client.attachSession(id);
+  } catch (e) {
+    if (/denied|unauthori[sz]ed|forbidden|permission|not found/i.test(e?.message)) throw e;
+    throw new IncompleteAttachment('Jcode attachment interrupted');
+  }
+  if ((prior?.session_id && prior.session_id !== id) || (prior?.working_dir && prior.working_dir !== cwd))
+    throw Error('Session identity mismatch');
+  if (prior?.session_id !== id || prior?.working_dir !== cwd)
+    throw new IncompleteAttachment('Jcode attachment interrupted');
+}
+
 async function open(options) {
   try {
     return await connect(options);
   } catch (error) {
     // Retry only attachment to an existing id after the private transport has closed.
     // This scope never calls run(), creates a replacement session or replays a tool.
-    if (!options.id || !options.valid() || !/timeout|timed out|session is busy/i.test(error.message))
+    if (
+      !options.id ||
+      !options.valid() ||
+      (!(error instanceof IncompleteAttachment) && !/timeout|timed out|session is busy/i.test(error.message))
+    )
       throw error;
     options.onReconnect?.();
     await wait(450);
@@ -308,8 +329,7 @@ async function connect({
       })),
     };
     if (id) {
-      const prior = await client.attachSession(id);
-      if (prior.session_id !== id || prior.working_dir !== cwd) throw Error();
+      await attach(client, id, cwd);
       // The bridge reports attached before restore-time subscription and catalog
       // traffic has drained. Confirm the resumed channel with a read before replacing
       // its tool set. No turn is allowed until policy and routing checks finish.
@@ -435,4 +455,4 @@ async function connect({
     throw e;
   }
 }
-module.exports = { recoverSnapshot, cooldown, stateDirectory, open, verify, environment, failure };
+module.exports = { attach, recoverSnapshot, cooldown, stateDirectory, open, verify, environment, failure };

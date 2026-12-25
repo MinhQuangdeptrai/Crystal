@@ -30,3 +30,17 @@ test('M11.1 unresolved, overlapping, uncorrelated and denied operations remain v
   run(t, 'test A', good);
   assert.equal(t.summary([bad, bad]), 'Completed with tool errors');
 });
+test('M11.1 attach requires both identity fields and never runs a turn on an incomplete channel', async () => {
+  const { attach } = require(path.join(ext, 'jcode/runtime.cjs'));
+  const client = (working_dir, session_id = 'saved') => ({
+    attachSession: async () => ({ session_id, working_dir }),
+  });
+  await attach(client('work'), 'saved', 'work');
+  await assert.rejects(attach(client(undefined), 'saved', 'work'), /attachment interrupted/);
+  await assert.rejects(attach(client('elsewhere'), 'saved', 'work'), /identity mismatch/);
+  await assert.rejects(attach(client('work', 'other'), 'saved', 'work'), /identity mismatch/);
+  for (const [message, pattern] of [['permission denied', /permission denied/], ['closed', /interrupted/]]) {
+    const failed = { attachSession: async () => { throw Error(message); } };
+    await assert.rejects(attach(failed, 'saved', 'work'), pattern);
+  }
+});
