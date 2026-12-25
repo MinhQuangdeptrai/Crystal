@@ -1,16 +1,88 @@
 'use strict';
 
+const { readFileSync, realpathSync } = require('node:fs');
 const { open } = require('node:fs/promises');
-const { realpathSync } = require('node:fs');
+const { randomBytes } = require('node:crypto');
 const path = require('node:path');
-const { action, createPage, escape } = require('./home.cjs');
 const { identity } = require('./brain/scope.cjs');
+
+const css = readFileSync(path.join(__dirname, 'home.css'), 'utf8');
+const escape = (value) => String(value).replace(/[&<>"']/g, (c) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+})[c]);
+const action = (id, label, style = '') =>
+  `<button type="button" data-action="${id}" class="${style}">${escape(label)}</button>`;
+
+function createPage(context, { id, title, actions, render }) {
+  const vscode = require('vscode');
+  const { window, ViewColumn } = vscode;
+  let panel;
+  let currentActions = new Map();
+
+  function update() {
+    if (!panel) return;
+    const nonce = randomBytes(18).toString('base64');
+    const model = actions();
+    currentActions = model.commands;
+    panel.webview.html = `<!doctype html>
+      <html lang="en"><head><meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-${nonce}'; script-src 'nonce-${nonce}'; base-uri 'none'; form-action 'none'">
+      <title>${escape(title)}</title><style nonce="${nonce}">${css}</style></head>
+      <body><main>${render(model)}</main>
+      <script nonce="${nonce}">
+        const api = acquireVsCodeApi();
+        document.addEventListener('click', (event) => {
+          const button = event.target.closest('button[data-action]');
+          if (button && !button.disabled) api.postMessage({ action: button.dataset.action });
+        });
+      </script></body></html>`;
+  }
+
+  function openPage(column = ViewColumn.Active) {
+    if (panel) {
+      panel.reveal();
+      update();
+      return;
+    }
+    const created = window.createWebviewPanel(id, title, column, {
+      enableScripts: true,
+      enableCommandUris: false,
+      localResourceRoots: [],
+    });
+    panel = created;
+    const listener = panel.webview.onDidReceiveMessage(async (message) => {
+      if (!message || typeof message.action !== 'string' || panel !== created || !panel.active) return;
+      const run = currentActions.get(message.action);
+      if (!run) return;
+      try {
+        await run();
+      } catch {
+        window.showErrorMessage('Crystal could not complete this action.');
+      }
+    });
+    panel.onDidDispose(() => {
+      listener.dispose();
+      panel = undefined;
+      currentActions.clear();
+    });
+    update();
+  }
+
+  context.subscriptions.push({ dispose: () => panel?.dispose() });
+  return { open: openPage, update, close: () => panel?.dispose() };
+}
 
 const maxRead = 262144;
 const providers = {
   claude: { title: 'Claude Code', metrics: 'Model, quota, reset, tokens, duration and cost', url: 'https://code.claude.com/docs/en/commands' },
   antigravity: { title: 'Antigravity', metrics: 'Model, quota, reset, tokens, duration and cost', url: 'https://antigravity.google/docs/cli/commands/usage/' },
   vilao: { title: 'Vilao Gateway', metrics: 'Wallet balance, usage history, tokens and cost', url: 'https://vilao.ai/docs/api-explorer' },
+};
+const agentTitles = {
+  claude: providers.claude.title,
+  antigravity: providers.antigravity.title,
+  jcode: 'Custom Provider (Jcode)',
 };
 const validScope = (value) => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
 
@@ -22,7 +94,7 @@ function parseEvents(text, fromMiddle = false, now = Date.now()) {
     if (!line || line.length > 1024) return [];
     try {
       const event = JSON.parse(line);
-      if (!['claude', 'antigravity'].includes(event?.agent) || event.mode !== 'mcp' ||
+      if (!['claude', 'antigravity', 'jcode'].includes(event?.agent) || event.mode !== 'mcp' ||
           !['retrieved', 'empty'].includes(event.status) || !validScope(event.scope) ||
           !Number.isSafeInteger(event.at) || event.at < 0 || event.at > now ||
           !Number.isSafeInteger(event.bytes) || event.bytes < 0 || event.bytes > maxRead) return [];
@@ -86,7 +158,7 @@ function renderUsage({ refreshed, failed, history, current, project, threshold, 
       ${action(key, 'Provider usage guide', 'subtle')}
     </article>`).join('');
   const body = history.rows.map(({ day, agent, calls, bytes }) => `
-    <tr><td>${day}</td><td>${providers[agent].title}</td><td>${number(calls)}</td><td>${number(bytes)}</td></tr>`).join('');
+    <tr><td>${day}</td><td>${escape(agentTitles[agent] || agent)}</td><td>${number(calls)}</td><td>${number(bytes)}</td></tr>`).join('');
   return `
     <header class="usage-header"><div><h1>Usage</h1>
       <p>Provider reporting and local Crystal context activity.</p></div>
@@ -121,7 +193,6 @@ function renderUsage({ refreshed, failed, history, current, project, threshold, 
 function install(context, windowId) {
   const vscode = require('vscode');
   const { commands, window, workspace } = vscode;
-  const change = new vscode.EventEmitter();
   const file = path.join(context.globalStorageUri.fsPath, 'brain-events.jsonl');
   let refreshed;
   let events = [];
@@ -145,7 +216,6 @@ function install(context, windowId) {
     } finally {
       busy = false;
       dashboard.update();
-      change.fire();
     }
   }
   async function projectFilter() {
@@ -185,7 +255,6 @@ function install(context, windowId) {
     }),
   });
   context.subscriptions.push(
-    change,
     commands.registerCommand('crystal.workspace.usage', async () => {
       dashboard.open();
       await refresh();
@@ -199,15 +268,6 @@ function install(context, windowId) {
       dashboard.update();
     }),
   );
-  return {
-    onChange: change.event,
-    summary() {
-      if (failed) return 'Local activity unavailable';
-      if (!refreshed) return 'Provider metrics unavailable';
-      const n = aggregate(events, { windowId }).calls;
-      return number(n) + (n === 1 ? ' local call' : ' local calls');
-    },
-  };
 }
 
 module.exports = { aggregate, install, parseEvents, readEvents, renderUsage };

@@ -11,6 +11,7 @@ test('usage counts only bounded completed MCP results and filters by scope and w
   const text = [
     base,
     { ...base, agent: 'antigravity', scope: b, bytes: 31 },
+    { ...base, agent: 'jcode', scope: b, bytes: 45 },
     { ...base, status: 'empty', windowId: undefined, bytes: 22 },
     { ...base, mode: 'hook' },
     { ...base, status: 'unavailable' },
@@ -20,21 +21,30 @@ test('usage counts only bounded completed MCP results and filters by scope and w
     { ...base, at: 99999 },
   ].map(JSON.stringify).join('\n') + '\n';
   const events = parseEvents(text, false, 999);
-  assert.equal(events.length, 3);
+  assert.equal(events.length, 4);
   assert.deepEqual(aggregate(events, { windowId, scope: b }), {
-    calls: 1, bytes: 31, rows: [{ day: '1970-01-01', agent: 'antigravity', calls: 1, bytes: 31 }],
+    calls: 2, bytes: 76, rows: [
+      { day: '1970-01-01', agent: 'antigravity', calls: 1, bytes: 31 },
+      { day: '1970-01-01', agent: 'jcode', calls: 1, bytes: 45 },
+    ],
   });
   assert.equal(aggregate(events, { scope: a }).bytes, 92);
-  assert.equal(parseEvents(text, true, 999).length, 2);
+  assert.equal(parseEvents(text, true, 999).length, 3);
   assert.equal(parseEvents(JSON.stringify(base)).length, 0);
 });
 
 test('provider reporting never projects local counts into costs or tokens', () => {
   const html = renderUsage({
-    refreshed: 123, history: { calls: 2, bytes: 251, rows: [] },
+    refreshed: 123,
+    history: {
+      calls: 2,
+      bytes: 251,
+      rows: [{ day: '1970-01-01', agent: 'jcode', calls: 1, bytes: 45 }],
+    },
     current: 2, threshold: 1, currentWindow: true,
   });
   assert.equal((html.match(/Last provider refresh unavailable/g) || []).length, 3);
+  assert.match(html, /<td>Custom Provider \(Jcode\)<\/td>/);
   assert.match(html, /2<\/strong><span>Completed local MCP calls/);
   assert.match(html, /251<\/strong><span>Context response bytes/);
   assert.match(html, /reached the 1-call threshold/);

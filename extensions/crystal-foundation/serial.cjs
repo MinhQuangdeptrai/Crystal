@@ -1,5 +1,7 @@
 'use strict';
 const { spawn } = require('node:child_process'),
+  crypto = require('node:crypto'),
+  fs = require('node:fs'),
   path = require('node:path');
 const { portPattern } = require('./firmware.cjs');
 function values(line) {
@@ -96,4 +98,144 @@ function connect(port, baud, receive, notify) {
     },
   };
 }
-module.exports = { BufferLog, values, connect };
+function createMonitor({ vscode, dirname, root, config, save, log, confirm, selectPort, checkPort, exclusive, onChange, fail }) {
+  const { window: w, workspace: ws } = vscode;
+  let panel,
+    connection,
+    status = 'Disconnected',
+    pending,
+    plotStart = '';
+  function display() {
+    if (!panel || pending) return;
+    pending = setTimeout(() => {
+      pending = null;
+      if (!panel) return;
+      try {
+        const { baud, port } = config();
+        const rows = log.lines;
+        panel.webview.postMessage({
+          baud,
+          port,
+          status,
+          rows: rows.slice(-500),
+          skipped: log.skipped + Math.max(0, rows.length - 500),
+          plot: rows
+            .filter((r) => r.at > plotStart && Object.keys(r.data).length)
+            .map((r) => ({ at: r.at, data: r.data })),
+          connected: !!connection,
+        });
+      } catch {}
+    }, 200);
+  }
+  const disconnect = () => {
+    connection?.close();
+    connection = undefined;
+    status = 'Disconnected';
+    display();
+    onChange();
+  };
+  async function onSerial(m) {
+    const folder = root(),
+      cfg = config();
+    if (m.action === 'disconnect') return disconnect();
+    if (m.action === 'port') return exclusive(selectPort);
+    if (m.action === 'connect')
+      return exclusive(async () => {
+        if (connection) return;
+        await checkPort(cfg.port);
+        if (
+          !(await confirm(
+            'Open ' + cfg.port + ' at ' + m.baud + ' baud?',
+            'Opening a serial port may reset hardware. Confirm the target first.',
+            'Connect',
+          ))
+        )
+          return;
+        if (root() !== folder || !Number.isInteger(m.baud) || m.baud < 300 || m.baud > 2000000)
+          throw Error('Invalid serial settings.');
+        await save({ baud: m.baud });
+        log.clear();
+        status = 'Connecting';
+        connection = connect(
+          cfg.port,
+          m.baud,
+          (chunk) => {
+            log.push(chunk);
+            display();
+          },
+          (s) => {
+            status = s;
+            if (s !== 'Connected') connection = undefined;
+            display();
+            onChange();
+          },
+        );
+        display();
+      });
+    if (m.action === 'send') {
+      const port = connection;
+      if (!port || typeof m.text !== 'string' || /[\x00-\x1f]/.test(m.text))
+        throw Error('Invalid serial request');
+      if (
+        (await confirm(
+          'Send this command to ' + cfg.port + '?',
+          JSON.stringify(m.text) + ' + LF\nThis can actuate hardware.',
+          'Send once',
+        )) &&
+        port === connection &&
+        root() === folder
+      )
+        port.send(m.text);
+      return;
+    }
+    if (m.action === 'clear') log.clear();
+    if (m.action === 'reset') plotStart = new Date().toISOString();
+    if (['csv', 'save'].includes(m.action)) {
+      let text = log.lines.map((r) => r.at + ' ' + r.text).join('\n');
+      const csv = m.action === 'csv';
+      if (csv) {
+        const rows = log.lines
+          .filter((r) => r.at > plotStart && r.at <= m.end && Object.keys(r.data).length)
+          .slice(-Math.min(2000, Math.max(1, m.points)));
+        if (!rows.length) throw Error('No retained numeric data to export.');
+        const keys = [...new Set(rows.flatMap((r) => Object.keys(r.data)))].slice(0, 8);
+        text = [['UTC', ...keys], ...rows.map((r) => [r.at, ...keys.map((k) => r.data[k])])]
+          .map((row) => row.join(','))
+          .join('\n');
+      }
+      const dest = await w.showSaveDialog({ filters: csv ? { CSV: ['csv'] } : { Log: ['log'] } });
+      if (dest) await ws.fs.writeFile(dest, Buffer.from(text));
+    }
+    display();
+  }
+  async function open() {
+    if (panel) return panel.reveal();
+    panel = w.createWebviewPanel('crystal.serial', 'Serial Monitor & Plotter', vscode.ViewColumn.Beside, {
+      enableScripts: true,
+      localResourceRoots: [],
+      retainContextWhenHidden: true,
+    });
+    panel.onDidDispose(() => {
+      panel = undefined;
+      disconnect();
+    });
+    panel.webview.onDidReceiveMessage((m) => onSerial(m).catch(fail));
+    panel.webview.html = fs
+      .readFileSync(path.join(dirname, 'serial.html'), 'utf8')
+      .replaceAll('%n%', crypto.randomBytes(18).toString('hex'));
+  }
+  return {
+    status: () => status,
+    connected: () => !!connection,
+    display,
+    disconnect,
+    open,
+    closePanel: () => panel?.dispose(),
+    dispose() {
+      clearTimeout(pending);
+      connection?.close();
+      panel?.dispose();
+    },
+  };
+}
+module.exports = { BufferLog, values, connect, createMonitor };

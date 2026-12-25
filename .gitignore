@@ -1,2 +1,6 @@
 /.crystal-local/
 /dist/
+.mcp.json
+.agents/
+.claude/settings.local.json
+*.bak

@@ -31,12 +31,16 @@ async function detect() {
     if (JSON.parse(stdout).VersionString === '1.6.1') return file;
   }
 }
+function setupScript() {
+  const packaged = path.join(__dirname, 'm8-setup.ps1');
+  return fs.existsSync(packaged) ? packaged : path.resolve(__dirname, '../../scripts/m8-setup.ps1');
+}
 async function setup() {
   fs.mkdirSync(home, { recursive: true });
   if (!(await detect())) {
     await promisify(execFile)(
       path.join(process.env.SystemRoot, 'System32/WindowsPowerShell/v1.0/powershell.exe'),
-      ['-NoProfile', '-NonInteractive', '-File', path.join(__dirname, 'm8-setup.ps1')],
+      ['-NoProfile', '-NonInteractive', '-File', setupScript()],
       { windowsHide: true, cwd: home, env },
     );
   }
@@ -146,4 +150,4 @@ function list(value) {
   if (!Array.isArray(value)) throw Error('Incomplete Arduino data. Use Tools → Setup / refresh indexes.');
   return value.filter(item => item && typeof item === 'object');
 }
-module.exports = { home, detect, setup, run, esp, drivers, list };
+module.exports = { home, detect, setup, setupScript, run, esp, drivers, list };

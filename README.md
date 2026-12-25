@@ -1,20 +1,24 @@
 # Crystal
 
-For the current Windows private preview see [Crystal 0.3 Alpha](M10_REPORT.md) and the [candidate manifest](release/current-candidate.json). The older RC1 and c-13 packages remain separate.
+Crystal is a Windows x64 AI-native IDE built on Microsoft Code - OSS (`1.151.1`). The current private development release is **Crystal 0.3 Alpha** (`Crystal.exe`), with product metadata tracked in [release/identity.json](release/identity.json) and the active portable build recorded in [release/current-candidate.json](release/current-candidate.json).
 
-Crystal is a Windows x64 AI-native IDE project based on Microsoft Code - OSS. Its first release is planned as **Crystal 0.1 Alpha**, with **Crystal.exe** as the Windows executable.
-
-**Crystal Brain** retains local project knowledge across sessions. **Crystal MCP** gives authorized agents access to that knowledge. **Crystal Manager** remains planned. The current workbench uses official agent views and vendor-owned sessions.
-
-Development takes place in `D:\Crystal`. The pinned upstream is a Git submodule at `upstream/code-oss`. After cloning the Crystal repository, initialize the upstream with:
+Development takes place in `D:\Crystal`, with upstream pinned as a Git submodule at `upstream/code-oss`:
 
 ```powershell
 git submodule update --init --recursive
 git submodule status
 ```
 
-Use the status bar or **Crystal: Switch Workspace Mode** to switch between Developer and Vibe modes. [Workspace guide](extensions/crystal-foundation/README.md) · [Brain and manual attachment](extensions/crystal-foundation/BRAIN.md) · [M2 evidence](M2_REPORT.md) · [M3 limitations](M3_REPORT.md) · [M4 results](M4_REPORT.md)
+## Core capabilities
 
-M0 passed on the pinned Windows x64 baseline. The updated first-party extension is staged in the existing Crystal package. The M1 installer predates this work. M3 remains PARTIAL. Automatic hooks are experimental. Features remain frozen. [Crystal 0.1 Alpha RC1](RELEASE_NOTES.md) is an unsigned Windows x64 development build. [Final verification](FINAL_REPORT.md) · [Install](INSTALLATION.md) · [Build](BUILD_RC1.md) · [Known issues](KNOWN_ISSUES.md). Public distribution remains on hold.
+- **Workspace modes**: Switch with the status bar, Command Palette, or `Ctrl+Alt+1` (Vibe / Native Agents preview), `Ctrl+Alt+2` (Developer Mode), and `Ctrl+Alt+3` (Embedded Arduino Mode). **Classic Chat** remains available from **Switch Workspace Mode** for Jcode Custom Providers, official Claude Code, and official Google Antigravity views.
+- **Crystal Brain & Crystal MCP**: Branch- and worktree-scoped local SQLite (WAL + FTS5) project index with provenance, staleness tracking, reviewed memory, manual task-context preview, and opt-in MCP sharing for Claude Code, Google Antigravity, and Custom Provider (Jcode).
+- **Local Snapshots (M9)**: Automatic baseline tracking, diff inspection, and inverse rollback for trusted single-folder projects.
+- **Embedded Mode (M8)**: Dedicated Arduino Activity Bar view, managed Arduino CLI `1.6.1`, board/library managers, compilation diagnostics, bounded serial monitor/plotter, and opt-in Embedded MCP tools.
+- **Usage & Browser**: Local MCP usage reporting (including Claude Code, Antigravity, and Jcode) and integrated loopback/agent browser tooling with explicit user approval.
 
-[Brand assets](branding/README.md) · [M1 live verification](M1_REPORT.md) · [M1 plan](M1_PLAN.md) · [M0 audit](M0_REPORT.md) · [Architecture](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Test plan](TEST_PLAN.md) · [Task board](TASKS.md) · [Handoff](HANDOFF.md)
+## Current build
+
+The private unsigned portable build is `c-39` (`.crystal-local/m7/package-c-39/Crystal.exe` and `dist/Crystal-0.3-Alpha-c-39-win32-x64-private.zip`). Public distribution remains on hold. See [KNOWN_ISSUES.md](KNOWN_ISSUES.md) and [HANDOFF.md](HANDOFF.md) before use.
+
+[Handoff](HANDOFF.md) · [Architecture](ARCHITECTURE.md) · [Known issues](KNOWN_ISSUES.md) · [M11.1 acceptance](M11_1_RELEASE_REPORT.md) · [Test plan](TEST_PLAN.md) · [Tasks](TASKS.md) · [Roadmap](ROADMAP.md) · [Brain usage](extensions/crystal-foundation/BRAIN.md)

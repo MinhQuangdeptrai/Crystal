@@ -8,8 +8,23 @@ const { spawn } = require('node:child_process');
 const { once, EventEmitter } = require('node:events');
 const ext = process.env.CRYSTAL_TEST_EXTENSION || path.resolve('extensions/crystal-foundation');
 const { protocol, controller, validate } = require(path.join(ext, 'browser-tools.cjs'));
-const { configure, grantFor } = require(path.join(ext, 'browser-agents.cjs'));
+const { configure, grantFor, pinnedLauncher } = require(path.join(ext, 'browser-agents.cjs'));
 const { serve } = require(path.join(ext, 'brain/mcp.cjs'));
+test('pinnedLauncher maps package-c-7 and higher stages to package-c-6', () => {
+  const tail = '/resources/app/extensions/crystal-foundation/browser-agents.cjs';
+  for (const stage of ['c-7', 'c-19', 'c-20', 'c-39']) {
+    assert.equal(pinnedLauncher('D:\\Crystal\\.crystal-local\\m7\\package-' + stage + tail.replaceAll('/', '\\')),
+      'D:\\Crystal\\.crystal-local\\m7\\package-c-6' + tail.replaceAll('/', '\\'));
+    assert.equal(pinnedLauncher('/lab/package-' + stage + tail), '/lab/package-c-6' + tail);
+  }
+  for (const unchanged of [
+    'D:\\Crystal\\.crystal-local\\m7\\package-c-5' + tail.replaceAll('/', '\\'),
+    'D:\\Crystal\\.crystal-local\\m7\\package-c-6' + tail.replaceAll('/', '\\'),
+    'D:\\Crystal\\extensions\\crystal-foundation\\browser-agents.cjs',
+  ]) {
+    assert.equal(pinnedLauncher(unchanged), unchanged);
+  }
+});
 test('Only fixed browser tools and bounded arguments are accepted', () => {
   for (const url of [
     'file:///C:/test',

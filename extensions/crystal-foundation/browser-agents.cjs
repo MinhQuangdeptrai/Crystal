@@ -61,6 +61,9 @@ function configure(storage, root, agent, enable) {
     );
   }
 }
+function pinnedLauncher(expectedLauncher) {
+  return expectedLauncher.replace(/([\\/])package-c-(?:[789]|[1-9]\d+)([\\/])/, '$1package-c-6$2');
+}
 function grantFor(storage, root, agent) {
   const { file, settings } = paths(storage, root, agent);
   const grant = JSON.parse(contents(file));
@@ -70,7 +73,7 @@ function grantFor(storage, root, agent) {
   // Do not rewrite a live workspace, or accept an arbitrary executable path.
   const previous = grant.launch?.args?.[0];
   if (previous !== expected.args[0]) {
-    const pinned = expected.args[0].replace(/([\\/])package-c-(?:[789]|1\d)([\\/])/, '$1package-c-6$2');
+    const pinned = pinnedLauncher(expected.args[0]);
     if (previous !== pinned || canonical(previous) !== previous ||
         hash(fs.readFileSync(previous)) !== '12e0abc9e895575e9927dc4ccf35f7a4e790383935076b148ee003ba54148210') throw Error();
     expected.args[0] = previous;
@@ -280,7 +283,7 @@ function install(context) {
   );
   refresh();
 }
-module.exports = { install, configure, grantFor };
+module.exports = { install, configure, grantFor, pinnedLauncher };
 if (require.main === module) {
   try {
     const [mode, file] = process.argv.slice(2);

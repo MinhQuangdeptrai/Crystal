@@ -13,6 +13,7 @@ const a = require(path.join(ext, 'arduino.cjs')),
   fw = require(path.join(ext, 'firmware.cjs'));
 const cli = path.join(a.home, 'bin/arduino-cli.exe');
 test('c13 omitted and null inventories, damaged responses', () => {
+  assert.ok(fs.existsSync(a.setupScript()));
   for (const value of [undefined, null, [], [null]]) assert.deepEqual(a.list(value), []);
   assert.throws(() => a.list({}), /refresh indexes/);
 });

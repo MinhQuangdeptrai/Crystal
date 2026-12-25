@@ -5,7 +5,8 @@ const fs = require('node:fs'),
 const { run, setup, home, drivers, list } = require('./arduino.cjs');
 const fw = require('./firmware.cjs'),
   manager = require('./embedded-manager.cjs'),
-  serial = require('./serial.cjs');
+  serial = require('./serial.cjs'),
+  embeddedTools = require('./embedded-tools.cjs');
 const { canonical, secret, hash } = require('./brain/scope.cjs');
 function projectSettings(state, root) {
   const key = 'crystal.embedded.' + hash(root);
@@ -22,18 +23,14 @@ function install(context) {
   const problems = v.languages.createDiagnosticCollection('Crystal Embedded');
   const change = new v.EventEmitter();
   const log = new serial.BufferLog();
-  let panel,
-    connection,
-    status = 'Disconnected',
-    pending,
-    busy = false,
+  let busy = false,
     last,
     devices = [],
     watch,
     scanning = false,
-    plotStart = '',
     visible = false,
-    disposed = false;
+    disposed = false,
+    serialMonitor;
   const root = () => {
     const f = ws.workspaceFolders?.[0];
     if (
@@ -56,36 +53,7 @@ function install(context) {
       problems.clear();
     }
     change.fire();
-    display();
-  };
-  function display() {
-    if (!panel || pending) return;
-    pending = setTimeout(() => {
-      pending = null;
-      if (!panel) return;
-      try {
-        const { baud, port } = config();
-        const rows = log.lines;
-        panel.webview.postMessage({
-          baud,
-          port,
-          status,
-          rows: rows.slice(-500),
-          skipped: log.skipped + Math.max(0, rows.length - 500),
-          plot: rows
-            .filter((r) => r.at > plotStart && Object.keys(r.data).length)
-            .map((r) => ({ at: r.at, data: r.data })),
-          connected: !!connection,
-        });
-      } catch {}
-    }, 200);
-  }
-  const disconnect = () => {
-    connection?.close();
-    connection = undefined;
-    status = 'Disconnected';
-    display();
-    change.fire();
+    serialMonitor?.display();
   };
   const confirm = async (message, detail, action) =>
     (await w.showWarningMessage(message, { modal: true, detail }, action)) === action;
@@ -126,7 +94,7 @@ function install(context) {
     }
   }
   async function selectPort() {
-    if (connection) throw Error('Disconnect the monitor before changing ports.');
+    if (serialMonitor.connected()) throw Error('Disconnect the monitor before changing ports.');
     devices = await fw.devices();
     if (!devices.length) return void w.showInformationMessage('No serial devices. Connect a USB board to upload. Verify works without a port.');
     const pick = await w.showQuickPick(
@@ -188,7 +156,7 @@ function install(context) {
     )
       throw Error('Save edited project files before compiling.');
     await fw.details(cfg, signal);
-    if (upload && connection) throw Error('Disconnect Serial Monitor before uploading.');
+    if (upload && serialMonitor.connected()) throw Error('Disconnect Serial Monitor before uploading.');
     if (!valid() || root() !== folder) throw Error('Workspace changed.');
     out.clear();
     out.show(true);
@@ -244,7 +212,7 @@ function install(context) {
           ))
         )
           return result;
-        if (root() !== folder || connection || config().port !== cfg.port)
+        if (root() !== folder || serialMonitor.connected() || config().port !== cfg.port)
           throw Error('Device state changed.');
         await checkPort(cfg.port);
         await run(['upload', '-b', board, '-p', cfg.port, '--input-dir', output, file], false, (text) =>
@@ -267,96 +235,20 @@ function install(context) {
     out.appendLine(String(e.message).slice(-4000));
     w.showErrorMessage(String(e.message).slice(0, 250));
   }
-  async function onSerial(m) {
-    const folder = root(),
-      cfg = config();
-    if (m.action === 'disconnect') return disconnect();
-    if (m.action === 'port') return exclusive(selectPort);
-    if (m.action === 'connect')
-      return exclusive(async () => {
-        if (connection) return;
-        await checkPort(cfg.port);
-        if (
-          !(await confirm(
-            'Open ' + cfg.port + ' at ' + m.baud + ' baud?',
-            'Opening a serial port may reset hardware. Confirm the target first.',
-            'Connect',
-          ))
-        )
-          return;
-        if (root() !== folder || !Number.isInteger(m.baud) || m.baud < 300 || m.baud > 2000000)
-          throw Error('Invalid serial settings.');
-        await save({ baud: m.baud });
-        log.clear();
-        status = 'Connecting';
-        connection = serial.connect(
-          cfg.port,
-          m.baud,
-          (chunk) => {
-            log.push(chunk);
-            display();
-          },
-          (s) => {
-            status = s;
-            if (s !== 'Connected') connection = undefined;
-            display();
-            change.fire();
-          },
-        );
-        display();
-      });
-    if (m.action === 'send') {
-      const port = connection;
-      if (!port || typeof m.text !== 'string' || /[\x00-\x1f]/.test(m.text))
-        throw Error('Invalid serial request');
-      if (
-        (await confirm(
-          'Send this command to ' + cfg.port + '?',
-          JSON.stringify(m.text) + ' + LF\nThis can actuate hardware.',
-          'Send once',
-        )) &&
-        port === connection &&
-        root() === folder
-      )
-        port.send(m.text);
-      return;
-    }
-    if (m.action === 'clear') log.clear();
-    if (m.action === 'reset') plotStart = new Date().toISOString();
-    if (['csv', 'save'].includes(m.action)) {
-      let text = log.lines.map((r) => r.at + ' ' + r.text).join('\n');
-      const csv = m.action === 'csv';
-      if (csv) {
-        const rows = log.lines
-          .filter((r) => r.at > plotStart && r.at <= m.end && Object.keys(r.data).length)
-          .slice(-Math.min(2000, Math.max(1, m.points)));
-        if (!rows.length) throw Error('No retained numeric data to export.');
-        const keys = [...new Set(rows.flatMap((r) => Object.keys(r.data)))].slice(0, 8);
-        text = [['UTC', ...keys], ...rows.map((r) => [r.at, ...keys.map((k) => r.data[k])])]
-          .map((row) => row.join(','))
-          .join('\n');
-      }
-      const dest = await w.showSaveDialog({ filters: csv ? { CSV: ['csv'] } : { Log: ['log'] } });
-      if (dest) await ws.fs.writeFile(dest, Buffer.from(text));
-    }
-    display();
-  }
-  async function monitor() {
-    if (panel) return panel.reveal();
-    panel = w.createWebviewPanel('crystal.serial', 'Serial Monitor & Plotter', v.ViewColumn.Beside, {
-      enableScripts: true,
-      localResourceRoots: [],
-      retainContextWhenHidden: true,
-    });
-    panel.onDidDispose(() => {
-      panel = undefined;
-      disconnect();
-    });
-    panel.webview.onDidReceiveMessage((m) => onSerial(m).catch(fail));
-    panel.webview.html = fs
-      .readFileSync(path.join(__dirname, 'serial.html'), 'utf8')
-      .replaceAll('%n%', crypto.randomBytes(18).toString('hex'));
-  }
+  serialMonitor = serial.createMonitor({
+    vscode: v,
+    dirname: __dirname,
+    root,
+    config,
+    save,
+    log,
+    confirm,
+    selectPort,
+    checkPort,
+    exclusive,
+    onChange: () => change.fire(),
+    fail,
+  });
   const actions = {
     setup: async () => {
       await setup();
@@ -395,7 +287,7 @@ function install(context) {
     port: selectPort,
     verify: () => build(),
     upload: () => build(true),
-    serial: monitor,
+    serial: () => serialMonitor.open(),
     deps: async () => {
       const cfg = config();
       out.show(true);
@@ -442,7 +334,7 @@ function install(context) {
       return {
         sketch: c.sketch, board: c.board, port: c.port, count: devices.length,
         offline: !!c.port && !devices.some(d => d.port === c.port),
-        options: Object.values(c.options || {}).join(', '), busy, status,
+        options: Object.values(c.options || {}).join(', '), busy, status: serialMonitor.status(),
         result: last ? (last.success ? 'Passed' : 'Failed') : '',
       };
     } catch { return { unavailable: true }; }
@@ -498,76 +390,35 @@ function install(context) {
     change,
     provider,
     ws.onDidChangeWorkspaceFolders(() => {
-      disconnect();
+      serialMonitor.disconnect();
       log.clear();
       last = undefined;
       devices = [];
       problems.clear();
-      panel?.dispose();
+      serialMonitor.closePanel();
       change.fire();
     }),
     {
       dispose() {
         disposed = true;
         clearInterval(watch);
-        clearTimeout(pending);
-        connection?.close();
-        panel?.dispose();
+        serialMonitor.dispose();
       },
     },
   );
 
-  return async (folder, agent, name, args, valid, signal, denied) => {
-    if (folder !== root() || !valid()) throw Error();
-    const c = config();
-    if(name==='build_record'){
-      if(!last || last.sketch!==c.sketch || hash(await fs.promises.readFile(fw.sketch(folder,c.sketch)))!==last.source)
-        throw Error('Verify the current sketch first.');
-      return {path:c.sketch.replaceAll('\\','/'),body:[
-        'Firmware build '+last.at+' · '+last.fqbn+' · '+(last.success?'compiled':'failed'),
-        'Libraries: '+last.used.map(l=>l.name+'@'+l.version).join(', '),
-        ...last.diagnostics.slice(0,4).map(d=>d.file+':'+d.line+' '+d.message)
-      ].join('\n').slice(0,1800)};
-    }
-    if (name === 'discover_boards') return fw.devices();
-    if (name === 'installed_libraries') return (await fw.libraries()).slice(0, 300);
-    if (name === 'firmware_configuration') return c;
-    if (name === 'compiler_diagnostics') return last || { status: 'No build in this window' };
-    if (name === 'shared_serial') {
-      const text = log.lines
-        .slice(-20)
-        .map((r) => r.text)
-        .join('\n')
-        .slice(-2000);
-      if (
-        !text ||
-        secret.test(text) ||
-        !(await confirm('Share these lines with ' + agent + '?', text, 'Share once')) ||
-        !valid()
-      ) { denied?.(); throw Error(); }
-      return { untrustedSerial: text };
-    }
-    fw.sketch(folder, c.sketch);
-    if (
-      name === 'compile_firmware' &&
-      (await confirm(
-        'Compile for ' + agent + '?',
-        c.sketch + ' · ' + fw.target(c) + '\nUses installed compilers. No upload.',
-        'Compile',
-      )) &&
-      valid() &&
-      c.sketch === config().sketch &&
-      fw.target(c) === fw.target(config())
-    )
-      return exclusive(() => build(false, valid, signal));
-    if (name === 'compile_firmware' || name === 'shared_serial') denied?.();
-    if (
-      name === 'propose_firmware_fix' &&
-      (await confirm('Save unverified proposal from ' + agent + '?', args.proposal, 'Save proposal')) &&
-      valid()
-    )
-      return { path: c.sketch.replaceAll('\\', '/') };
-    throw Error('Denied');
-  };
+  return embeddedTools.createBridge({
+    fs,
+    fw,
+    hash,
+    secret,
+    root,
+    config,
+    getLast: () => last,
+    getSerialLines: () => log.lines,
+    confirm,
+    exclusive,
+    build,
+  });
 }
 module.exports = { install, projectSettings };

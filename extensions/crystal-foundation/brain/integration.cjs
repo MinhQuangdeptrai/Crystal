@@ -200,4 +200,4 @@ async function connect({
     throw e;
   }
 }
-module.exports = { agents, descriptor, connect, token };
+module.exports = { agents, descriptor, connect, token, log };

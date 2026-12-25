@@ -1,8 +1,11 @@
 param([Parameter(Mandatory)][ValidatePattern('^c-\d+$')][string]$Stage)
 $ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $root = Join-Path $repo ".crystal-local/m7/package-$Stage"
-$payload = Get-Content -LiteralPath (Join-Path $repo ".crystal-local/m7/payload-$Stage.json") -Raw | ConvertFrom-Json -AsHashtable
+$payloadObj = Get-Content -LiteralPath (Join-Path $repo ".crystal-local/m7/payload-$Stage.json") -Raw | ConvertFrom-Json
+$payload = @{}
+foreach ($prop in $payloadObj.PSObject.Properties) { $payload[$prop.Name] = $prop.Value }
 $notices = (Resolve-Path (Join-Path $repo '.crystal-local/jcode-lab/notices')).Path
 $destination = Join-Path $repo "dist/Crystal-0.3-Alpha-$Stage-win32-x64-private.zip"
 $expected = @{}
@@ -14,7 +17,7 @@ try {
         [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, (Join-Path $root $file), $name, 'Fastest')
     }
     foreach ($file in Get-ChildItem -LiteralPath $notices -Recurse -File) {
-        $name = 'Crystal/ThirdParty/' + [IO.Path]::GetRelativePath($notices, $file.FullName).Replace('\','/')
+        $name = 'Crystal/ThirdParty/' + $file.FullName.Substring($notices.TrimEnd('\','/').Length + 1).Replace('\','/')
         $expected[$name] = (Get-FileHash -LiteralPath $file.FullName).Hash
         [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $file.FullName, $name, 'Fastest')
     }
@@ -24,8 +27,11 @@ try {
     $count = $zip.Entries.Count
     foreach ($entry in $zip.Entries) {
         $stream = $entry.Open()
-        try { $digest = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($stream)) }
-        finally { $stream.Dispose() }
+        try {
+            $sha = [Security.Cryptography.SHA256]::Create()
+            try { $digest = ([BitConverter]::ToString($sha.ComputeHash($stream))).Replace('-', '') }
+            finally { $sha.Dispose() }
+        } finally { $stream.Dispose() }
         if ($digest -ne $expected[$entry.FullName]) { throw "Invalid entry $($entry.FullName)" }
         $expected.Remove($entry.FullName)
     }

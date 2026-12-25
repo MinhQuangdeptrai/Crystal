@@ -49,8 +49,16 @@ async function readEntry(bytes, name, limit) {
     const stream = await new Promise((resolve, reject) =>
       zip.openReadStream(match, (error, result) => error ? reject(error) : resolve(result)));
     const chunks = [];
-    for await (const chunk of stream) chunks.push(chunk);
-    return Buffer.concat(chunks);
+    let size = 0;
+    for await (const chunk of stream) {
+      size += chunk.byteLength;
+      if (size > limit) {
+        stream.destroy();
+        throw Error('Open VSX verification entry too large.');
+      }
+      chunks.push(chunk);
+    }
+    return Buffer.concat(chunks, size);
   } finally {
     zip.close();
   }
