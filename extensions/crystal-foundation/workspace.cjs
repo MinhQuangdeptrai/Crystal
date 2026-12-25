@@ -37,13 +37,13 @@ function install(context, inspector, checkpoint = async () => {}, custom) {
   const own = (...items) => context.subscriptions.push(...items);
   const stateKey = 'crystal.workspace.layout.v1';
   const previousState = context.workspaceState.get(stateKey);
-  let state = previousState || { mode: 'vibe', layouts: {} };
+  let state = previousState || { mode: 'developer', layouts: {} };
   let switching = false;
   const bar = window.createStatusBarItem('crystal.mode', vscode.StatusBarAlignment.Left, 99);
   const chat = window.createStatusBarItem('crystal.chat', vscode.StatusBarAlignment.Left, 100);
   chat.name = 'Return to Crystal Chat';
-  chat.text = '$(comment-discussion) Chat';
-  chat.tooltip = 'Return to Chat (Ctrl+Alt+1)';
+  chat.text = '$(sparkle) Vibe Mode';
+  chat.tooltip = 'Open in Agents (Ctrl+Alt+1)';
   chat.command = 'crystal.workspace.vibe';
   own(chat);
   bar.name = 'Crystal workspace mode';
@@ -93,7 +93,7 @@ function install(context, inspector, checkpoint = async () => {}, custom) {
     const vibe = mode === 'vibe';
     await execute('setContext', 'crystal.vibeMode', vibe);
     await execute('setContext','crystal.embeddedMode',mode==='embedded');
-    bar.text = vibe ? '$(sparkle) Vibe Mode' : mode==='embedded'?'$(circuit-board) Embedded Mode':'$(code) Developer Mode';
+    bar.text = vibe ? '$(comment-discussion) Classic Chat' : mode==='embedded'?'$(circuit-board) Embedded Mode':'$(code) Developer Mode';
     bar.tooltip = 'Switch Crystal workspace mode';
     bar.show();
     if (vibe) chat.hide(); else chat.show();
@@ -194,12 +194,20 @@ function install(context, inspector, checkpoint = async () => {}, custom) {
       switching = false;
     }
   }
-  register('vibe', () => switchMode('vibe'));
+  async function openVibe() {
+    try {
+      await execute('workbench.action.openWorkspaceInAgentsWindow', { reveal: 'new' });
+    } catch {
+      window.showErrorMessage('Could not open Agents. Check that Chat and Agent Host are enabled.');
+    }
+  }
+  register('vibe', openVibe);
   register('developer', () => switchMode('developer'));
   register('embedded',()=>switchMode('embedded'));
   register('switch', async()=>{
-    const choice=await window.showQuickPick(['Vibe','Developer','Embedded'],{title:'Crystal workspace mode'});
-    if(choice)await switchMode(choice.toLowerCase());
+    const choice=await window.showQuickPick(['Vibe','Developer','Embedded','Classic Chat'],{title:'Crystal workspace mode'});
+    if (choice === 'Vibe') return openVibe();
+    if(choice)await switchMode(choice === 'Classic Chat' ? 'vibe' : choice.toLowerCase());
   });
   // The workbench may restore its sidebar before the extension sets the view's when-clause.
   const restoreNavigation = state.mode === 'vibe' && context.workspaceState.get(viewKey, true);

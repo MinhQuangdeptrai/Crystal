@@ -69,6 +69,31 @@ assert.ok(start >= 0 && stop > start && stop - start < 800, 'Expected the pinned
 apply(code.slice(start,stop + end.length), code.slice(start,stop) + '}, 2 /* AuxiliaryBar */);');
 writeFileSync(target, code);
 product.checksums[bundle] = hash(target, 'base64');
+// Respect explicit picker choices. Prefer local Jcode only in the native fallback.
+const sessionsBundle = 'vs/sessions/sessions.desktop.main.js';
+const sessionsFile = 'resources/app/out/' + sessionsBundle;
+const sessionsPath = join(temp, sessionsFile);
+assert.equal(hash(sessionsPath,'base64'), product.checksums[sessionsBundle]);
+code = read(sessionsPath);
+const fallback = 'const first2 = this.sessionsManagementService.getSessionTypesForFolder(folderUri).find((type) => (!providerId || type.providerId === providerId) && this._isProviderAllowed(type.providerId));';
+apply(fallback, fallback.replace('first2', 'eligible').replace('.find(', '.filter(') +
+  '\n    const first2 = eligible.find(t => t.providerId === "local-agent-host" && t.sessionType.id === "jcode") ?? eligible[0];');
+writeFileSync(sessionsPath, code);
+product.checksums[sessionsBundle] = hash(sessionsPath, 'base64');
+const host = 'resources/app/out/vs/platform/agentHost/node/agentHostMain.js';
+const hostPath = join(temp, host);
+assert.equal(hash(hostPath), approved[host]);
+const hostCode = read(hostPath);
+const registration = 'providerService.registerProvider(instantiationService.createInstance(CopilotAgent, hostLaunchKind === "vscode_main_process" /* VSCodeMainProcess */));';
+assert.ok(hostCode.includes(registration) && hostCode.indexOf(registration) === hostCode.lastIndexOf(registration));
+writeFileSync(hostPath, hostCode.replace(registration, registration + `
+    if (hostLaunchKind === "vscode_main_process") {
+      const providerPath = nodeRequire("node:url").fileURLToPath(new URL("../../../../../extensions/crystal-foundation/jcode/agents-provider.cjs", import.meta.url));
+      const { createProvider } = nodeRequire(providerPath);
+      providerService.registerProvider(createProvider({
+        Emitter, observableValue, resolveAgentChatContext, userDataPath: environmentService.userDataPath
+      }));
+    }`));
 writeFileSync(join(temp,productFile), JSON.stringify(product,null,'\t')+'\n');
 const files = {};
 for (const name of readdirSync(temp, { recursive: true }).sort()) {
@@ -78,7 +103,7 @@ for (const name of readdirSync(temp, { recursive: true }).sort()) {
   if (!stat.isFile()) continue;
   const file = name.replaceAll('\\','/');
   files[file] = hash(path);
-  if (![productFile, relative].includes(file) && (!file.startsWith(ext) || file.startsWith(ext+'node_modules/')))
+  if (![productFile, relative, host, sessionsFile].includes(file) && (!file.startsWith(ext) || file.startsWith(ext+'node_modules/')))
     assert.equal(files[file], approved[file], file);
 }
 renameSync(temp,destination);

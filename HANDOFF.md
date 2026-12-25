@@ -2,6 +2,12 @@
 
 ## Current checkpoint
 
+**c-37 · Native Agents chat preview** — [Crystal.exe](.crystal-local/m7/package-c-37/Crystal.exe). Vibe Mode opens the native Agents window for the editor workspace. Use the status bar, Ctrl+Alt+1 with workbench focus or Crystal: Vibe Mode. New editor workspaces start in Developer Mode. Existing editor layouts remain available. Switch Workspace Mode → Classic Chat keeps the previous tool-capable experience. Jcode is the local fallback when no provider has been picked. First launch may show optional Copilot onboarding. Continue without signing in for Jcode. Keep Workspace Trust decisions with the user.
+
+One approved Vilao turn succeeded through the packaged Agents UI after the user confirmed rotation. Budget exhausted. Do not repeat. See [evidence](evidence/m111/agents-c37.md). This preview requires VILAO_API_KEY in the launch environment. It supports plain chat only. Before expanding it, bind tools to the native session's verified folder and trust changes, implement approval forwarding, and verify cancellation, streaming and restart recovery separately. Do not promote this preview as a replacement for the full c-33 distribution.
+
+## Protected private release
+
 **c-33 · Crystal 0.3 Alpha · M11.1 stabilization · private Windows x64**
 
 Run [Crystal.exe](.crystal-local/m7/package-c-33/Crystal.exe) at `D:\Crystal\.crystal-local\m7\package-c-33\Crystal.exe` or extract the entire [private ZIP](dist/Crystal-0.3-Alpha-c-33-win32-x64-private.zip) from `D:\Crystal\dist\Crystal-0.3-Alpha-c-33-win32-x64-private.zip`. Product commit `01a54c7`, final checkpoint tag `crystal-c33-private`. c-30 stays at `crystal-c30-protected`. No M12 work.

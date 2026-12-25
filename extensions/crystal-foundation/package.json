@@ -125,7 +125,8 @@
 
       "workbench.layoutControl.enabled": false,
       "workbench.secondarySideBar.defaultVisibility": "hidden",
-      "chat.disableAIFeatures": true,
+      "chat.disableAIFeatures": false,
+      "chat.agentHost.enabled": true,
       "workbench.browser.dataStorage": "workspace",
       "workbench.browser.enableChatTools": false,
       "workbench.colorCustomizations": {

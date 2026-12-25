@@ -5,7 +5,8 @@ const crypto = require('node:crypto');
 const { providers, modelId } = require('./providers.cjs');
 const { hostTools } = require('./tools.cjs');
 const runtime = require('./runtime.cjs');
-const { canonical, hash, secret } = require('../brain/scope.cjs');
+const { hash, secret } = require('../brain/scope.cjs');
+const { captureProject } = require('./project.cjs');
 
 function install(context, inspector, embedded, checkpoint) {
   const v = require('vscode'),
@@ -24,7 +25,7 @@ function install(context, inspector, embedded, checkpoint) {
       context.globalStorageUri.authority
     )
       return;
-    return canonical(f.uri.fsPath);
+    return f.uri.fsPath;
   };
   const panels = new Set();
   let closing = Promise.resolve(),
@@ -49,11 +50,12 @@ function install(context, inspector, embedded, checkpoint) {
   );
 
   async function chat(draft = '') {
-    const project = root();
-    if (!project) {
+    const binding = captureProject(root);
+    if (!binding) {
       void w.showWarningMessage('Open one trusted local project to use Custom Providers.');
       return false;
     }
+    const project = binding.root;
     const storage = path.join(context.storageUri.fsPath, 'jcode', hash(project));
     const relative = path.relative(project, storage);
     if (!relative.startsWith('..' + path.sep) && !path.isAbsolute(relative)) return false;
@@ -72,8 +74,7 @@ function install(context, inspector, embedded, checkpoint) {
     // Two trusted windows can represent one folder with distinct workspace IDs.
     // Share only new session references within this profile and exact directory
     // identity. Keep c-30 state and per-workspace M9 references in place.
-    const stat = fs.statSync(project, { bigint: true });
-    const scope = hash(JSON.stringify([project, String(stat.dev), String(stat.ino)]));
+    const scope = binding.storageKey;
     const prefix = 'crystal.jcode.project.' + scope + '.';
     const shared = path.join(context.globalStorageUri.fsPath, 'jcode', scope);
     const rows = () =>
@@ -102,15 +103,7 @@ function install(context, inspector, embedded, checkpoint) {
       attachment,
       generation = 0,
       stopping = false;
-    const valid = () => {
-      try {
-        if (!panels.has(self) || root() !== project) return false;
-        const now = fs.statSync(project, { bigint: true });
-        return now.dev === stat.dev && now.ino === stat.ino;
-      } catch {
-        return false;
-      }
-    };
+    const valid = () => panels.has(self) && binding.isCurrent();
     const post = (data) => {
       if (valid()) void web.postMessage(data);
     };
