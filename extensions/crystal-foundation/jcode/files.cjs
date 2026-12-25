@@ -20,6 +20,7 @@ function registerFiles(
   register,
   { root, storage, dirty, exclude, approve, checkpoint, changed = () => {}, key },
 ) {
+  const seen = new Map();
   function guard(file, folder = false) {
     requireThat(scope.allowed(file, exclude()) && (folder || scope.sourcePath(file)));
     requireThat(!/[<>?"*|\u202a-\u202e\u2066-\u2069]/.test(file));
@@ -59,6 +60,12 @@ function registerFiles(
     );
   }
   async function commit(action, detail, rows, live, prior) {
+    for (const row of rows) {
+      requireThat(
+        !seen.has(row.file) || seen.get(row.file) === prior?.stamp,
+        'File changed since last read. Read again.',
+      );
+    }
     for (const { file, current } of rows) {
       guard(file, current === directory);
       if (typeof current === 'string' && current !== directory)
@@ -78,6 +85,7 @@ function registerFiles(
     requireThat(check(), 'File changed since inspection. Read again.');
     requireThat(typeof checkpoint.commit === 'function', 'Enable M9 snapshots before editing.');
     const batch = await checkpoint.commit(rows, check);
+    for (const row of rows) seen.delete(row.file);
     for (const r of rows)
       changed({
         file: r.file,
@@ -159,6 +167,7 @@ function registerFiles(
           length > 0 &&
           length <= 32000,
       );
+      seen.set(file, record.stamp);
       const text = record.text;
       const slice = text.slice(offset, offset + length);
       return text.length === slice.length && slice
@@ -185,6 +194,7 @@ function registerFiles(
     'Create a new source, README or test file in an existing directory. Never overwrites.',
     full,
     async ({ path: file, text }, live) => {
+      requireThat(typeof text === 'string' && text.length <= 64000);
       fresh(file);
       return commit('Create file', file + '\n\n' + text, [{ file, old: null, current: text }], live);
     },
@@ -195,7 +205,10 @@ function registerFiles(
     full,
     async ({ path: file, text }, live) => {
       const r = read(file);
-      requireThat(r.text !== text && r.text.length <= 64000, 'Unchanged or too large. Use edit_file.');
+      requireThat(
+        typeof text === 'string' && text.length <= 64000 && r.text !== text && r.text.length <= 64000,
+        'Unchanged or too large. Use edit_file.',
+      );
       return commit('Replace file', file + '\n\n' + text, [{ file, old: r.text, current: text }], live, r);
     },
   );
@@ -214,7 +227,13 @@ function registerFiles(
     async ({ path: file, edits }, live) => {
       const r = read(file);
       let text = r.text;
-      requireThat(JSON.stringify(edits).length <= 64000, 'Edit request too large.');
+      requireThat(
+        Array.isArray(edits) &&
+          edits.length <= 24 &&
+          edits.every((e) => typeof e.oldText === 'string' && typeof e.newText === 'string') &&
+          JSON.stringify(edits).length <= 64000,
+        'Edit request too large.',
+      );
       for (const edit of edits) {
         const at = text.indexOf(edit.oldText);
         requireThat(

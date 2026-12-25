@@ -339,6 +339,8 @@
         const scroll = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 72;
         switch (m.type) {
           case 'choices': {
+            const priorProvider = provider.value,
+              priorModel = model.value;
             options = m.options;
             const current = m.rows.find((r) => r.uid === m.selected);
             provider.replaceChildren(...options.map((p) => new Option(p.name, p.id)));
@@ -351,8 +353,14 @@
               provider.value = current.provider;
               historySelect.value = current.uid;
             }
+            if (!current && options.some((p) => p.id === priorProvider)) provider.value = priorProvider;
             models();
             if (current) model.value = current.model;
+            else if (
+              provider.value === priorProvider &&
+              Array.from(model.options).some((o) => o.value === priorModel)
+            )
+              model.value = priorModel;
             el('project').textContent = m.root;
             if (!model.value) el('status').textContent = 'Add a provider and model in Providers.';
             break;
@@ -387,6 +395,7 @@
             el('status').textContent =
               m.text + (m.disconnected ? ' Resume from history or start a new chat.' : '');
             offline = !!m.disconnected;
+            if (offline) historySelect.value = '';
             break;
           case 'summary':
             add('small', m.text.slice(0, 220), 'tool-summary');

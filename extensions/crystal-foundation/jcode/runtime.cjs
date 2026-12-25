@@ -277,7 +277,10 @@ async function open({ dir = path.join(__dirname, 'runtime'), home, profile, mode
         try {
           const watchdog = new Promise((_, reject) => {
             interrupt = reject;
-            timer = setTimeout(() => reject(Error('Request timeout')), 360000);
+            timer = setTimeout(() => {
+              reject(Error('Request timeout'));
+              void client.cancel(id).catch(close);
+            }, 360000);
           });
           const result = await Promise.race([
             watchdog,
@@ -285,6 +288,13 @@ async function open({ dir = path.join(__dirname, 'runtime'), home, profile, mode
               images,
               onEvent: (e) => {
                 if (!valid() || closed || cancelled || !active) return;
+                // The agent has a second network recovery loop after provider retries.
+                // Interrupt during its backoff, before the ambiguous POST can be sent again.
+                if (e.ev === 'connection_phase' && /retry|reconnect|waiting.*network/i.test(e.phase)) {
+                  interrupt?.(Error('Network interrupted'));
+                  void client.cancel(id).catch(close);
+                  return;
+                }
                 switch (e.ev) {
                   case 'permission_request':
                     void client.respondToPermission(id, e.request_id, 'deny').catch(close);

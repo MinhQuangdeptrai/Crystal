@@ -34,7 +34,7 @@ function install(context, inspector, embedded, checkpoint) {
       return w.showInformationMessage('Finish active requests before changing providers.');
     try {
       await profiles.manage();
-      for (const item of panels) item.choices();
+      for (const item of panels) await item.reset();
     } catch {
       void w.showWarningMessage('Could not save the provider. Check secure storage.');
     }
@@ -67,7 +67,7 @@ function install(context, inspector, embedded, checkpoint) {
     const web = panel.webview;
     const stateKey = 'crystal.jcode.sessions.' + hash(project);
     const rows = () => context.workspaceState.get(stateKey, []);
-    const self = { panel, busy: false, choices };
+    const self = { panel, busy: false, choices, reset };
     panels.add(self);
     let turn,
       denied = false;
@@ -285,6 +285,7 @@ function install(context, inspector, embedded, checkpoint) {
           browserListener?.dispose();
         }
         post({ type: 'status', text: error, disconnected: true });
+        choices();
       } finally {
         turn?.abort();
         turn = undefined;

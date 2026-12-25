@@ -232,3 +232,59 @@ test('M11 bounded rate gate and non-reflective transport errors', () => {
   assert.match(rt.failure(Error('timeout')), /timed out/);
   assert.match(rt.failure(Error('ECONNRESET')), /interrupted/);
 });
+test('M11 interrupted transport drops a single POST, restores persisted history without replay', async (t) => {
+  const { storage } = fixture(t);
+  let count = 0;
+  const server = require('node:http').createServer((req, res) => {
+    if (req.method === 'POST') count++;
+    req.socket.destroy();
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  t.after(() => server.close());
+  const opts = runtimeOptions(storage, 'dropped', 'http://127.0.0.1:' + server.address().port + '/v1');
+  const session = await rt.open(opts);
+  try {
+    await assert.rejects(session.send('Transport loss probe', [], () => {}));
+  } finally {
+    await session.close();
+  }
+  assert.equal(count, 1);
+  const resumed = await rt.open({ ...opts, id: session.id });
+  try {
+    assert(resumed.history.some((r) => r.role === 'user' && r.content.includes('Transport loss')));
+    assert.equal(count, 1);
+  } finally {
+    await resumed.close();
+  }
+});
+test('M11 inert Markdown, code tokens, estimate, revision controls and draft-only retry', async (t) => {
+  const b = await require('../.crystal-local/m1-code-oss/node_modules/playwright').chromium.launch();
+  t.after(() => b.close());
+  const p = await b.newPage();
+  await p.evaluate(() => {
+    window.sent = [];
+    window.acquireVsCodeApi = () => ({ postMessage: (m) => window.sent.push(m) });
+  });
+  await p.setContent(
+    fs.readFileSync(path.join(ext, 'jcode/chat.html'), 'utf8').replaceAll('%nonce%', 'YWJjZGVmZ2g='),
+  );
+  await p.evaluate(() => {
+    const fence = String.fromCharCode(96).repeat(3);
+    for (const m of [
+      { type: 'user', text: 'test' },
+      { type: 'text_delta', text: '# Review\n**ok**\n' + fence + 'python\ndef x():' },
+      { type: 'text_delta', text: '\n    return 42\n' + fence + '\n<img src=x>' },
+      { type: 'token_usage', input: 1000, output: 2000, rates: [1, 2] },
+      { type: 'changed', row: { file: 'app.py', kind: 'Added', batch: 'one' } },
+    ])
+      window.postMessage(m);
+  });
+  assert.equal(await p.locator('h3').innerText(), 'Review');
+  assert.equal(await p.locator('pre .literal').innerText(), '42');
+  assert.equal(await p.locator('img').count(), 0);
+  assert.match(await p.locator('#usage').innerText(), /0\.00500/);
+  await p.click('#retry');
+  assert.equal(await p.inputValue('#draft'), 'test');
+  await p.getByText('Diff', { exact: true }).click();
+  assert.deepEqual(await p.evaluate(() => window.sent.map((r) => r.action)), ['ready', 'diff']);
+});
