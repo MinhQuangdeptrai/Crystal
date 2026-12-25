@@ -3,7 +3,7 @@
 const fs = require('node:fs'),
   path = require('node:path'),
   assert = require('node:assert/strict');
-const { chromium } = require('../.crystal-local/m1-code-oss/node_modules/playwright');
+const { chromium } = require('./playwright-support.cjs');
 const stage = process.argv[2] || 'c-9';
 assert.match(stage, /^c-\d+$/);
 const app = path.resolve('.crystal-local/m7/package-' + stage + '/resources/app');

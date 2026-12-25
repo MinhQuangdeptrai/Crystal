@@ -258,7 +258,7 @@ test('M11 interrupted transport drops a single POST, restores persisted history 
   }
 });
 test('M11 inert Markdown, code tokens, estimate, revision controls and draft-only retry', async (t) => {
-  const b = await require('../.crystal-local/m1-code-oss/node_modules/playwright').chromium.launch();
+  const b = await require('./playwright-support.cjs').chromium.launch();
   t.after(() => b.close());
   const p = await b.newPage();
   await p.evaluate(() => {

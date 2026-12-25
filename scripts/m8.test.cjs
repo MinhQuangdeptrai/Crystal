@@ -10,7 +10,7 @@ const { parse, targets } = require(path.join(ext, 'brain/parse.cjs'));
 const { projectSettings } = require(path.join(ext, 'embedded.cjs'));
 const tools = require(path.join(ext, 'embedded-tools.cjs'));
 test('Arduino sidebar toolbar dispatch, project gate and narrow layout', async t => {
-  const browser = await require('../.crystal-local/m1-code-oss/node_modules/playwright').chromium.launch({headless:true});
+  const browser = await require('./playwright-support.cjs').chromium.launch({headless:true});
   t.after(() => browser.close());
   const page = await browser.newPage({viewport:{width:220,height:650}});
   await page.evaluate(() => {
@@ -84,7 +84,7 @@ test('embedded contract has no hardware-write operation or arbitrary build argum
   assert.equal(tools.names.length, 7);
 });
 test('SIMULATED serial webview filters, pauses, resumes and requests bounded exports', async (t) => {
-  const browser = await require('../.crystal-local/m1-code-oss/node_modules/playwright').chromium.launch({
+  const browser = await require('./playwright-support.cjs').chromium.launch({
     headless: true,
   });
   t.after(() => browser.close());

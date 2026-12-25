@@ -3,7 +3,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { chromium } = require('../.crystal-local/m1-code-oss/node_modules/playwright');
+const { chromium } = require('./playwright-support.cjs');
 
 test('Chat composer routes typed drafts once, preserving IME and multiline input', async t => {
   const ext = process.env.CRYSTAL_TEST_EXTENSION || path.resolve('extensions/crystal-foundation');

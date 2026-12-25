@@ -3,6 +3,7 @@ const path = require('node:path');
 const fs = require('node:fs');
 const crypto = require('node:crypto');
 const { providers, modelId } = require('./providers.cjs');
+const { serveBridge } = require('./agents-bridge.cjs');
 const { hostTools } = require('./tools.cjs');
 const runtime = require('./runtime.cjs');
 const { hash, secret } = require('../brain/scope.cjs');
@@ -12,6 +13,13 @@ function install(context, inspector, embedded, checkpoint) {
   const v = require('vscode'),
     { window: w, workspace: ws } = v;
   const profiles = providers(context, w);
+  const bridge =
+    ['file', 'vscode-userdata'].includes(context.globalStorageUri?.scheme) &&
+    path.isAbsolute(context.globalStorageUri.fsPath) &&
+    !context.globalStorageUri.authority
+      ? serveBridge({ storageDir: context.globalStorageUri.fsPath, profiles })
+      : undefined;
+  if (bridge) context.subscriptions.push(bridge);
   const root = () => {
     const f = ws.workspaceFolders?.[0];
     if (
@@ -342,6 +350,7 @@ function install(context, inspector, embedded, checkpoint) {
   return {
     chat,
     close: async () => {
+      bridge?.dispose();
       dispose();
       await closing;
     },

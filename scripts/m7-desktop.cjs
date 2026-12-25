@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { _electron } = require('../.crystal-local/m1-code-oss/node_modules/playwright');
+const { _electron } = require('./playwright-support.cjs');
 
 const lab = path.resolve('.crystal-local/m7');
 

@@ -6,6 +6,71 @@ const test = require('node:test'),
 const ext = process.env.CRYSTAL_TEST_EXTENSION || path.resolve('extensions/crystal-foundation');
 const { Turn } = require(path.join(ext, 'jcode/turn.cjs'));
 
+test('Native Jcode resolves custom provider credentials via local IPC bridge without VILAO_API_KEY', async t => {
+  const fs = require('node:fs');
+  const root = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'agents-bridge-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const { serveBridge, queryBridge, descriptorName } = require(path.join(ext, 'jcode/agents-bridge.cjs'));
+  const runtime = require(path.join(ext, 'jcode/runtime.cjs'));
+  const { createProvider } = require(path.join(ext, 'jcode/agents-provider.cjs'));
+  const secretKey = 'sk-bridge-secret-value-12345';
+  const savedEnv = process.env.VILAO_API_KEY;
+  delete process.env.VILAO_API_KEY;
+  t.after(() => {
+    if (savedEnv === undefined) delete process.env.VILAO_API_KEY;
+    else process.env.VILAO_API_KEY = savedEnv;
+  });
+  const profiles = {
+    all: () => [{ id: 'custom-1', name: 'Private Gateway', base: 'https://gateway.example.test/v1', models: ['my-coder-1'] }],
+    credential: async (p) => (p.id === 'custom-1' ? secretKey : undefined),
+  };
+  const bridge = serveBridge({ storageDir: root, profiles });
+  t.after(() => bridge.dispose());
+  await bridge.ready;
+
+  // Never persist credentials in descriptor metadata.
+  const rawDescriptor = fs.readFileSync(path.join(root, descriptorName), 'utf8');
+  assert.ok(!rawDescriptor.includes(secretKey));
+
+  // Reject tampered tokens.
+  const info = JSON.parse(rawDescriptor);
+  const badPath = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'agents-bridge-bad-'));
+  t.after(() => fs.rmSync(badPath, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(badPath, descriptorName), JSON.stringify({ ...info, token: '0'.repeat(48) }));
+  assert.equal(await queryBridge(badPath, 'resolve', { modelId: 'custom-1::my-coder-1' }), null);
+
+  let observedModels;
+  let usedRoute;
+  t.mock.method(runtime, 'stateDirectory', () => root);
+  t.mock.method(runtime, 'open', async (opts) => {
+    usedRoute = { base: opts.profile.base, model: opts.model, key: opts.key };
+    return {
+      id: 'session_bridge',
+      async send(_prompt, _images, emit) {
+        emit({ type: 'text_replace', text: 'via-bridge' });
+        return new Turn().summary([]);
+      },
+      async close() {},
+    };
+  });
+  const events = [];
+  const provider = createProvider({
+    Emitter: class { fire(e) { events.push(e); } dispose() {} },
+    observableValue: (_, value) => ({ value, set(next) { observedModels = next; this.value = next; } }),
+    resolveAgentChatContext: context => ({ owner: { get: () => context } }),
+    userDataPath: root,
+  });
+  t.after(() => provider.dispose());
+  await provider.chats.createChat('c1', 's1', {});
+  assert.ok(observedModels.some(m => m.id === 'custom-1::my-coder-1'));
+  await provider.chats.changeModel('c1', { id: 'custom-1::my-coder-1' }, 's1');
+  await provider.chats.sendMessage('c1', 'hi', [], [], 't1', null, 'local', 's1');
+  assert.deepEqual(usedRoute, { base: 'https://gateway.example.test/v1', model: 'my-coder-1', key: secretKey });
+  assert.equal(events[0].action.part.content, 'via-bridge');
+  bridge.dispose();
+  assert.ok(!fs.existsSync(path.join(root, descriptorName)));
+});
+
 test('Native Jcode accepts plain text only and emits one completed turn in the owning chat', async t => {
   const fs = require('node:fs');
   const root = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'agents-test-'));

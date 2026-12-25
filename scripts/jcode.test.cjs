@@ -165,7 +165,7 @@ test('Real Windows SDK and pinned managed binaries negotiate only Crystal tools 
   }
 });
 test('Custom chat renders provider text as inert content and emits one send', async (t) => {
-  const browser = await require('../.crystal-local/m1-code-oss/node_modules/playwright').chromium.launch();
+  const browser = await require('./playwright-support.cjs').chromium.launch();
   t.after(() => browser.close());
   const page = await browser.newPage();
   await page.evaluate(() => {

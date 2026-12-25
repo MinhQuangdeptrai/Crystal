@@ -63,10 +63,8 @@ function temp(t) {
 }
 // Chromium's headless-only executable. Pipe transport, no exposed debugging port.
 async function chromium(t, url) {
-  const shell = path.join(
-    process.env.LOCALAPPDATA,
-    'ms-playwright/chromium_headless_shell-1228/chrome-headless-shell-win64/chrome-headless-shell.exe',
-  );
+  const { headlessShellPath } = require('./playwright-support.cjs');
+  const shell = headlessShellPath();
   const proc = spawn(
     shell,
     [

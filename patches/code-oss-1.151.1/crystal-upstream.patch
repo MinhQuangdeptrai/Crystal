@@ -1,0 +1,158 @@
+diff --git a/src/vs/workbench/browser/layout.ts b/src/vs/workbench/browser/layout.ts
+index c8c2fba..0c33be5 100644
+--- a/src/vs/workbench/browser/layout.ts
++++ b/src/vs/workbench/browser/layout.ts
+@@ -432,6 +432,50 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
+ 
+ 		// State
+ 		this.initLayoutState(accessor.get(ILifecycleService), accessor.get(IFileService));
++// Applied inside Code OSS Layout.initLayout on the pinned RC1 desktop workbench.
++// Use workspace runtime state, not profile settings. Keep native Zen Mode in control.
++{
++  const keys = accessor.get(IContextKeyService);
++  const watched = new Set(['crystal.vibeMode', 'activeViewlet', 'inZenMode']);
++  let compact = false;
++  const sync = () => {
++    if (!this.workbenchGrid || keys.getContextKeyValue('inZenMode')) return;
++    const active = keys.getContextKeyValue('activeViewlet');
++    const chat = !!keys.getContextKeyValue('crystal.vibeMode') &&
++      (!active || active === 'workbench.view.extension.crystal-vibe');
++    if (compact === chat) return;
++    compact = chat;
++    this.setActivityBarHidden(chat || this.stateModel.isActivityBarHidden());
++    this.setStatusBarHidden(chat || !this.configurationService.getValue('workbench.statusBar.visible'));
++  };
++  this._register(keys.onDidChangeContext(event => {
++    if (event.affectsSome(watched)) queueMicrotask(sync);
++  }));
++}
++
++// Code OSS desktop command. Never accept a path from a command caller or webview.
++// The user grants trust by confirming this specific folder in the picker.
++this._register(CommandsRegistry.registerCommand('crystal.pickTrustedProject', async (services, purpose) => {
++  const dialog = services.get(IFileDialogService);
++  const trust = services.get(IWorkspaceTrustManagementService);
++  const files = services.get(IFileService);
++  const selected = await dialog.showOpenDialog({
++    title: 'Trust this project and its subfolders to run code in Crystal',
++    openLabel: purpose === 'select' ? 'Select and Trust' : 'Open and Trust',
++    canSelectFolders: true, canSelectFiles: false, canSelectMany: false,
++    availableFileSystems: ['file']
++  });
++  if (!selected?.length) return;
++  const folder = selected[0];
++  if (selected.length !== 1 || folder.scheme !== 'file' || folder.authority ||
++      !/^\/[a-z]:\/[^/]/i.test(folder.path) || folder.query || folder.fragment ||
++      !(await files.stat(folder)).isDirectory) throw Error('Select one local project folder, not a drive.');
++  await trust.workspaceTrustInitialized;
++  if (!(await trust.getUriTrustInfo(folder)).trusted) await trust.setUrisTrust([folder], true);
++  if (!(await trust.getUriTrustInfo(folder)).trusted) throw Error('Project trust was not saved.');
++  return folder.fsPath;
++}));
++
+ 	}
+ 
+ 	private registerLayoutListeners(): void {
+@@ -4133,7 +4177,7 @@ class LayoutStateModel extends Disposable {
+ 		const auxiliaryBarForceMaximized = this.configurationService.getValue(WorkbenchLayoutSettings.AUXILIARYBAR_FORCE_MAXIMIZED);
+ 		const workbenchState = this.contextService.getWorkbenchState();
+ 		const mainContainerDimension = configuration.mainContainerDimension;
+-		LayoutStateKeys.SIDEBAR_SIZE.defaultValue = Math.min(300, mainContainerDimension.width / 4);
++		LayoutStateKeys.SIDEBAR_SIZE.defaultValue = Math.min(264, mainContainerDimension.width / 4);
+ 		LayoutStateKeys.SIDEBAR_HIDDEN.defaultValue = workbenchState === WorkbenchState.EMPTY || auxiliaryBarForceMaximized === true;
+ 		LayoutStateKeys.AUXILIARYBAR_SIZE.defaultValue = auxiliaryBarForceMaximized ? Math.max(300, mainContainerDimension.width / 2) : Math.min(300, mainContainerDimension.width / 4);
+ 		LayoutStateKeys.AUXILIARYBAR_HIDDEN.defaultValue = (() => {
+@@ -4230,7 +4274,7 @@ class LayoutStateModel extends Disposable {
+ 
+ 		// Restrict auxiliary bar size in case of small window dimensions
+ 		if (this.isNew[StorageScope.WORKSPACE] && configuration.mainContainerDimension.width <= DEFAULT_WORKSPACE_WINDOW_DIMENSIONS.width) {
+-			this.setInitializationValue(LayoutStateKeys.SIDEBAR_SIZE, Math.min(300, configuration.mainContainerDimension.width / 4));
++			this.setInitializationValue(LayoutStateKeys.SIDEBAR_SIZE, Math.min(264, configuration.mainContainerDimension.width / 4));
+ 			this.setInitializationValue(LayoutStateKeys.AUXILIARYBAR_SIZE, Math.min(300, configuration.mainContainerDimension.width / 4));
+ 		}
+ 	}
+diff --git a/src/vs/workbench/contrib/workspace/browser/workspace.contribution.ts b/src/vs/workbench/contrib/workspace/browser/workspace.contribution.ts
+index e949e7b..e06f44c 100644
+--- a/src/vs/workbench/contrib/workspace/browser/workspace.contribution.ts
++++ b/src/vs/workbench/contrib/workspace/browser/workspace.contribution.ts
+@@ -874,7 +874,7 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration)
+ 			},
+ 			[WORKSPACE_TRUST_BANNER]: {
+ 				type: 'string',
+-				default: 'untilDismissed',
++				default: 'never',
+ 				description: localize('workspace.trust.banner.description', "Controls when the restricted mode banner is shown."),
+ 				tags: [WORKSPACE_TRUST_SETTING_TAG],
+ 				scope: ConfigurationScope.APPLICATION,
+diff --git a/src/vs/workbench/browser/workbench.contribution.ts b/src/vs/workbench/browser/workbench.contribution.ts
+index 6ca3689..f255752 100644
+--- a/src/vs/workbench/browser/workbench.contribution.ts
++++ b/src/vs/workbench/browser/workbench.contribution.ts
+@@ -981,7 +981,7 @@ const registry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Con
+ 						localize('window.menuBarVisibility.compact.web', "Menu is displayed as a compact button in the side bar.") :
+ 						localize({ key: 'window.menuBarVisibility.compact', comment: ['{0}, {1} is a placeholder for a setting identifier.'] }, "Menu is displayed as a compact button in the side bar. This value is ignored when {0} is {1} and {2} is either {3} or {4}.", '`#window.titleBarStyle#`', '`native`', '`#window.menuStyle#`', '`native`', '`inherit`')
+ 				],
+-				'default': isWeb ? 'compact' : 'classic',
++				'default': isWeb ? 'compact' : 'toggle',
+ 				'scope': ConfigurationScope.APPLICATION,
+ 				'markdownDescription': isMacintosh ?
+ 					localize('menuBarVisibility.mac', "Control the visibility of the menu bar. A setting of 'toggle' means that the menu bar is hidden and executing `Focus Application Menu` will show it. A setting of 'compact' will move the menu into the side bar.") :
+diff --git a/src/vs/workbench/contrib/files/browser/explorerViewlet.ts b/src/vs/workbench/contrib/files/browser/explorerViewlet.ts
+index f39c67e..e1c0eaa 100644
+--- a/src/vs/workbench/contrib/files/browser/explorerViewlet.ts
++++ b/src/vs/workbench/contrib/files/browser/explorerViewlet.ts
+@@ -271,7 +271,7 @@ export const VIEW_CONTAINER: ViewContainer = viewContainerRegistry.registerViewC
+ 		keybindings: { primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyE },
+ 		order: 0
+ 	},
+-}, ViewContainerLocation.Sidebar, { isDefault: true });
++}, ViewContainerLocation.AuxiliaryBar);
+ 
+ const openFolder = localize('openFolder', "Open Folder");
+ const addAFolder = localize('addAFolder', "add a folder");
+diff --git a/src/vs/workbench/contrib/sessions/browser/chat/sessionTypePicker.ts b/src/vs/workbench/contrib/sessions/browser/chat/sessionTypePicker.ts
+index 99b673f..402b8f6 100644
+--- a/src/vs/workbench/contrib/sessions/browser/chat/sessionTypePicker.ts
++++ b/src/vs/workbench/contrib/sessions/browser/chat/sessionTypePicker.ts
+@@ -526,7 +526,8 @@ export class SessionTypePicker extends Disposable {
+ 	 */
+ 	getPreferredSessionType(folderUri: URI): IPreferredSessionType | undefined {
+ 		const providerId = this._options?.providerId?.get();
+-		const first = this.sessionsManagementService.getSessionTypesForFolder(folderUri).find(type => (!providerId || type.providerId === providerId) && this._isProviderAllowed(type.providerId));
++		const crystalEligibleTypes = this.sessionsManagementService.getSessionTypesForFolder(folderUri).filter(type => (!providerId || type.providerId === providerId) && this._isProviderAllowed(type.providerId));
++		const first = crystalEligibleTypes.find(t => t.providerId === 'local-agent-host' && t.sessionType.id === 'jcode') ?? crystalEligibleTypes[0];
+ 		return first ? { providerId: first.providerId, sessionTypeId: first.sessionType.id } : undefined;
+ 	}
+ 
+diff --git a/src/vs/workbench/contrib/chat/browser/widget/media/chatWorkingLogo.css b/src/vs/workbench/contrib/chat/browser/widget/media/chatWorkingLogo.css
+index 888c068..f037540 100644
+--- a/src/vs/workbench/contrib/chat/browser/widget/media/chatWorkingLogo.css
++++ b/src/vs/workbench/contrib/chat/browser/widget/media/chatWorkingLogo.css
+@@ -95,3 +95,8 @@
+ 	will-change: transform;
+ 	pointer-events: none;
+ }
++
++.chat-working-progress > .chat-progress-icon > .chat-working-logo {
++	background: center / contain no-repeat url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NDQgNTQ0IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkNyeXN0YWwgZ2VvbWV0cmljIEMiPg0KICA8dGl0bGU+Q3J5c3RhbCBnZW9tZXRyaWMgQzwvdGl0bGU+DQogIDxkZWZzPg0KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0ibWFyay1pbmRpZ28iIHgxPSIwIiB5MT0iMCIgeDI9Ii45NCIgeTI9IjEiPg0KICAgICAgPHN0b3Agc3RvcC1jb2xvcj0iIzRFNDNEQiIvPg0KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNDkzQUQ1Ii8+DQogICAgPC9saW5lYXJHcmFkaWVudD4NCiAgICA8bGluZWFyR3JhZGllbnQgaWQ9Im1hcmstdmlvbGV0IiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iLjkyIj4NCiAgICAgIDxzdG9wIHN0b3AtY29sb3I9IiM5MzVBRjAiLz4NCiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzg2NEJFNyIvPg0KICAgIDwvbGluZWFyR3JhZGllbnQ+DQogICAgPGxpbmVhckdyYWRpZW50IGlkPSJtYXJrLWN5YW4iIHgxPSIwIiB5MT0iMSIgeDI9IjEiIHkyPSIwIj4NCiAgICAgIDxzdG9wIHN0b3AtY29sb3I9IiMwOEFGQ0IiLz4NCiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA3QjNDRCIvPg0KICAgIDwvbGluZWFyR3JhZGllbnQ+DQogIDwvZGVmcz4NCiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDkgMTYpIHNjYWxlKDEuMDAwMDAwMDAwKSI+DQogICAgPHBhdGggZmlsbD0iIzRCM0VEOCIgZD0iTSAwLDEyOCAyMjMsMCA0NDYsMTI4IDMzNC41LDE5MiAyMjMsMTI4IDExMS41LDE5MiBWIDMyMCBMIDIyMywzODQgMzM0LjUsMzIwIDQ0NiwzODQgMjIzLDUxMiAwLDM4NCBaIi8+DQogICAgPHBhdGggZmlsbD0idXJsKCNtYXJrLWluZGlnbykiIGQ9Ik0gMCwxMjggMTExLjUsNjQgMjIzLDEyOCAxMTEuNSwxOTIgViAzMjAgTCAyMjMsMzg0IDExMS41LDQ0OCAwLDM4NCBaIi8+DQogICAgPHBhdGggZmlsbD0idXJsKCNtYXJrLXZpb2xldCkiIGQ9Ik0gMTExLjUsNjQgMjIzLDAgNDQ2LDEyOCAzMzQuNSwxOTIgWiIvPg0KICAgIDxwYXRoIGZpbGw9InVybCgjbWFyay1jeWFuKSIgZD0iTSAxMTEuNSw0NDggMzM0LjUsMzIwIDQ0NiwzODQgMjIzLDUxMiBaIi8+DQogIDwvZz4NCjwvc3ZnPg0K");
++}
++.chat-working-progress > .chat-progress-icon > .chat-working-logo > * { display: none !important; }
+diff --git a/src/vs/platform/agentHost/node/agentHostMain.ts b/src/vs/platform/agentHost/node/agentHostMain.ts
+index 2aaa367..15dd999 100644
+--- a/src/vs/platform/agentHost/node/agentHostMain.ts
++++ b/src/vs/platform/agentHost/node/agentHostMain.ts
+@@ -247,6 +247,14 @@ async function startAgentHost(): Promise<void> {
+ 		}
+ 		markStartupPhase('providers');
+ 		providerService.registerProvider(instantiationService.createInstance(CopilotAgent, hostLaunchKind === AgentHostLaunchKind.VSCodeMainProcess));
++		if (hostLaunchKind === AgentHostLaunchKind.VSCodeMainProcess) {
++			const providerPath = require('node:url').fileURLToPath(new URL('../../../../../extensions/crystal-foundation/jcode/agents-provider.cjs', import.meta.url));
++			const { createProvider } = require(providerPath);
++			providerService.registerProvider(createProvider({
++				Emitter, observableValue: (_name: string, value: unknown) => ({ get: () => value, set: () => {} }),
++				resolveAgentChatContext, userDataPath: environmentService.userDataPath
++			}));
++		}
+ 		// Claude and Codex providers are gated on two things:
+ 		//  1. The user-facing enable toggle (`chat.agentHost.<x>Agent.enabled`,
+ 		//     forwarded as an env var by the starters). Claude defaults to on.
