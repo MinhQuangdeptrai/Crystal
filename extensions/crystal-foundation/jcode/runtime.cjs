@@ -247,11 +247,14 @@ async function connect({
     }
     const policy = { enabled: [], custom: tools };
     if (id) {
-      // The bridge can accept a connection before the daemon finishes loading saved state.
-      await wait(500);
-      if (!valid() || closed) throw Error('Disconnected');
       const prior = await client.attachSession(id);
       if (prior.session_id !== id || prior.working_dir !== cwd) throw Error();
+      // The bridge reports attached before restore-time subscription and catalog
+      // traffic has drained. Confirm the resumed channel with a read before replacing
+      // its tool set. No turn is allowed until policy and routing checks finish.
+      await wait(500);
+      if (!valid() || closed) throw Error('Disconnected');
+      await inspect(() => client.getHistory(id));
       await client.configureTools(id, policy);
     } else {
       const session = await client.createSession({ workingDir: cwd, tools: policy });
