@@ -11,7 +11,7 @@ git submodule status
 
 ## Core capabilities
 
-- **Workspace modes**: Switch with the status bar, Command Palette, or `Ctrl+Alt+1` (Vibe / Native Agents preview), `Ctrl+Alt+2` (Developer Mode), and `Ctrl+Alt+3` (Embedded Arduino Mode). **Classic Chat** remains available from **Switch Workspace Mode** for Jcode Custom Providers, official Claude Code, and official Google Antigravity views.
+- **Workspace modes**: Switch with the status bar, Command Palette, or `Ctrl+Alt+1` (Vibe / Native Agents with full Jcode coding runtime), `Ctrl+Alt+2` (Developer Mode), and `Ctrl+Alt+3` (Embedded Arduino Mode). **Classic Chat** remains available from **Switch Workspace Mode** for Jcode Custom Providers, official Claude Code, and official Google Antigravity views.
 - **Crystal Brain & Crystal MCP**: Branch- and worktree-scoped local SQLite (WAL + FTS5) project index with provenance, staleness tracking, reviewed memory, manual task-context preview, and opt-in MCP sharing for Claude Code, Google Antigravity, and Custom Provider (Jcode).
 - **Local Snapshots (M9)**: Automatic baseline tracking, diff inspection, and inverse rollback for trusted single-folder projects.
 - **Embedded Mode (M8)**: Dedicated Arduino Activity Bar view, managed Arduino CLI `1.6.1`, board/library managers, compilation diagnostics, bounded serial monitor/plotter, and opt-in Embedded MCP tools.
@@ -19,6 +19,6 @@ git submodule status
 
 ## Current build
 
-The private unsigned portable build is `c-40` (`.crystal-local/m7/package-c-40/Crystal.exe` and `dist/Crystal-0.3-Alpha-c-40-win32-x64-private.zip`), with `c-39` preserved as the verified rollback candidate. Public distribution remains on hold. See [ACCEPTANCE_REPORT.md](ACCEPTANCE_REPORT.md), [KNOWN_ISSUES.md](KNOWN_ISSUES.md), and [HANDOFF.md](HANDOFF.md) before use.
+The private unsigned portable build is `c-41` (`.crystal-local/m7/package-c-41/Crystal.exe` and `dist/Crystal-0.3-Alpha-c-41-win32-x64-private.zip`), with `c-40` and `c-39` preserved untouched as verified rollback candidates. Public distribution remains on hold. See [ACCEPTANCE_REPORT.md](ACCEPTANCE_REPORT.md), [KNOWN_ISSUES.md](KNOWN_ISSUES.md), and [HANDOFF.md](HANDOFF.md) before use.
 
 [Acceptance](ACCEPTANCE_REPORT.md) · [Audit](ENGINEERING_AUDIT.md) · [Bug fixes](BUG_FIX_REPORT.md) · [Performance](PERFORMANCE_REPORT.md) · [Live GUI](LIVE_GUI_VERIFICATION.md) · [Handoff](HANDOFF.md) · [Architecture](ARCHITECTURE.md) · [Known issues](KNOWN_ISSUES.md) · [M11.1 acceptance](M11_1_RELEASE_REPORT.md) · [Test plan](TEST_PLAN.md) · [Tasks](TASKS.md) · [Roadmap](ROADMAP.md) · [Brain usage](extensions/crystal-foundation/BRAIN.md)

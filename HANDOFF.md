@@ -2,6 +2,18 @@
 
 ## Current checkpoint
 
+**c-41 · Native Agents Full Jcode Integration · PARTIAL** — [Crystal.exe](.crystal-local/m7/package-c-41/Crystal.exe) and [private ZIP](dist/Crystal-0.3-Alpha-c-41-win32-x64-private.zip). Verified **3,474** payload files (inventory SHA-256 `d8d8cf7e614ac4f912b7fcfe5e68895f1449c70230ae784f023eeb66f75dd5c1`, 10 workbench checksums, managed Jcode `575` files `67081938a1651b32fe421c2d51d2313215dc04ee43c20bac87f658b1c7e4ffb9`) and **3,481** ZIP entries (SHA-256 `ccaf6513225d0368e309e61334e18115e6578dcbf33ce515d09111a8c6262792`). **`c-40` and `c-39` are preserved untouched as verified rollback candidates.**
+
+Key outcomes:
+- **Native Agents coding parity**: Integrated existing Jcode runtime (`jcode/runtime.cjs`, `jcode/tools.cjs`, `jcode/files.cjs`, `brain/client.cjs`, `snapshot-store.cjs`) into `agents-provider.cjs` + `agents-workspace.cjs` with zero duplicated coding engine. Fixed Windows `MAX_PATH` SQLite crash (`SQLITE_CANTOPEN`) via `aj/<16>/s` + `\\?\` extended-length path prefix, and resolved `c-40`'s `text_delta` vs `getHistory()` empty-row discrepancy.
+- **Tests**: **85 / 85 PASS** against source and **85 / 85 PASS** against packaged `package-c-41` (zero weakened assertions). Stress harness `scripts/reliability-stress.cjs c-41`: 8 rapid cycles in `10,453 ms`, `0` leaked processes.
+- **Real Native Agents GUI (`Crystal.exe` `c-41`)**: Full end-to-end coding workflow with live Vilao `deepseek-v4.1-flash`: 6 real `Allow Once` / `Skip` approvals (`find_symbol` Brain MCP, `read_file` × 2, failing `powershell` `unittest`, `edit_file pricing.py`, passing `powershell` `unittest`), `brain-events.jsonl` (`agent: "jcode", mode: "mcp"`), real `FileEditTracker` `changes-pane-monaco-diff` displaying `0.85`, `ProjectNativeBeta` workspace isolation, full restart session restore (`9629d992-a6e5-4932-9f35-40c39d99b521`), Live Turn 2 recall (`apply_tier_discount`), token usage (`32,032/1,072` + `9,554/126`), and `0` stray processes. See [LIVE_GUI_VERIFICATION.md](LIVE_GUI_VERIFICATION.md).
+- **Performance vs `c-40` / `c-39`**: Cold `3,079 ms` (`-1.1%` vs `c-40`), warm `2,057 ms` (`-2.4%` vs `c-40`), streaming `785 ms` / `34` mutations (`-86.2%` vs `c-39`), second Jcode open `232 ms` (`-52.7%` vs `c-39`), `0` leaked processes. See [PERFORMANCE_REPORT.md](PERFORMANCE_REPORT.md).
+- **Open / `NOT VERIFIED`**: Physical Arduino USB flashing & live serial, live vision model inference, Windows code signing, and external redistribution review. Overall status: **`PARTIAL`**.
+- **Deliverables**: [ACCEPTANCE_REPORT.md](ACCEPTANCE_REPORT.md) · [ENGINEERING_AUDIT.md](ENGINEERING_AUDIT.md) · [BUG_FIX_REPORT.md](BUG_FIX_REPORT.md) · [PERFORMANCE_REPORT.md](PERFORMANCE_REPORT.md) · [LIVE_GUI_VERIFICATION.md](LIVE_GUI_VERIFICATION.md).
+
+## Rollback baseline (`c-40`)
+
 **c-40 · Extended engineering, Group B completion, performance, reliability and live GUI verification · PARTIAL** — [Crystal.exe](.crystal-local/m7/package-c-40/Crystal.exe) and [private ZIP](dist/Crystal-0.3-Alpha-c-40-win32-x64-private.zip). Verified **3,473** payload files (inventory SHA-256 `dddd258773a0923934af234b45f486f42198bc29f47b9da619eedc0d047c5188`, 10 workbench checksums, managed Jcode `575` files `67081938a1651b32fe421c2d51d2313215dc04ee43c20bac87f658b1c7e4ffb9`) and **3,480** ZIP entries (SHA-256 `7570b172667c1d7823d72aeddc19c3fb05d9805450945741d27bc0ba939423bb`). **`c-39` is preserved untouched as the verified rollback candidate.**
 
 Key outcomes:
