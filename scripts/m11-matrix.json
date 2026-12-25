@@ -44,6 +44,7 @@
       "injected provider timeout",
       "injected 429 with 5 to 60 second send gate",
       "injected connection loss with one POST and retained session history",
+      "c-30 recovered interrupted native save, exact content hash for 42 records verified",
       "two packaged tabs with distinct conversations and duplicate-session refusal",
       "abrupt packaged extension host termination, owned process cleanup and recovery on restart"
     ],
@@ -72,10 +73,12 @@
       "C compiled Uno SHA-256 and byte-exact restoration",
       "D host guards, real refusal and subsequent blocked shell, isolated MCP",
       "E restart, streaming and command cancellation and cross-process lease",
+      "Live continued A on c-28 with new tests, two initial errors, inventory valuation edit, 13 passing tests, model review and both diffs after restart",
       "A continued on c-27 with a new failing test, helper, 11 passing tests, model review and two native diffs",
       "E two simultaneous tabs and actual extension host termination followed by restoration"
     ],
     "NOT VERIFIED": [
+      "fresh paid model submission specifically on c-30",
       "E simultaneous access from two separate graphical windows"
     ]
   },

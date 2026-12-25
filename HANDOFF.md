@@ -2,6 +2,20 @@
 
 ## Current checkpoint
 
+**c-30 · Crystal 0.3 Alpha · M11 Jcode coding agent · private Windows x64**
+
+Launch [Crystal.exe](.crystal-local/m7/package-c-30/Crystal.exe) at `D:\Crystal\.crystal-local\m7\package-c-30\Crystal.exe`. Extract the whole [private portable ZIP](dist/Crystal-0.3-Alpha-c-30-win32-x64-private.zip) at `D:\Crystal\dist\Crystal-0.3-Alpha-c-30-win32-x64-private.zip`. Product commit f5cd498. See the current evidence linked below. Recover c-24 from tag `crystal-c24-protected`.
+
+Open a trusted local folder, choose New chat → Custom Provider · Jcode and select the Vilao model. Use Providers to configure model pricing. New chat opens a separate tab. Stop cancels current work. Retry restores a draft for review. Use Diff and Rollback on changed files or open Snapshots. Review the scope of each shell approval because the shell has the Windows user's rights.
+
+**PASS** for 66/66 source and 66/66 staged tests, 3,469 staged files, 10 workbench checksums and 3,476 ZIP entries. Live Vilao DeepSeek V4.1 Flash created, fixed and reviewed a multi-file Python project across c-25 through c-28. After restoring the session on c-28 the model added valuation tests, reproduced two errors and fixed both. All 13 Python tests passed and both native diffs reopened after restart. The exact compiled Uno sketch hash, byte-identical rollback, denied deletion, blocked follow-up tool and cancellation passed. c-28 verified saved conversations, native diffs after a forced test-host crash, cleanup and concurrent tabs using those sessions.
+
+c-30 recovered an interrupted Jcode save from its matching backup and journal after c-29 rejected a redirected path. The desktop showed the previous session and both valuation diffs. The content hash matched all 42 pre-repair records. The last live model turn was on c-28. c-29 and c-30 changed only recovery and tests.
+
+**NOT VERIFIED** for fresh paid inference specifically on c-30, simultaneous ownership in two separate GUI windows, vision inference, active compiler cancellation under load and public release. Next verify the separate-window case where supported and test vision only with a configured capable model. Keep the build private and unsigned pending clearance. Local conversation history remains plaintext. See [release report](M11_RELEASE_REPORT.md), [acceptance matrix](evidence/m11/acceptance.json) and [desktop log](evidence/m11/desktop.jsonl) for stage-specific failures and verification. Use the receipt script offline to avoid repeated paid requests.
+
+## Previous c-24 checkpoint
+
 **c-24 · Crystal 0.3 Alpha · Custom Providers, private Windows x64**
 Launch [Crystal.exe](.crystal-local/m7/package-c-24/Crystal.exe) at `D:\Crystal\.crystal-local\m7\package-c-24\Crystal.exe`. The [portable ZIP](dist/Crystal-0.3-Alpha-c-24-win32-x64-private.zip) is `D:\Crystal\dist\Crystal-0.3-Alpha-c-24-win32-x64-private.zip`. Extract the whole folder. Previous builds are preserved.
 

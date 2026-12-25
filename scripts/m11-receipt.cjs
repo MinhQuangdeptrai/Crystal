@@ -115,8 +115,8 @@ assert(
 );
 const tests = {};
 for (const [kind, name] of [
-  ['source', 'source28'],
-  ['packaged', 'packaged28'],
+  ['source', 'source30final'],
+  ['packaged', 'packaged30'],
 ]) {
   const log = load(name + '.log');
   tests[kind] = Object.fromEntries(
@@ -130,8 +130,10 @@ for (const [kind, name] of [
 }
 const records = desktop.map((row) => (row[3] === 'controls' ? row.slice(0, 4) : row));
 save('desktop.jsonl', records.map((r) => JSON.stringify(r)).join('\n'));
-const versions = ['c-25', 'c-26', 'c-27', 'c-28'].map((v) => JSON.parse(load('verified-' + v + '.json')));
-const archive = JSON.parse(load('archive28.json'));
+const versions = ['c-25', 'c-26', 'c-27', 'c-28', 'c-29', 'c-30'].map((v) =>
+  JSON.parse(load('verified-' + v + '.json')),
+);
+const archive = JSON.parse(load('archive30.json'));
 const projectFiles = Object.fromEntries(
   fs
     .readdirSync(project)
@@ -141,7 +143,13 @@ const projectFiles = Object.fromEntries(
 
 assert(events('B', 'diff check').some((e) => e[5].length === 7 && e[5].every((pair) => pair[1])));
 assert(events('final', 'opened native diff').length === 2);
-assert(run(0).length === 4 && run(0)[1].ok && run(0)[2].failure && run(0)[3].ok);
+assert(run(0).length === 6 && run(0)[1].ok && run(0)[2].failure && run(0)[3].ok);
+assert(run(0)[4].failure && run(0)[5].ok);
+assert(events('value', 'session').some((e) => e[1] === 'c-28' && e[4] === rows[0].uid));
+for (const name of ['inventory.py', 'test_value.py'])
+  assert(events('resume', 'restored diff').some((e) => e[1] === 'c-28' && e[4] === name));
+assert(rows[0].calls.some((c) => c.name === 'create_file' && c.path === 'test_value.py'));
+assert(rows[0].calls.some((c) => c.name === 'edit_file' && c.path === 'inventory.py'));
 const rejected = receipt('deny');
 assert.deepEqual(
   rejected.calls.map((c) => [c.name, c.error]),
@@ -153,7 +161,7 @@ assert.deepEqual(
 assert.equal(fs.readFileSync(path.join(project, 'unused.txt'), 'utf8'), 'keep\n');
 for (const stage of ['sleep', 'stop'])
   assert(events(stage, 'result').some((r) => r[4].startsWith('Cancelled') && r.at(-1).stop));
-const checks = JSON.parse(load('boundaries28.json'));
+const checks = JSON.parse(load('boundaries30.json'));
 for (const [phase, event] of [
   ['crash', 'extension host terminated'],
   ['resume', 'restored diff'],
@@ -161,6 +169,10 @@ for (const [phase, event] of [
   ['tabs', 'independent sessions'],
 ])
   assert(events(phase, event).some((e) => e[1] === 'c-28'));
+const recovery = JSON.parse(load('recovery.json'));
+assert.equal(rows[0].messagesSha256, recovery.contentHash);
+assert(events('resume', 'restored').some((e) => e[1] === 'c-30' && e[4] === rows[0].uid));
+recovery.recoveredContentMatches = true;
 const acceptance = require('./m11-matrix.json');
 const baseline = JSON.parse(load('baseline.json'));
 const prompts = fs
@@ -172,9 +184,10 @@ const evidence = {
     'c-25': ['A'],
     'c-26': ['B', 'C', 'deny', 'stop', 'sleep'],
     'c-27': ['final (continued A)'],
-    'c-28': ['restored prior sessions and native diffs, no new model submission'],
+    'c-28': ['value (resumed A, live inventory valuation and tests)'],
   },
-  target: 'c-28',
+  target: 'c-30',
+  recovery,
   baseline,
   versions,
   archive,

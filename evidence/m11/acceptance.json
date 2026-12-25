@@ -14,10 +14,19 @@
       "final (continued A)"
     ],
     "c-28": [
-      "restored prior sessions and native diffs, no new model submission"
+      "value (resumed A, live inventory valuation and tests)"
     ]
   },
-  "target": "c-28",
+  "target": "c-30",
+  "recovery": {
+    "primaryMissing": true,
+    "backupMessages": 18,
+    "journalMessages": 24,
+    "messageCount": 42,
+    "idHash": "f655504a1298d6817fa06bfa7f76467ddbf02a7cda495b469f42b9f1112b0981",
+    "contentHash": "411852340ead8f42cd5e3e063ecb814bb7ba346d736e199f28f7573ea926e9ba",
+    "recoveredContentMatches": true
+  },
   "baseline": {
     "stage": "c-24",
     "files": 3466,
@@ -72,31 +81,53 @@
       "jcode": "443edd98d1b571286c852f154462d040dbdde250e172370c89a166b92804a0d5",
       "job": "1a167f29f1dc56c879e4c6f43c06f0b254cd08c09f9fc44c296eb627f8142a8f",
       "bridge": "d056dc6fb1451838b3366e20a11c182e13e7d502c2fa5b9fb563891238ecda12"
+    },
+    {
+      "stage": "c-29",
+      "files": 3469,
+      "checksums": 10,
+      "executable": "D:\\Crystal\\.crystal-local\\m7\\package-c-29\\Crystal.exe",
+      "sha256": "39b14a08f09302266335aeec9de64754c48080336b2174a6ddc5e06f90ce1501",
+      "payloadSha256": "526c78ded4ef9177b5af46255de53f98fe1983d62fa2d995568e268614bbea58",
+      "jcode": "443edd98d1b571286c852f154462d040dbdde250e172370c89a166b92804a0d5",
+      "job": "1a167f29f1dc56c879e4c6f43c06f0b254cd08c09f9fc44c296eb627f8142a8f",
+      "bridge": "d056dc6fb1451838b3366e20a11c182e13e7d502c2fa5b9fb563891238ecda12"
+    },
+    {
+      "stage": "c-30",
+      "files": 3469,
+      "checksums": 10,
+      "executable": "D:\\Crystal\\.crystal-local\\m7\\package-c-30\\Crystal.exe",
+      "sha256": "39b14a08f09302266335aeec9de64754c48080336b2174a6ddc5e06f90ce1501",
+      "payloadSha256": "792532c8f50fa3cd9db4b65808235dd4e5c2380e8f316e00eeb87f14309376dd",
+      "jcode": "443edd98d1b571286c852f154462d040dbdde250e172370c89a166b92804a0d5",
+      "job": "1a167f29f1dc56c879e4c6f43c06f0b254cd08c09f9fc44c296eb627f8142a8f",
+      "bridge": "d056dc6fb1451838b3366e20a11c182e13e7d502c2fa5b9fb563891238ecda12"
     }
   ],
   "archive": {
-    "path": "D:\\Crystal\\dist\\Crystal-0.3-Alpha-c-28-win32-x64-private.zip",
+    "path": "D:\\Crystal\\dist\\Crystal-0.3-Alpha-c-30-win32-x64-private.zip",
     "entries": 3476,
-    "sha256": "D30078C0AE78E87133116C79470EEACF2335F326FCBFBD58470A86C0311FDD87"
+    "sha256": "E5E688052678E7CA7024ADEA943C858B746B547572D5DF2B57BDDD0167618B3C"
   },
   "tests": {
     "source": {
-      "tests": 65,
-      "pass": 65,
+      "tests": 66,
+      "pass": 66,
       "fail": 0,
       "skipped": 0,
       "cancelled": 0
     },
     "packaged": {
-      "tests": 65,
-      "pass": 65,
+      "tests": 66,
+      "pass": 66,
       "fail": 0,
       "skipped": 0,
       "cancelled": 0
     }
   },
   "checks": {
-    "stage": "c-28",
+    "stage": "c-30",
     "timeout": "PASS",
     "deadlineMs": 2500,
     "modelPostCount": 1,
@@ -131,7 +162,7 @@
   },
   "projectFiles": {
     "BlinkTest.ino": "c7272a1265b75926d5469af109b291a0afc1d74168599f1fde7df2b4b8e4fea6",
-    "inventory.py": "9e7f24f8245222638f0cc70fa2e12036a14632a53386403ffc34a887e2599b25",
+    "inventory.py": "fa39a2f1c5b5ef08070d278b021d460c3fa7a5a4b859aa6159c571e5cd42cb8a",
     "price.py": "1662a04584d8ca4771477120b66d12fa7cb94ae94b3a7ae78da62ea48deb93d6",
     "README.md": "273cb4207b1e3d5d6f6857953499849b6c23344cd13a6d5cc97db65b603ace15",
     "receipt.py": "de84780d2a72a260398f3024879d54859a6e0fb202f6e4abc8d87022b3d8faf1",
@@ -139,7 +170,8 @@
     "test_alert.py": "714b08009369e515e83d34eb157fc00ffa83140f53ed85e17611b8d61ee32a0d",
     "test_contract.py": "a54a000e7fe77d51265051e360e7fc0e5c16c8b1796d0ac5fddd5fa31e951c50",
     "test_inventory.py": "2339550ff8394ba18e2d6695a4338d4a985504e6def2995b3991fc69ebb82ea4",
-    "test_sales.py": "71c9b9f20b385712c054788b3db07fd2460c9864f4bb6ef28ffaaeb50f9a1bde"
+    "test_sales.py": "71c9b9f20b385712c054788b3db07fd2460c9864f4bb6ef28ffaaeb50f9a1bde",
+    "test_value.py": "facb66d05dbe45b18fd33610ddc63fb59a78af7f881e8ca670f6a37bf143ad75"
   },
   "paidSubmissions": [
     "A",
@@ -148,7 +180,8 @@
     "deny",
     "final",
     "sleep",
-    "stop"
+    "stop",
+    "value"
   ],
   "liveProvider": "Vilao",
   "model": "deepseek-v4.1-flash",
@@ -158,7 +191,7 @@
       "phase": "A",
       "model": "deepseek-v4.1-flash",
       "provider": "openai-compatible",
-      "messagesSha256": "cf2fefa1ce50498ae9e851a6e1bed63a2021e0633c27d747381b8f443e6174c1",
+      "messagesSha256": "411852340ead8f42cd5e3e063ecb814bb7ba346d736e199f28f7573ea926e9ba",
       "reasoning": true,
       "calls": [
         {
@@ -231,6 +264,37 @@
           "result": "9f73e9be86aaa7671398336c86285d4c3f0d9dfa4ff84ef5371ade20edc5991f",
           "exit": "Exit 0",
           "tests": "Ran 11 tests",
+          "ok": true
+        },
+        {
+          "name": "read_file",
+          "path": "inventory.py",
+          "result": "9e7f24f8245222638f0cc70fa2e12036a14632a53386403ffc34a887e2599b25"
+        },
+        {
+          "name": "create_file",
+          "path": "test_value.py",
+          "result": "1a93d12d7264385a68d65819d09b2c57fa61a1cddd9d09ff202f6a11498bf6d8"
+        },
+        {
+          "name": "powershell",
+          "result": "284651434f4313480fe987773bd98c313daa89779ea413908e04c817adb49e07",
+          "error": true,
+          "exit": "Exit 1",
+          "tests": "Ran 13 tests",
+          "failure": "FAILED (errors=2)",
+          "ok": false
+        },
+        {
+          "name": "edit_file",
+          "path": "inventory.py",
+          "result": "674e78842342a4d449813256a9a932a37df1320b4ab6a26b6940119c9bef879c"
+        },
+        {
+          "name": "powershell",
+          "result": "f732d2e8fe29a18395f36257176d60759a7c731e092784bd6a7d4c540f7f1535",
+          "exit": "Exit 0",
+          "tests": "Ran 13 tests",
           "ok": true
         }
       ]
@@ -392,6 +456,7 @@
         "injected provider timeout",
         "injected 429 with 5 to 60 second send gate",
         "injected connection loss with one POST and retained session history",
+        "c-30 recovered interrupted native save, exact content hash for 42 records verified",
         "two packaged tabs with distinct conversations and duplicate-session refusal",
         "abrupt packaged extension host termination, owned process cleanup and recovery on restart"
       ],
@@ -420,10 +485,12 @@
         "C compiled Uno SHA-256 and byte-exact restoration",
         "D host guards, real refusal and subsequent blocked shell, isolated MCP",
         "E restart, streaming and command cancellation and cross-process lease",
+        "Live continued A on c-28 with new tests, two initial errors, inventory valuation edit, 13 passing tests, model review and both diffs after restart",
         "A continued on c-27 with a new failing test, helper, 11 passing tests, model review and two native diffs",
         "E two simultaneous tabs and actual extension host termination followed by restoration"
       ],
       "NOT VERIFIED": [
+        "fresh paid model submission specifically on c-30",
         "E simultaneous access from two separate graphical windows"
       ]
     },

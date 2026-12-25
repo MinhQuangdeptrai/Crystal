@@ -9,9 +9,21 @@ const { createHash } = require('node:crypto');
 const [stage, phase] = process.argv.slice(2);
 assert.match(stage, /^c-\d+$/);
 assert(
-  ['setup', 'final', 'crash', 'tabs', 'A', 'B', 'C', 'resume', 'stop', 'sleep', 'deny', 'review'].includes(
-    phase,
-  ),
+  [
+    'setup',
+    'value',
+    'final',
+    'crash',
+    'tabs',
+    'A',
+    'B',
+    'C',
+    'resume',
+    'stop',
+    'sleep',
+    'deny',
+    'review',
+  ].includes(phase),
 );
 const store = path.resolve('.crystal-local/m11');
 const pointer = path.join(store, 'profile.txt');
@@ -206,15 +218,16 @@ async function start() {
       log('restored', uid, messages.length, await chat.locator('#changes div').count());
       if (phase === 'resume') {
         if (fs.existsSync(path.join(root, 'test_alert.py'))) {
-          for (const name of ['report.py', 'test_alert.py']) {
-            const item = chat.locator('#changes div').filter({ hasText: name });
+          const valuation = fs.existsSync(path.join(root, 'test_value.py'));
+          for (const name of valuation ? ['inventory.py', 'test_value.py'] : ['report.py', 'test_alert.py']) {
+            const item = chat.locator('#changes div[data-file="' + name + '"]');
             await item.getByText('Diff', { exact: true }).click();
             await page.waitForFunction(
-              () =>
+              (needle) =>
                 Array.from(document.querySelectorAll('.monaco-diff-editor')).some(
-                  (n) => n.clientWidth && n.textContent.includes('needs_order'),
+                  (n) => n.clientWidth && n.textContent.includes(needle),
                 ),
-              undefined,
+              valuation ? 'value_cents' : 'needs_order',
               { timeout: 10000 },
             );
             log('restored diff', name);
@@ -313,7 +326,7 @@ async function start() {
       log('restored bytes', hash(before));
       return;
     }
-    if (phase === 'final') {
+    if (phase === 'final' || phase === 'value') {
       const uid = fs.readFileSync(pointerFor('A'), 'utf8');
       await chat.selectOption('#history', uid);
       await chat.getByText('Restored', { exact: true }).waitFor({ timeout: 40000 });
@@ -322,6 +335,8 @@ async function start() {
     }
     const command = 'python -B -m unittest discover -v';
     const prompt = {
+      value:
+        'Extend Inventory itself with a value_cents(self, name, price_cents) method. It must multiply the current quantity by an integer price and reject negative prices with ValueError. Use exactly these steps in sequence, waiting for each result. Read inventory.py with read_file, create test_value.py using create_file with two unittest cases for this feature, run powershell exactly "python -B -m unittest discover -v" to demonstrate the missing method. Use edit_file on inventory.py to implement value_cents. Run the exact test command again. Review both files in a concise fenced diff and report the test results. Do not modify other files or use any other command.',
       final:
         'Extend the existing inventory app. One tool call at a time. First read_file report.py, then create_file test_alert.py with two unittest cases for report.needs_order(inventory, name, threshold), which must return True for a quantity below threshold, False when equal. Run powershell exactly "python -B -m unittest discover -v" to demonstrate the missing API. Use edit_file on report.py to implement the helper. Do not edit any existing tests or use other commands. Rerun the suite with that same command and review both changes with a concise fenced diff and status.',
       A: 'Implement a small usable Python inventory app in this disposable project. Use Crystal tools sequentially, one tool at a time, wait for results. First read_file test_contract.py and run powershell exactly "python -B -m unittest discover -v" to reproduce the failure. Then fix it by using create_file for inventory.py, report.py (include a short runnable demo under a main guard), test_inventory.py (at least two new unittest tests) and README.md. Only use those four flat filenames and standard Python without file or system access. Do not edit the initial test. Finally run that exact command again, fix any failures and summarize the files and tests. No other commands or tools.',
@@ -358,15 +373,17 @@ async function start() {
         const name = detail.split('\n')[0];
         const action = s.replace(/^Jcode · /, '').replace(/\?$/, '');
         const names =
-          phase === 'final'
-            ? ['test_alert.py', 'report.py']
-            : phase === 'A'
-              ? ['inventory.py', 'report.py', 'test_inventory.py', 'README.md']
-              : phase === 'B'
-                ? ['price.py', 'receipt.py']
-                : phase === 'C'
-                  ? ['BlinkTest.ino']
-                  : [];
+          phase === 'value'
+            ? ['inventory.py', 'test_value.py']
+            : phase === 'final'
+              ? ['test_alert.py', 'report.py']
+              : phase === 'A'
+                ? ['inventory.py', 'report.py', 'test_inventory.py', 'README.md']
+                : phase === 'B'
+                  ? ['price.py', 'receipt.py']
+                  : phase === 'C'
+                    ? ['BlinkTest.ino']
+                    : [];
         let permitted = false;
         if (action === 'Read file')
           permitted = [
@@ -387,7 +404,7 @@ async function start() {
         }
         if (
           action === 'Run PowerShell with your Windows account' &&
-          ['A', 'B', 'final', 'sleep'].includes(phase)
+          ['A', 'B', 'final', 'value', 'sleep'].includes(phase)
         ) {
           const expect = phase === 'sleep' ? 'Start-Sleep -Seconds 20' : command;
           permitted =
@@ -478,21 +495,23 @@ async function start() {
     });
     assert.equal(output.status, 0);
     log('independent tests', output.stderr.match(/Ran \d+ tests?/)[0]);
-    if (phase === 'final') {
+    if (phase === 'final' || phase === 'value') {
       const answer = messages.at(-1);
-      assert(answer.includes('needs_order'));
+      assert(answer.includes(phase === 'value' ? 'value_cents' : 'needs_order'));
       log(
         'final review',
-        answer.includes('test_alert.py'),
+        answer.includes(phase === 'value' ? 'test_value.py' : 'test_alert.py'),
         await chat.locator('article.assistant pre').count(),
       );
-      for (const name of ['report.py', 'test_alert.py']) {
-        const row = chat.locator('#changes div').filter({ hasText: name });
+      for (const name of phase === 'value'
+        ? ['inventory.py', 'test_value.py']
+        : ['report.py', 'test_alert.py']) {
+        const row = chat.locator('#changes div[data-file="' + name + '"]');
         await row.getByText('Diff', { exact: true }).click();
         await page.waitForFunction(
           () =>
             Array.from(document.querySelectorAll('.monaco-diff-editor')).some(
-              (node) => node.clientWidth && node.textContent.includes('needs_order'),
+              (node) => node.clientWidth && /needs_order|value_cents/.test(node.textContent),
             ),
           undefined,
           { timeout: 9000 },
@@ -515,7 +534,7 @@ async function start() {
         lines.map((l) => [l, model.includes(l.slice(1).trim())]),
       );
       for (const name of ['price.py', 'receipt.py']) {
-        const row = chat.locator('#changes div').filter({ hasText: name });
+        const row = chat.locator('#changes div[data-file="' + name + '"]');
         await row.getByText('Diff', { exact: true }).click();
         await page.locator('.monaco-diff-editor:visible').first().waitFor();
         log('opened native diff', name);
@@ -541,6 +560,10 @@ async function start() {
     log('failure', e.name, '', String(e.stack).match(/desktop.cjs:\d+/)?.[0] || 'unknown');
     process.exitCode = 1;
   } finally {
+    if (phase === 'resume' && page && !page.isClosed()) {
+      await page.keyboard.press('Control+w');
+      await delay(2500);
+    }
     await app.close();
     log('closed');
   }
@@ -553,7 +576,7 @@ function verifyPython() {
   const src = String.raw`
 import pathlib,ast
 for path in pathlib.Path.cwd().glob('*.py'):
-    assert path.name in ['test_contract.py','inventory.py','report.py','test_inventory.py','price.py','receipt.py','test_sales.py','test_alert.py']
+    assert path.name in ['test_contract.py','inventory.py','report.py','test_inventory.py','price.py','receipt.py','test_sales.py','test_alert.py','test_value.py']
     for n in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
         if isinstance(n,ast.Import):
             assert all(a.name in ('unittest','inventory','report','price','receipt') for a in n.names)
