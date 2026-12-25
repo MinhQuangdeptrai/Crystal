@@ -46,6 +46,16 @@
       button:hover {
         background: var(--vscode-button-secondaryHoverBackground);
       }
+      button:disabled,
+      input:disabled,
+      select:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+      :focus-visible {
+        outline: 1px solid var(--vscode-focusBorder);
+        outline-offset: 1px;
+      }
       #connect,
       #send {
         background: var(--vscode-button-background);

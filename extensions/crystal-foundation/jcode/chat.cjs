@@ -8,6 +8,19 @@ const { hostTools } = require('./tools.cjs');
 const runtime = require('./runtime.cjs');
 const { hash, secret } = require('../brain/scope.cjs');
 const { captureProject } = require('./project.cjs');
+let cachedChatHtml;
+const chatHtml = () => (cachedChatHtml ??= fs.readFileSync(path.join(__dirname, 'chat.html'), 'utf8'));
+function isValidSessionRow(row) {
+  return (
+    !!row &&
+    typeof row === 'object' &&
+    typeof row.uid === 'string' &&
+    row.uid.length > 0 &&
+    typeof row.provider === 'string' &&
+    typeof row.model === 'string' &&
+    Number.isFinite(row.time)
+  );
+}
 
 function install(context, inspector, embedded, checkpoint) {
   const v = require('vscode'),
@@ -85,15 +98,19 @@ function install(context, inspector, embedded, checkpoint) {
     const scope = binding.storageKey;
     const prefix = 'crystal.jcode.project.' + scope + '.';
     const shared = path.join(context.globalStorageUri.fsPath, 'jcode', scope);
-    const rows = () =>
-      [
-        ...context.workspaceState.get(stateKey, []),
+    const rows = () => {
+      const localRows = context.workspaceState.get(stateKey, []);
+      const seen = new Set();
+      const merged = [
+        ...(Array.isArray(localRows) ? localRows : []),
         ...context.globalState
           .keys()
           .filter((k) => k.startsWith(prefix))
           .map((k) => context.globalState.get(k))
-          .filter((r) => r?.shared && typeof r.uid === 'string'),
-      ].sort((a, b) => b.time - a.time);
+          .filter((r) => r?.shared === true),
+      ].filter((r) => isValidSessionRow(r) && !seen.has(r.uid) && seen.add(r.uid));
+      return merged.sort((a, b) => b.time - a.time);
+    };
     const self = { panel, busy: false, choices, reset };
     panels.add(self);
     let turn,
@@ -169,6 +186,9 @@ function install(context, inspector, embedded, checkpoint) {
       const live = () => valid() && token === generation && !stopping;
       const allowed = () => live() && !stopping && !denied;
       if (!allowed()) throw Error();
+      controller?.dispose();
+      browserListener?.dispose();
+      controller = browserListener = undefined;
       if (w.openBrowserTab && w.onDidCloseBrowserTab) {
         controller = require('../browser-tools.cjs').controller({
           open: (url) => w.openBrowserTab(url, { viewColumn: v.ViewColumn.Beside, preserveFocus: true }),
@@ -201,19 +221,27 @@ function install(context, inspector, embedded, checkpoint) {
       const within = path.relative(project, home);
       if (!within.startsWith('..' + path.sep) && !path.isAbsolute(within)) throw Error();
       await closing;
-      const instance = await runtime.open({
-        home,
-        profile: p,
-        model,
-        key,
-        id: row?.id,
-        tools,
-        valid: live,
-        onReconnect: () => notify('Reconnecting to saved session…'),
-      });
-      if (!allowed()) {
-        await instance.close();
-        throw Error();
+      let instance;
+      try {
+        instance = await runtime.open({
+          home,
+          profile: p,
+          model,
+          key,
+          id: row?.id,
+          tools,
+          valid: live,
+          onReconnect: () => notify('Reconnecting to saved session…'),
+        });
+        if (!allowed()) {
+          await instance.close();
+          throw Error();
+        }
+      } catch (err) {
+        controller?.dispose();
+        browserListener?.dispose();
+        controller = browserListener = undefined;
+        throw err;
       }
       engine = instance;
       selected = { uid, id: engine.id, provider, model, time: Date.now(), shared: sharedSession };
@@ -343,8 +371,7 @@ function install(context, inspector, embedded, checkpoint) {
         post({ type: 'busy', value: false });
       }
     });
-    const html = fs.readFileSync(path.join(__dirname, 'chat.html'), 'utf8');
-    web.html = html.replaceAll('%nonce%', crypto.randomBytes(20).toString('hex'));
+    web.html = chatHtml().replaceAll('%nonce%', crypto.randomBytes(20).toString('hex'));
     return true;
   }
   return {

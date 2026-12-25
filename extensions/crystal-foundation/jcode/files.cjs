@@ -42,20 +42,21 @@ function registerFiles(
     }
     return full;
   }
-  const files = () => scope.inventory(root, scope.identity(root), exclude(), storage);
-  function read(file, list = files()) {
+  const files = async () => scope.inventoryAsync(root, await scope.identityAsync(root), exclude(), storage);
+  async function read(file, list) {
+    list ||= await files();
     guard(file);
     requireThat(list.has(file));
     const record = content(root, file, exclude());
     requireThat(record && !record.text.includes(key));
     return record;
   }
-  function fresh(file, folder = false) {
+  async function fresh(file, folder = false) {
     guard(file, folder);
-    const id = scope.identity(root);
-    files();
+    const id = await scope.identityAsync(root);
+    await files();
     requireThat(
-      absent(root, file) && !scope.ignoredPath(root, id, file + (folder ? '/' : ''), storage),
+      absent(root, file) && !(await scope.ignoredPathAsync(root, id, file + (folder ? '/' : ''), storage)),
       'Target exists or is ignored.',
     );
   }
@@ -100,7 +101,7 @@ function registerFiles(
     schema({ query: str(200), offset }, []),
     async ({ query = '', offset = 0 }, live) => {
       requireThat((await approve('Share project file names', root)) && live());
-      const entries = [...files()]
+      const entries = [...(await files())]
         .filter((f) => {
           try {
             guard(f);
@@ -121,7 +122,7 @@ function registerFiles(
     schema({ query: str(256), offset }, ['query']),
     async ({ query, offset = 0 }, live) => {
       requireThat((await approve('Search saved files', query)) && live());
-      const list = files(),
+      const list = await files(),
         names = [...list].sort(),
         matches = [];
       let i = offset,
@@ -132,7 +133,7 @@ function registerFiles(
         if (i % 20 === 0) await new Promise((resolve) => setImmediate(resolve));
         requireThat(live());
         try {
-          text = read(file, list).text;
+          text = (await read(file, list)).text;
         } catch {
           continue;
         }
@@ -157,10 +158,10 @@ function registerFiles(
     'Read saved UTF-8 text. Use forward slashes and optional character offset and length (up to 32000).',
     schema({ path: filename, offset, length: { type: 'integer', minimum: 1, maximum: 32000 } }, ['path']),
     async ({ path: file, offset = 0, length = 32000 }, live) => {
-      const record = read(file);
+      const record = await read(file);
       requireThat((await approve('Read file', file)) && live());
       requireThat(
-        read(file).stamp === record.stamp &&
+        (await read(file)).stamp === record.stamp &&
           Number.isInteger(offset) &&
           offset >= 0 &&
           Number.isInteger(length) &&
@@ -184,7 +185,7 @@ function registerFiles(
     'Create one new directory inside an existing project directory. Use relative paths.',
     schema({ path: filename }),
     async ({ path: file }, live) => {
-      fresh(file, true);
+      await fresh(file, true);
       return commit('Create directory', file, [{ file, old: null, current: directory }], live);
     },
   );
@@ -195,7 +196,7 @@ function registerFiles(
     full,
     async ({ path: file, text }, live) => {
       requireThat(typeof text === 'string' && text.length <= 64000);
-      fresh(file);
+      await fresh(file);
       return commit('Create file', file + '\n\n' + text, [{ file, old: null, current: text }], live);
     },
   );
@@ -204,7 +205,7 @@ function registerFiles(
     'Replace the full text of an existing file up to 64000 characters. Use edit_file for large files.',
     full,
     async ({ path: file, text }, live) => {
-      const r = read(file);
+      const r = await read(file);
       requireThat(
         typeof text === 'string' && text.length <= 64000 && r.text !== text && r.text.length <= 64000,
         'Unchanged or too large. Use edit_file.',
@@ -225,7 +226,7 @@ function registerFiles(
       },
     }),
     async ({ path: file, edits }, live) => {
-      const r = read(file);
+      const r = await read(file);
       let text = r.text;
       requireThat(
         Array.isArray(edits) &&
@@ -257,8 +258,8 @@ function registerFiles(
     'Move or rename one eligible file to an absent destination.',
     schema({ path: filename, destination: filename }),
     async ({ path: file, destination }, live) => {
-      const r = read(file);
-      fresh(destination);
+      const r = await read(file);
+      await fresh(destination);
       return commit(
         'Move file',
         file + ' → ' + destination,
@@ -276,7 +277,7 @@ function registerFiles(
     'Delete one eligible file only after explicit approval.',
     schema({ path: filename }),
     async ({ path: file }, live) => {
-      const r = read(file);
+      const r = await read(file);
       return commit('Delete file', file, [{ file, old: r.text, current: null }], live, r);
     },
   );

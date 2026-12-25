@@ -39,26 +39,31 @@ class BufferLog {
     }
   }
 }
+let cachedSerialHtml;
 function connect(port, baud, receive, notify) {
   if (!portPattern.test(port) || !Number.isInteger(baud) || baud < 300 || baud > 2000000)
     throw Error('Invalid serial settings');
-  const child = spawn(
-    path.join(process.env.SystemRoot, 'System32/WindowsPowerShell/v1.0/powershell.exe'),
-    [
-      '-NoProfile',
-      '-NonInteractive',
-      '-File',
-      path.join(__dirname, 'serial.ps1'),
-      '-Port',
-      port,
-      '-Baud',
-      String(baud),
-    ],
-    {
-      windowsHide: true,
-      env: Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^psmodulepath$/i.test(key))),
-    },
-  );
+  const ps = path.join(process.env.SystemRoot, 'System32/WindowsPowerShell/v1.0/powershell.exe');
+  const psArgs = [
+    '-NoProfile',
+    '-NonInteractive',
+    '-File',
+    path.join(__dirname, 'serial.ps1'),
+    '-Port',
+    port,
+    '-Baud',
+    String(baud),
+  ];
+  let launch = [ps, psArgs];
+  try {
+    launch = require('./jcode/job.cjs').owned(ps, psArgs);
+  } catch {
+    // Fallback when running from source without compiled job.exe.
+  }
+  const child = spawn(...launch, {
+    windowsHide: true,
+    env: Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^psmodulepath$/i.test(key))),
+  });
   let ready = false,
     closed = false;
   child.stderr.setEncoding('utf8').on('data', (s) => {
@@ -220,8 +225,7 @@ function createMonitor({ vscode, dirname, root, config, save, log, confirm, sele
       disconnect();
     });
     panel.webview.onDidReceiveMessage((m) => onSerial(m).catch(fail));
-    panel.webview.html = fs
-      .readFileSync(path.join(dirname, 'serial.html'), 'utf8')
+    panel.webview.html = (cachedSerialHtml ??= fs.readFileSync(path.join(dirname, 'serial.html'), 'utf8'))
       .replaceAll('%n%', crypto.randomBytes(18).toString('hex'));
   }
   return {

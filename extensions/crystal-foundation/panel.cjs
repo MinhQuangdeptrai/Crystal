@@ -143,23 +143,21 @@ function install(context, windowId, embedded) {
     }
     notify();
   }
-  context.subscriptions.push(
-    { dispose: closeAll },
-    ws.onDidGrantWorkspaceTrust(start),
-    ws.onDidChangeWorkspaceFolders(start),
-    ws.onDidChangeConfiguration((e) => {
-      if (e.affectsConfiguration('crystal.brain.exclude')) start();
-    }),
-  );
-  start();
-  const git = vscode.extensions.getExtension('vscode.git');
-  if (git && ws.isTrusted)
+  const watchedRepos = new Map();
+  let gitWatcherStarted = false;
+  function initGitWatcher() {
+    if (gitWatcherStarted || !ws.isTrusted) return;
+    const git = vscode.extensions.getExtension('vscode.git');
+    if (!git) return;
+    gitWatcherStarted = true;
     git.activate().then(
       (api) => {
         const gitApi = api.getAPI(1);
         function watch(repo) {
+          if (watchedRepos.has(repo)) return;
           let previous = '';
-          context.subscriptions.push(
+          watchedRepos.set(
+            repo,
             repo.state.onDidChange(() => {
               const next = repo.state.HEAD?.name + '@' + repo.state.HEAD?.commit;
               if (previous === next) return;
@@ -174,10 +172,38 @@ function install(context, windowId, embedded) {
           );
         }
         gitApi.repositories.forEach(watch);
-        context.subscriptions.push(gitApi.onDidOpenRepository(watch));
+        context.subscriptions.push(
+          gitApi.onDidOpenRepository(watch),
+          gitApi.onDidCloseRepository((repo) => {
+            watchedRepos.get(repo)?.dispose();
+            watchedRepos.delete(repo);
+          }),
+        );
       },
-      () => {},
+      () => {
+        gitWatcherStarted = false;
+      },
     );
+  }
+  context.subscriptions.push(
+    {
+      dispose() {
+        closeAll();
+        for (const d of watchedRepos.values()) d.dispose();
+        watchedRepos.clear();
+      },
+    },
+    ws.onDidGrantWorkspaceTrust(() => {
+      start();
+      initGitWatcher();
+    }),
+    ws.onDidChangeWorkspaceFolders(start),
+    ws.onDidChangeConfiguration((e) => {
+      if (e.affectsConfiguration('crystal.brain.exclude')) start();
+    }),
+  );
+  start();
+  initGitWatcher();
   function command(name, handler) {
     context.subscriptions.push(
       vscode.commands.registerCommand('crystal.brain.' + name, async (...args) => {

@@ -57,6 +57,7 @@
       }
       :focus-visible {
         outline: 1px solid var(--vscode-focusBorder);
+        outline-offset: 1px;
       }
       #send {
         background: var(--vscode-button-background);
@@ -140,6 +141,9 @@
       #status {
         flex: 1;
       }
+      #status[data-error='true'] {
+        color: var(--vscode-errorForeground, var(--vscode-descriptionForeground));
+      }
       footer {
         padding-bottom: 0;
       }
@@ -150,6 +154,7 @@
       #project {
         overflow: hidden;
         text-overflow: ellipsis;
+        white-space: nowrap;
         max-width: 35%;
       }
       #changes {
@@ -221,7 +226,7 @@
       <textarea
         id="draft"
         maxlength="24000"
-        placeholder="Ask about this project…"
+        placeholder="Ask about this project… (Enter to send, Shift+Enter for new line)"
         aria-label="Message"
       ></textarea>
       <footer>
@@ -248,8 +253,20 @@
         thought,
         body;
       let previous = '',
-        lastText = '';
+        lastText = '',
+        pendingRender,
+        lastRenderAt = 0;
       const calls = new Map();
+      function flushMarkdown() {
+        if (pendingRender) {
+          clearTimeout(pendingRender);
+          pendingRender = undefined;
+        }
+        if (body && lastText) {
+          markdown(body, lastText);
+          lastRenderAt = performance.now();
+        }
+      }
       el('retry').onclick = () => {
         if (!draft.value) {
           draft.value = previous;
@@ -314,6 +331,10 @@
         return node;
       }
       function clearParts() {
+        if (pendingRender) {
+          clearTimeout(pendingRender);
+          pendingRender = undefined;
+        }
         body = thought = undefined;
         calls.clear();
       }
@@ -337,12 +358,13 @@
       };
       window.addEventListener('message', ({ data: m }) => {
         const scroll = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 72;
+        if (m.type !== 'text_delta') flushMarkdown();
         switch (m.type) {
           case 'choices': {
             const priorProvider = provider.value,
               priorModel = model.value;
             options = m.options;
-            const current = m.rows.find((r) => r.uid === m.selected);
+            const current = offline ? undefined : m.rows.find((r) => r.uid === m.selected);
             provider.replaceChildren(...options.map((p) => new Option(p.name, p.id)));
             historySelect.replaceChildren(
               new Option('New session', ''),
@@ -377,6 +399,7 @@
             image();
             locked = offline = false;
             el('status').textContent = el('usage').textContent = '';
+            delete el('status').dataset.error;
             break;
           case 'history':
             for (const r of m.rows) {
@@ -388,12 +411,18 @@
             break;
           case 'busy':
             busy = m.value;
-            if (busy) el('status').textContent = 'Working…';
-            else if (el('status').textContent === 'Working…') el('status').textContent = '';
+            if (busy) {
+              el('status').textContent = 'Working…';
+              delete el('status').dataset.error;
+            } else if (el('status').textContent === 'Working…') el('status').textContent = '';
             break;
-          case 'status':
-            el('status').textContent =
+          case 'status': {
+            const statusEl = el('status');
+            statusEl.textContent =
               m.text + (m.disconnected ? ' Resume from history or start a new chat.' : '');
+            statusEl.dataset.error = String(
+              !!m.disconnected || /failed|denied|error|unavailable|timed out|rate limit|rejected/i.test(m.text || ''),
+            );
             offline = !!m.disconnected;
             if (offline) {
               historySelect.value = '';
@@ -402,6 +431,7 @@
               }
             }
             break;
+          }
           case 'summary':
             add('small', m.text.slice(0, 220), 'tool-summary');
             break;
@@ -442,12 +472,27 @@
           case 'text_replace':
           case 'text_delta':
             if (!body || body.dataset.mid !== (m.messageId || '')) {
+              flushMarkdown();
               lastText = '';
               body = add('article', '', 'assistant');
               body.dataset.mid = m.messageId || '';
+              lastRenderAt = 0;
             }
             lastText = m.type === 'text_replace' ? m.text : lastText + m.text;
-            markdown(body, lastText);
+            if (m.type === 'text_replace' || performance.now() - lastRenderAt >= 20) {
+              flushMarkdown();
+            } else if (!pendingRender) {
+              const target = body;
+              pendingRender = setTimeout(() => {
+                pendingRender = undefined;
+                if (body === target && target.isConnected) {
+                  markdown(target, lastText);
+                  lastRenderAt = performance.now();
+                  if (thread.scrollHeight - thread.scrollTop - thread.clientHeight < 72)
+                    thread.scrollTop = thread.scrollHeight;
+                }
+              }, 20);
+            }
             break;
           case 'tool_start':
           case 'tool_exec':

@@ -4,7 +4,7 @@ const { readFileSync, realpathSync } = require('node:fs');
 const { open } = require('node:fs/promises');
 const { randomBytes } = require('node:crypto');
 const path = require('node:path');
-const { identity } = require('./brain/scope.cjs');
+const { identityAsync } = require('./brain/scope.cjs');
 
 const css = readFileSync(path.join(__dirname, 'home.css'), 'utf8');
 const escape = (value) => String(value).replace(/[&<>"']/g, (c) => ({
@@ -226,7 +226,7 @@ function install(context, windowId) {
     ], { title: 'Filter by project', placeHolder: 'A project filter uses the current branch or worktree scope' });
     if (!choice) return;
     try {
-      scope = choice.folder && identity(realpathSync.native(choice.folder.uri.fsPath)).key;
+      scope = choice.folder && (await identityAsync(realpathSync.native(choice.folder.uri.fsPath))).key;
       project = choice.folder?.name;
       dashboard.update();
     } catch {

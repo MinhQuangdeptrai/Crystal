@@ -10,24 +10,46 @@ const { owned } = require('./job.cjs');
 const pin = require('./pin.json');
 
 const hash = (data) => createHash('sha256').update(data).digest('hex');
+const verifyCache = new Map();
+function fileStamp(st) {
+  return [st.ino, st.size, st.mtimeNs, st.ctimeNs].join(':');
+}
 async function verify(dir) {
-  const manifest = await fs.promises.readFile(path.join(dir, 'inventory.json'));
-  if (hash(manifest) !== pin.tree) throw Error('Integrity');
+  const realDir = fs.realpathSync.native(dir);
+  const manifest = await fs.promises.readFile(path.join(realDir, 'inventory.json'));
+  const manifestHash = hash(manifest);
+  if (manifestHash !== pin.tree) throw Error('Integrity');
   const expected = JSON.parse(manifest);
-  for (const name of await fs.promises.readdir(dir, { recursive: true })) {
-    const file = path.join(dir, name);
-    const st = await fs.promises.lstat(file);
+  const cached = verifyCache.get(realDir);
+  const nextStamps = new Map();
+  let canReuseStamps = cached?.manifestHash === manifestHash;
+  const entries = await fs.promises.readdir(realDir, { recursive: true });
+  const seen = new Set();
+  for (const name of entries) {
+    const file = path.join(realDir, name);
+    const st = await fs.promises.lstat(file, { bigint: true });
     if (st.isSymbolicLink()) throw Error('Integrity');
     if (st.isDirectory() || name === 'inventory.json') continue;
     const key = name.replaceAll('\\', '/');
     if (!Object.hasOwn(expected, key)) throw Error('Integrity');
+    const stamp = fileStamp(st);
+    nextStamps.set(key, stamp);
+    seen.add(key);
+    if (canReuseStamps && cached.stamps.get(key) === stamp) continue;
+    canReuseStamps = false;
     const h = createHash('sha256');
-    if (st.size < 1024 * 1024) h.update(await fs.promises.readFile(file));
+    if (st.size < 1024n * 1024n) h.update(await fs.promises.readFile(file));
     else for await (const data of fs.createReadStream(file)) h.update(data);
-    if (h.digest('hex') !== expected[key]) throw Error('Integrity');
-    delete expected[key];
+    if (h.digest('hex') !== expected[key]) {
+      verifyCache.delete(realDir);
+      throw Error('Integrity');
+    }
   }
-  if (Object.keys(expected).length) throw Error('Integrity');
+  if (seen.size !== Object.keys(expected).length) {
+    verifyCache.delete(realDir);
+    throw Error('Integrity');
+  }
+  verifyCache.set(realDir, { manifestHash, stamps: nextStamps });
 }
 // Windows subprocess cwd and upstream SQLite filenames must fit MAX_PATH.
 function stateDirectory(storage, uid) {

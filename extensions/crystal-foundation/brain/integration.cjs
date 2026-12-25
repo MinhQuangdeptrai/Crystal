@@ -55,7 +55,33 @@ function schema(mode, feedback) {
 }
 function log(storage, event) {
   const file = path.join(storage, 'brain-events.jsonl');
-  if (fs.existsSync(file) && fs.statSync(file).size > 262144) fs.truncateSync(file);
+  if (fs.existsSync(file)) {
+    const stat = fs.statSync(file);
+    if (stat.size > 262144) {
+      // Retain the newest ~128 KiB aligned on a newline boundary so usage history degrades gracefully.
+      const keep = 131072;
+      const start = Math.max(0, stat.size - keep);
+      const fd = fs.openSync(file, 'r');
+      let tail;
+      try {
+        const buf = Buffer.alloc(stat.size - start);
+        const bytesRead = fs.readSync(fd, buf, 0, buf.length, start);
+        const sliced = buf.subarray(0, bytesRead);
+        const nl = start > 0 ? sliced.indexOf(10) : -1;
+        tail = nl >= 0 ? sliced.subarray(nl + 1) : sliced;
+      } finally {
+        fs.closeSync(fd);
+      }
+      const tmp = file + '.' + token().slice(0, 12) + '.tmp';
+      fs.writeFileSync(tmp, tail, { flag: 'wx', mode: 0o600 });
+      try {
+        fs.renameSync(tmp, file);
+      } catch {
+        fs.writeFileSync(file, tail, { mode: 0o600 });
+        try { fs.unlinkSync(tmp); } catch {}
+      }
+    }
+  }
   fs.appendFileSync(file, JSON.stringify(event) + '\n', { mode: 0o600 });
 }
 async function connect({

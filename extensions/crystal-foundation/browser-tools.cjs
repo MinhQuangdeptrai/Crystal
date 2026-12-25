@@ -178,17 +178,32 @@ function pageOperation(name, args, expected) {
   return true;
 }
 
-async function attach(tab) {
+async function attach(tab, onDisconnect) {
   const session = await tab.startCDPSession();
   const pending = new Map();
   let sequence = 0;
-  session.onDidReceiveMessage((m) => {
+  let closed = false;
+  const failAll = () => {
+    for (const done of [...pending.values()]) done({ error: true });
+    pending.clear();
+  };
+  const msgListener = session.onDidReceiveMessage((m) => {
     const done = pending.get(m.id);
     if (done) done(m);
   });
-  session.onDidClose(() => {
-    for (const done of pending.values()) done({ error: true });
+  const closeListener = session.onDidClose(() => {
+    if (closed) return;
+    closed = true;
+    failAll();
+    onDisconnect?.();
   });
+  function cleanup() {
+    if (closed) return;
+    closed = true;
+    failAll();
+    msgListener?.dispose?.();
+    closeListener?.dispose?.();
+  }
   function send(method, params = {}, sessionId) {
     return new Promise((resolve, reject) => {
       const id = ++sequence;
@@ -227,9 +242,13 @@ async function attach(tab) {
         if (result.exceptionDetails || !result.result?.value) throw Error();
         return result.result.value;
       },
-      close: () => session.close(),
+      close: async () => {
+        cleanup();
+        await session.close();
+      },
     };
   } catch (e) {
+    cleanup();
     await session.close();
     throw e;
   }
@@ -279,7 +298,9 @@ function controller({ open, approve, allowed }) {
         if (tab !== current || current.url !== url) throw Error();
       };
       if (!connection) {
-        const attached = await attach(current);
+        const attached = await attach(current, () => {
+          if (tab === current) reset();
+        });
         if (current !== tab || disposed) {
           await attached.close();
           throw Error();

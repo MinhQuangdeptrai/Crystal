@@ -8,6 +8,7 @@ const fw = require('./firmware.cjs'),
   serial = require('./serial.cjs'),
   embeddedTools = require('./embedded-tools.cjs');
 const { canonical, secret, hash } = require('./brain/scope.cjs');
+let cachedArduinoHtml;
 function projectSettings(state, root) {
   const key = 'crystal.embedded.' + hash(root);
   return {
@@ -371,7 +372,7 @@ function install(context) {
         visibility(false);
         handlers.forEach(h => h.dispose());
       });
-      web.html = fs.readFileSync(path.join(__dirname, 'arduino.html'), 'utf8')
+      web.html = (cachedArduinoHtml ??= fs.readFileSync(path.join(__dirname, 'arduino.html'), 'utf8'))
         .replaceAll('%n%', crypto.randomBytes(18).toString('hex'));
       void show().catch(fail);
     },

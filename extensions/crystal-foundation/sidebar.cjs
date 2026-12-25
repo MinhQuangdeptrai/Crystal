@@ -91,7 +91,7 @@ function install(context, agents, agentState, openAgent, register, visibility, c
             .keys()
             .filter((k) => k.startsWith(prefix))
             .map((k) => state.get(k))
-            .filter(Boolean),
+            .filter((dir) => typeof dir === 'string' && path.isAbsolute(dir)),
         ]),
       ];
       for (const dir of known) {
@@ -283,7 +283,7 @@ function install(context, agents, agentState, openAgent, register, visibility, c
     const intent = state.get(key);
     if (!intent) return;
     await state.update(key, undefined);
-    if (intent.expires > Date.now()) {
+    if (intent?.expires > Date.now()) {
       await refresh();
       await route(dir, intent);
     }
@@ -424,7 +424,7 @@ function install(context, agents, agentState, openAgent, register, visibility, c
     }),
     ws.onDidGrantWorkspaceTrust(() => {
       schedule();
-      void handoff();
+      void handoff().catch(() => {});
     }),
     ws.onDidChangeWorkspaceFolders(schedule),
     {
