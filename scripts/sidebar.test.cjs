@@ -7,7 +7,7 @@ const {
   projectKey,
   parseList,
   resumeOptions,
-} = require('../extensions/crystal-foundation/catalog.cjs');
+} = require(require('node:path').join(process.env.CRYSTAL_TEST_EXTENSION || require('node:path').resolve(__dirname,'../extensions/crystal-foundation'), 'catalog.cjs'));
 const dir = path.resolve('test-a');
 const id = '00000000-0000-4000-8000-000000000000';
 

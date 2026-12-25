@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { compatible, leaves } = require('../extensions/crystal-foundation/workspace.cjs');
+const { compatible, leaves } = require(require('node:path').join(process.env.CRYSTAL_TEST_EXTENSION || require('node:path').resolve(__dirname,'../extensions/crystal-foundation'), 'workspace.cjs'));
 
 test('geometry restoration never merges existing groups or recreates closed ones', () => {
   const single = { groups: [{}] };
@@ -15,7 +15,7 @@ test('geometry restoration never merges existing groups or recreates closed ones
 });
 
 test('both workspace surfaces and the explicit attachment command are contributed', () => {
-  const { contributes } = require('../extensions/crystal-foundation/package.json');
+  const { contributes } = require(require('node:path').join(process.env.CRYSTAL_TEST_EXTENSION || require('node:path').resolve(__dirname,'../extensions/crystal-foundation'), 'package.json'));
   const views = contributes.views['crystal-vibe'];
   assert.ok(contributes.viewsContainers.activitybar.some(v=>v.id==='crystal-arduino'&&v.icon==='arduino.svg'));
   assert.ok(contributes.views['crystal-arduino'].some(v=>v.id==='crystal.embedded'&&!v.when&&v.type==='webview'));

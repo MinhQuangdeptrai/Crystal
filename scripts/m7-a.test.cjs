@@ -1,8 +1,8 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { projectNameError } = require('../extensions/crystal-foundation/workspace.cjs');
-const { counts } = require('../extensions/crystal-foundation/review.cjs');
+const { projectNameError } = require(require('node:path').join(process.env.CRYSTAL_TEST_EXTENSION || require('node:path').resolve(__dirname,'../extensions/crystal-foundation'), 'workspace.cjs'));
+const { counts } = require(require('node:path').join(process.env.CRYSTAL_TEST_EXTENSION || require('node:path').resolve(__dirname,'../extensions/crystal-foundation'), 'review.cjs'));
 
 test('the project creator rejects paths and reserved Windows file names', () => {
   for (const name of ['..', 'A/B', 'A\\B', 'A:', 'CON.txt', 'com¹', 'C:\\tmp', 'blank ', 'name.'])

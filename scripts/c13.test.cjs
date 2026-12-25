@@ -23,7 +23,16 @@ test('c13 unavailable and partial CLI fail safely then recover offline', async (
   await assert.rejects(a.run(['version']), /Setup/);
   fs.copyFileSync(path.join(original, 'bin/arduino-cli.exe'), cli);
   assert.equal((await a.run(['version'])).VersionString, '1.6.1');
-  fs.writeFileSync(cli, 'partial executable');
+  // Windows can briefly retain the executable image after process exit.
+  for (let attempt = 0; ; attempt++) {
+    try {
+      fs.writeFileSync(cli, 'partial executable');
+      break;
+    } catch (e) {
+      if (e.code !== 'EBUSY' || attempt >= 20) throw e;
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+  }
   await assert.rejects(a.run(['version']), /Setup/);
   fs.copyFileSync(path.join(original, 'bin/arduino-cli.exe'), cli);
   assert.equal((await a.run(['version'])).VersionString, '1.6.1');

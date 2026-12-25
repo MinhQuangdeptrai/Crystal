@@ -1,7 +1,7 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { localPreviewUrl } = require('../extensions/crystal-foundation/browser.cjs');
+const { localPreviewUrl } = require(require('node:path').join(process.env.CRYSTAL_TEST_EXTENSION || require('node:path').resolve(__dirname,'../extensions/crystal-foundation'), 'browser.cjs'));
 
 test('open local preview accepts only explicit loopback HTTP and HTTPS addresses', () => {
   assert.equal(localPreviewUrl('localhost:3000/ready?a=1'), 'http://localhost:3000/ready?a=1');

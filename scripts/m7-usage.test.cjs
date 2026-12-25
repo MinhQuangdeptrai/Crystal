@@ -1,7 +1,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { aggregate, parseEvents, renderUsage } = require('../extensions/crystal-foundation/usage.cjs');
+const { aggregate, parseEvents, renderUsage } = require(require('node:path').join(process.env.CRYSTAL_TEST_EXTENSION || require('node:path').resolve(__dirname,'../extensions/crystal-foundation'), 'usage.cjs'));
 
 test('usage counts only bounded completed MCP results and filters by scope and window', () => {
   const a = 'a'.repeat(64);
