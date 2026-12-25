@@ -1,3 +1,4 @@
+import job from '../extensions/crystal-foundation/jcode/job.cjs';
 import runtime from './jcode-runtime.cjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -28,6 +29,7 @@ for (const [file, digest] of Object.entries(approved)) {
   cpSync(source, join(temp, file));
 }
 cpSync('extensions/crystal-foundation', join(temp, ext), { recursive: true });
+cpSync(job.launcher(), join(temp, ext, 'jcode/job.exe'));
 runtime.prepare(join(temp,ext,'jcode/runtime'));
 cpSync('branding/crystal-symbol.svg', join(temp, ext, 'sidebar/symbol.svg'));
 cpSync('scripts/m8-setup.ps1', join(temp, ext, 'm8-setup.ps1'));

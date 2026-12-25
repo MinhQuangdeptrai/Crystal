@@ -176,7 +176,7 @@ function install(context) {
     await save({ sketch: file });
     await w.showTextDocument(v.Uri.file(fw.sketch(folder, file)));
   }
-  async function build(upload = false, valid = () => true) {
+  async function build(upload = false, valid = () => true, signal) {
     const folder = root(),
       cfg = config(),
       file = fw.sketch(folder, cfg.sketch),
@@ -187,7 +187,7 @@ function install(context) {
       )
     )
       throw Error('Save edited project files before compiling.');
-    await fw.details(cfg);
+    await fw.details(cfg, signal);
     if (upload && connection) throw Error('Disconnect Serial Monitor before uploading.');
     if (!valid() || root() !== folder) throw Error('Workspace changed.');
     out.clear();
@@ -198,7 +198,8 @@ function install(context) {
     const output = upload ? fs.mkdtempSync(path.join(home, 'flash-')) : undefined;
     try {
       const source = hash(await fs.promises.readFile(file));
-      const result = await fw.compile(folder, cfg, (text) => out.append(text), undefined, output);
+      const result = await fw.compile(folder, cfg, (text) => out.append(text), signal, output);
+      if (hash(await fs.promises.readFile(file)) !== source) throw Error('Sketch changed during compile.');
       result.sketch = cfg.sketch;
       result.source = source;
       if (!valid() || root() !== folder) throw Error('Workspace changed.');
@@ -516,7 +517,7 @@ function install(context) {
     },
   );
 
-  return async (folder, agent, name, args, valid) => {
+  return async (folder, agent, name, args, valid, signal, denied) => {
     if (folder !== root() || !valid()) throw Error();
     const c = config();
     if(name==='build_record'){
@@ -543,8 +544,7 @@ function install(context) {
         secret.test(text) ||
         !(await confirm('Share these lines with ' + agent + '?', text, 'Share once')) ||
         !valid()
-      )
-        throw Error();
+      ) { denied?.(); throw Error(); }
       return { untrustedSerial: text };
     }
     fw.sketch(folder, c.sketch);
@@ -559,7 +559,8 @@ function install(context) {
       c.sketch === config().sketch &&
       fw.target(c) === fw.target(config())
     )
-      return exclusive(() => build(false, valid));
+      return exclusive(() => build(false, valid, signal));
+    if (name === 'compile_firmware' || name === 'shared_serial') denied?.();
     if (
       name === 'propose_firmware_fix' &&
       (await confirm('Save unverified proposal from ' + agent + '?', args.proposal, 'Save proposal')) &&

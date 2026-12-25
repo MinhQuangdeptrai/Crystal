@@ -82,7 +82,10 @@ async function run(args, json = true, log = () => {}, signal) {
       (err.message.includes('configuration') ? 'Existing configuration was preserved.' : ''));
   }));
   return new Promise((resolve, reject) => {
-    const child = spawn(bin, [...args, '--config-file', config, ...(json ? ['--json'] : [])], {
+    signal?.throwIfAborted();
+    const argv = [...args, '--config-file', config, ...(json ? ['--json'] : [])];
+    const launch = signal ? require('./jcode/job.cjs').owned(bin, argv) : [bin, argv];
+    const child = spawn(...launch, {
       env,
       windowsHide: true,
       cwd: home,

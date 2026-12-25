@@ -126,3 +126,39 @@ test('M11 D rejects traversal, junctions, protected contents, ignored paths, dir
   assert.equal(fs.readFileSync(file(a.path), 'utf8'), 'external');
   assert.equal(changes.length, 0);
 });
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const alive = (pid) => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+};
+async function until(check) {
+  for (let i = 0; i < 100; i++) {
+    if (check()) return;
+    await wait(80);
+  }
+  assert.fail('condition not reached');
+}
+test('M11 PowerShell reports errors, stops its descendant on cancellation and scrubs secrets', async (t) => {
+  const { file, ok, call } = fixture(t);
+  assert.match(await ok('powershell', { command: 'Write-Output 42' }), /Exit 0\s+42/);
+  assert.match((await call('powershell', { command: 'Write-Output Oops; exit 7' })).error, /Exit 7\s+Oops/);
+  const ctrl = new AbortController();
+  const pending = call(
+    'powershell',
+    {
+      command: "[IO.File]::WriteAllText((Join-Path $PWD 'child.pid'),[string]$PID); Start-Sleep -Seconds 20",
+    },
+    ctrl.signal,
+  );
+  await until(() => fs.existsSync(file('child.pid')) && fs.statSync(file('child.pid')).size);
+  const pid = Number(fs.readFileSync(file('child.pid'), 'utf8'));
+  assert(pid > 0 && alive(pid));
+  ctrl.abort();
+  assert.match((await pending).error, /Cancelled/);
+  await until(() => !alive(pid));
+  assert((await call('powershell', { command: "Write-Output ('test-'+'credential')" })).error);
+});

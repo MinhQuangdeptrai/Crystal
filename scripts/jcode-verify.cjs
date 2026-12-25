@@ -44,6 +44,7 @@ console.log(
       sha256: rows['Crystal.exe'],
       payloadSha256: hash(inventory),
       jcode: rows[prefix + 'jcode/runtime/jcode.exe'],
+      job: rows[prefix+'jcode/job.exe'],
       bridge: rows[prefix + 'jcode/runtime/bridge.exe'],
     },
     null,

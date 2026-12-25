@@ -39,9 +39,9 @@ async function libraries() {
     version: l.version,
   }));
 }
-async function details(config) {
+async function details(config, signal) {
   const board = target(config);
-  const data = await run(['board', 'details', '-b', board]).catch(()=>null);
+  const data = await run(['board', 'details', '-b', board], true, undefined, signal).catch(()=>null);
   if (data?.fqbn?.split(':').slice(0, 3).join(':') !== config.fqbn)
     throw Error('Board unavailable. Check Board Manager, then reselect your board and options.');
   return data;
