@@ -65,12 +65,13 @@ function install(context, agents, agentState, openAgent, register, visibility, c
     epoch = 0,
     timer;
   function publish() {
+    if (!view?.visible) return;
     const terminal = [...terminals].find(([, t]) => t === w.activeTerminal);
     const active =
       terminal && w.tabGroups.activeTabGroup.activeTab?.input instanceof v.TabInputTerminal
         ? terminal[0]
         : undefined;
-    view?.webview.postMessage({ latest: checkpoint.latest?.(), projects, rows, issues, active, trusted: local() });
+    view.webview.postMessage({ latest: checkpoint.latest?.(), projects, rows, issues, active, trusted: local() });
   }
   if (checkpoint.onChange) own(checkpoint.onChange(publish));
   async function refresh() {

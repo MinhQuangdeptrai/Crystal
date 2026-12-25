@@ -13,6 +13,7 @@ const { allowed, secret } = require('../brain/scope.cjs');
 
 // Limit resident handles separately from the on-disk transcript window.
 const MAX_SESSIONS = 64;
+const MAX_CONCURRENT_TURNS = 4;
 const RETAIN_TURNS = 100;
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 const STREAM_FLUSH_MS = 20;
@@ -277,6 +278,7 @@ function turnsFromJcodeHistory(history) {
 function createProvider({
   approvalTimeoutMs = 50000,
   idleMs = 120000,
+  maxConcurrentTurns = MAX_CONCURRENT_TURNS,
   Emitter,
   observableValue,
   resolveAgentChatContext,
@@ -307,9 +309,11 @@ function createProvider({
     sessions.set(key, entry);
   }
   const pendingApprovals = new Map();
+  const activeTurns = new Set();
   const modelCatalog = new Map([
     [defaultModel, { id: defaultModel, name: defaultModel, supportsVision: false, pricing: undefined }],
   ]);
+  let lastCatalogVersion = -1;
   const root = path.join(userDataPath, 'crystal-agents-jcode');
   const sessionsDir = path.join(root, 'sessions');
   const workspaces = createWorkspaceManager({ userDataPath, isFolderTrusted, createEditTracker });
@@ -449,13 +453,19 @@ function createProvider({
   async function refreshModels() {
     const res = await queryBridge(userDataPath, 'catalog');
     if (!Array.isArray(res?.models) || !res.models.length) return;
+    if (typeof res.version === 'number' && res.version === lastCatalogVersion && modelCatalog.size === res.models.length)
+      return;
+    if (typeof res.version === 'number') lastCatalogVersion = res.version;
     modelCatalog.clear();
     const list = res.models.map((m) => {
       const vision = typeof m.supportsVision === 'boolean' ? m.supportsVision : supportsVision(m.id);
       modelCatalog.set(m.id, {
         id: m.id,
         name: m.name,
+        profileId: m.profileId,
         supportsVision: vision,
+        verified: !!m.verified,
+        discovered: !!m.discovered,
         pricing: Array.isArray(m.pricing) && m.pricing.length === 2 ? m.pricing : undefined,
       });
       return { provider: id, id: m.id, name: m.name, supportsVision: vision };
@@ -473,6 +483,7 @@ function createProvider({
     ) {
       return {
         profile: { base: bridged.base },
+        profileId: bridged.profileId,
         model: bridged.model,
         key: bridged.key,
         supportsVision:
@@ -484,6 +495,7 @@ function createProvider({
     if (/^[!-~]{6,4096}$/.test(key || '') && (!selectedId || selectedId === defaultModel)) {
       return {
         profile: { base: defaultBase },
+        profileId: 'vilao-env',
         model: defaultModel,
         key,
         supportsVision: supportsVision(defaultModel),
@@ -810,9 +822,12 @@ function createProvider({
       }
       if (entry.reservation || entry.chat.toString() !== chat.toString())
         throw Error('Jcode chat is busy or unavailable.');
+      if (activeTurns.size >= maxConcurrentTurns)
+        throw Error('Too many active Jcode turns. Wait for an active agent to finish.');
       const controller = new AbortController();
       clearTimeout(entry.idle);
       entry.reservation = controller;
+      activeTurns.add(controller);
       try {
         if (!entry.turns.length) entry.turns = loadPersistedByUid(entry.uid)?.turns || [];
         // Validate attachment shape before resolving credentials or spawning Jcode.
@@ -1085,6 +1100,12 @@ function createProvider({
             state: failed ? 'error' : 'complete',
           });
           persistEntry(entry, route.key);
+          if (!failed && status === 'Complete' && route.profileId) {
+            void queryBridge(userDataPath, 'markVerified', {
+              profileId: route.profileId,
+              model: route.model,
+            }).catch(() => {});
+          }
           if (turn.toolCount > 0) {
             emit(chat, { type: 'chat/activityChanged', activity: undefined });
           }
@@ -1136,6 +1157,7 @@ function createProvider({
           }
         }
       } finally {
+        activeTurns.delete(controller);
         if (!entry.engine) {
           entry.workspace?.dispose();
           entry.workspace = undefined;

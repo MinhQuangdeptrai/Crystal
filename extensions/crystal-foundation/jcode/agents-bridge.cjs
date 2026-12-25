@@ -14,10 +14,11 @@ const endpoint = (id) =>
     : path.join(os.tmpdir(), 'ca-' + id + '.sock');
 
 const VISION_MODEL_RE =
-  /(?:gpt-4o|gpt-4\.1|gpt-4-turbo|\bo1\b|\bo3\b|o4-mini|claude-3|claude-(?:sonnet|opus|haiku)-4|gemini|\bvl\b|vision|pixtral|kimi-k2\.5|\bqvq\b|omniparser)/i;
+  /(?:gpt-4o|gpt-4\.1|gpt-4-turbo|\bo1\b|\bo3\b|o4-mini|claude-3|claude-(?:sonnet|opus|haiku)-[45]|gemini|\bvl\b|vision|pixtral|kimi-k2\.5|\bqvq\b|omniparser)/i;
 
 function supportsVision(id, profile) {
   if (typeof profile?.vision === 'boolean') return profile.vision;
+  if (Array.isArray(profile?.visionVerifiedModels) && profile.visionVerifiedModels.includes(id)) return true;
   return typeof id === 'string' && VISION_MODEL_RE.test(id);
 }
 
@@ -28,6 +29,9 @@ function catalogModels(profiles) {
       if (!modelId(model)) continue;
       const isDefault = profile.id === 'vilao-env' && model === 'deepseek-v4.1-flash';
       const rates = typeof profiles.pricing === 'function' ? profiles.pricing(profile.id, model) : undefined;
+      const verified = Array.isArray(profile.verifiedModels) && profile.verifiedModels.includes(model);
+      const discovered = Array.isArray(profile.discoveredModels) && profile.discoveredModels.includes(model);
+      const manual = Array.isArray(profile.manualModels) && profile.manualModels.includes(model);
       models.push({
         id: isDefault ? model : profile.id + '::' + model,
         name: isDefault ? model : model + ' (' + profile.name + ')',
@@ -35,8 +39,9 @@ function catalogModels(profiles) {
         model,
         profileId: profile.id,
         supportsVision: supportsVision(model, profile),
-        verified: Array.isArray(profile.verifiedModels) && profile.verifiedModels.includes(model),
-        discovered: Array.isArray(profile.discoveredModels) && profile.discoveredModels.includes(model),
+        verified,
+        discovered,
+        manual,
         ...(Array.isArray(rates) && rates.length === 2 ? { pricing: rates } : {}),
       });
     }
@@ -101,7 +106,48 @@ function serveBridge({ storageDir, profiles, getWorkspaceInfo, queryBrain, commi
           return;
         }
         if (req.action === 'catalog') {
-          socket.end(JSON.stringify({ models: catalogModels(profiles) }) + '\n');
+          socket.end(
+            JSON.stringify({
+              version: typeof profiles.version === 'function' ? profiles.version() : 0,
+              models: catalogModels(profiles),
+            }) + '\n',
+          );
+          return;
+        }
+        if (req.action === 'fetchModels') {
+          if (typeof profiles.fetchModels !== 'function') {
+            socket.end(JSON.stringify({ ok: false, error: 'Unsupported' }) + '\n');
+            return;
+          }
+          const targets =
+            typeof req.profileId === 'string' && req.profileId
+              ? [req.profileId]
+              : profiles.all().map((p) => p.id);
+          const results = [];
+          for (const pid of targets) {
+            results.push(await profiles.fetchModels(pid));
+          }
+          socket.end(
+            JSON.stringify({
+              ok: results.some((r) => r.ok),
+              version: typeof profiles.version === 'function' ? profiles.version() : 0,
+              models: catalogModels(profiles),
+              results: results.map((r) => ({ profileId: r.profileId, ok: r.ok, count: r.count || 0, code: r.code })),
+            }) + '\n',
+          );
+          return;
+        }
+        if (req.action === 'markVerified') {
+          if (
+            typeof profiles.markVerified === 'function' &&
+            typeof req.profileId === 'string' &&
+            typeof req.model === 'string'
+          ) {
+            const changed = await profiles.markVerified(req.profileId, req.model);
+            socket.end(JSON.stringify({ ok: true, changed }) + '\n');
+            return;
+          }
+          socket.end(JSON.stringify({ ok: false }) + '\n');
           return;
         }
         if (req.action === 'resolve') {
@@ -119,6 +165,7 @@ function serveBridge({ storageDir, profiles, getWorkspaceInfo, queryBrain, commi
             JSON.stringify({
               base,
               model: hit.model,
+              profileId: hit.profile.id,
               key,
               supportsVision: supportsVision(hit.model, hit.profile),
               ...(Array.isArray(rates) && rates.length === 2 ? { pricing: rates } : {}),

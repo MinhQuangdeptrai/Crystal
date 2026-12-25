@@ -3,7 +3,8 @@ const path = require('node:path');
 const fs = require('node:fs');
 const crypto = require('node:crypto');
 const { providers, modelId } = require('./providers.cjs');
-const { serveBridge } = require('./agents-bridge.cjs');
+const { serveBridge, supportsVision } = require('./agents-bridge.cjs');
+const { pixels } = require('./agents-images.cjs');
 const { hostTools } = require('./tools.cjs');
 const runtime = require('./runtime.cjs');
 const { hash, secret } = require('../brain/scope.cjs');
@@ -22,7 +23,8 @@ function isValidSessionRow(row) {
   );
 }
 
-function install(context, inspector, embedded, checkpoint) {
+function install(context, inspector, embedded, checkpoint, opts = {}) {
+  const idleMs = Number.isFinite(opts.idleMs) && opts.idleMs > 0 ? opts.idleMs : 120000;
   const v = require('vscode'),
     { window: w, workspace: ws } = v;
   const profiles = providers(context, w);
@@ -98,22 +100,23 @@ function install(context, inspector, embedded, checkpoint) {
     for (const item of panels) item.panel.dispose();
   };
   async function manage() {
-    if ([...panels].some((p) => p.busy))
-      return w.showInformationMessage('Finish active requests before changing providers.');
     try {
       await profiles.manage();
-      for (const item of panels) await item.reset();
     } catch {
       void w.showWarningMessage('Could not save the provider. Check secure storage.');
     }
   }
+  const onProfilesChanged = profiles.onChange(() => {
+    for (const item of panels) item.choices();
+  });
   context.subscriptions.push(
+    onProfilesChanged,
     v.commands.registerCommand('crystal.jcode.providers', manage),
     ws.onDidChangeWorkspaceFolders(dispose),
     { dispose: dispose },
   );
 
-  async function chat(draft = '') {
+  async function chat(draft = '', column = v.ViewColumn.Active) {
     const binding = captureProject(root);
     if (!binding) {
       void w.showWarningMessage('Open one trusted local project to use Custom Providers.');
@@ -123,10 +126,11 @@ function install(context, inspector, embedded, checkpoint) {
     const storage = path.join(context.storageUri.fsPath, 'jcode', hash(project));
     const relative = path.relative(project, storage);
     if (!relative.startsWith('..' + path.sep) && !path.isAbsolute(relative)) return false;
+    const isSide = column === v.ViewColumn.Beside;
     const panel = w.createWebviewPanel(
       'crystal.jcode',
-      'Custom Provider · ' + ++sequence,
-      v.ViewColumn.Active,
+      (isSide ? 'Side Chat · ' : 'Custom Provider · ') + ++sequence,
+      column,
       {
         enableScripts: true,
         retainContextWhenHidden: true,
@@ -169,14 +173,39 @@ function install(context, inspector, embedded, checkpoint) {
       controller,
       browserListener,
       attachment,
+      idleTimer,
       generation = 0,
       stopping = false;
+    const clearIdle = () => {
+      if (idleTimer) {
+        clearTimeout(idleTimer);
+        idleTimer = undefined;
+      }
+    };
+    const scheduleIdle = () => {
+      clearIdle();
+      if (!engine || self.busy) return;
+      idleTimer = setTimeout(() => {
+        idleTimer = undefined;
+        if (!engine || self.busy || !valid()) return;
+        const old = engine;
+        engine = undefined;
+        controller?.dispose();
+        browserListener?.dispose();
+        controller = browserListener = undefined;
+        closing = Promise.all([closing, old.close()]).then(() => {});
+      }, idleMs);
+      idleTimer.unref?.();
+    };
     const valid = () => panels.has(self) && binding.isCurrent();
     const post = (data) => {
       if (valid()) void web.postMessage(data);
     };
     function choices() {
-      const options = profiles.all();
+      const options = profiles.all().map((p) => ({
+        ...p,
+        visionModels: (p.models || []).filter((id) => supportsVision(id, p)),
+      }));
       post({
         type: 'choices',
         options,
@@ -188,6 +217,7 @@ function install(context, inspector, embedded, checkpoint) {
       });
     }
     async function reset() {
+      clearIdle();
       generation++;
       turn?.abort();
       changes.clear();
@@ -195,12 +225,18 @@ function install(context, inspector, embedded, checkpoint) {
       engine = selected = attachment = undefined;
       controller?.dispose();
       browserListener?.dispose();
+      controller = browserListener = undefined;
       closing = Promise.all([closing, old?.close()]).then(() => {});
       await closing;
       post({ type: 'reset' });
       choices();
     }
+    panel.onDidChangeViewState(() => {
+      if (!panel.visible && !self.busy) scheduleIdle();
+      else clearIdle();
+    });
     panel.onDidDispose(() => {
+      clearIdle();
       panels.delete(self);
       void reset();
     });
@@ -322,7 +358,6 @@ function install(context, inspector, embedded, checkpoint) {
         if (typeof m.provider !== 'string' || !m.provider) return;
         post({ type: 'discovery', state: 'loading', provider: m.provider });
         const res = await profiles.fetchModels(m.provider);
-        for (const item of panels) item.choices();
         post({
           type: 'discovery',
           state: res.ok ? 'ok' : 'error',
@@ -336,7 +371,6 @@ function install(context, inspector, embedded, checkpoint) {
         if (typeof m.provider !== 'string' || !m.provider) return;
         const res = await profiles.addManualModel(m.provider, m.model);
         if (res.ok) {
-          for (const item of panels) item.choices();
           post({
             type: 'discovery',
             state: 'ok',
@@ -381,6 +415,12 @@ function install(context, inspector, embedded, checkpoint) {
             post({ type: 'image' });
             return;
           }
+          const targetProv = profiles.all().find((p) => p.id === (selected?.provider || m.provider));
+          const targetModel = selected?.model || m.model;
+          if (!targetModel || !supportsVision(targetModel, targetProv)) {
+            post({ type: 'status', text: 'Selected model does not support image attachments.' });
+            return;
+          }
           const [file] =
             (await w.showOpenDialog({
               canSelectMany: false,
@@ -395,8 +435,13 @@ function install(context, inspector, embedded, checkpoint) {
             post({ type: 'status', text: 'Choose an image up to 4 MB.' });
             return;
           }
-          attachment = [mime, (await fs.promises.readFile(file.fsPath)).toString('base64')];
-          post({ type: 'image', name: path.basename(file.fsPath) });
+          try {
+            const rawB64 = (await fs.promises.readFile(file.fsPath)).toString('base64');
+            attachment = await pixels(rawB64, mime);
+            post({ type: 'image', name: path.basename(file.fsPath) });
+          } catch {
+            post({ type: 'status', text: 'Invalid or unsupported image.' });
+          }
           return;
         }
         if (m.action !== 'send' || typeof m.text !== 'string' || !m.text.trim() || m.text.length > 24000)
@@ -408,6 +453,15 @@ function install(context, inspector, embedded, checkpoint) {
           post({ type: 'status', text: 'Remove possible credentials from your message.' });
           return;
         }
+        const sendProv = profiles.all().find((p) => p.id === (selected?.provider || m.provider));
+        const sendModel = selected?.model || m.model;
+        if (attachment && !supportsVision(sendModel, sendProv)) {
+          attachment = undefined;
+          post({ type: 'image' });
+          post({ type: 'status', text: 'Selected model does not support image attachments.' });
+          return;
+        }
+        clearIdle();
         turn = new AbortController();
         if (!engine && selected) await start(selected.provider, selected.model, selected);
         if (!engine) await start(m.provider, m.model);
@@ -424,8 +478,8 @@ function install(context, inspector, embedded, checkpoint) {
         if (stopping || status === 'Cancelled') throw Error('Cancelled');
         await checkpoint();
         if (status === 'Complete' && !denied) {
-          const marked = await profiles.markVerified(selected.provider, selected.model);
-          if (marked) for (const item of panels) item.choices();
+          if (images.length) await profiles.markVisionVerified(selected.provider, selected.model);
+          else await profiles.markVerified(selected.provider, selected.model);
         }
         post({ type: 'status', text: denied ? 'Permission denied' : status });
       } catch (e) {
@@ -437,6 +491,7 @@ function install(context, inspector, embedded, checkpoint) {
           engine = undefined;
           controller?.dispose();
           browserListener?.dispose();
+          controller = browserListener = undefined;
         }
         post({ type: 'status', text: error, disconnected: true });
         choices();
@@ -453,6 +508,7 @@ function install(context, inspector, embedded, checkpoint) {
         self.busy = false;
         stopping = false;
         post({ type: 'busy', value: false });
+        scheduleIdle();
       }
     });
     web.html = chatHtml().replaceAll('%nonce%', crypto.randomBytes(20).toString('hex'));

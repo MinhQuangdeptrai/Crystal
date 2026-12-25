@@ -113,6 +113,23 @@ async function discover(base, key, opts = {}) {
 function providers(context, window, opts = {}) {
   const state = 'crystal.jcode.profiles.v1';
   const catalogState = 'crystal.jcode.modelCatalog.v1';
+  const listeners = new Set();
+  const pendingFetches = new Map();
+  let catalogVersion = 0;
+  const emitChange = (reason) => {
+    catalogVersion++;
+    for (const fn of [...listeners]) {
+      try {
+        fn({ version: catalogVersion, reason });
+      } catch {}
+    }
+  };
+  const onChange = (fn) => {
+    if (typeof fn !== 'function') return { dispose() {} };
+    listeners.add(fn);
+    return { dispose: () => listeners.delete(fn) };
+  };
+  const version = () => catalogVersion;
   const list = () => context.globalState.get(state, []);
   const catalogs = () => {
     const raw = context.globalState.get(catalogState, {});
@@ -132,6 +149,7 @@ function providers(context, window, opts = {}) {
       discovered: dedupe(raw?.discovered),
       manual: dedupe(raw?.manual),
       verified: dedupe(raw?.verified),
+      visionVerified: dedupe(raw?.visionVerified),
       fetchedAt: Number.isFinite(raw?.fetchedAt) ? raw.fetchedAt : undefined,
     };
   }
@@ -141,6 +159,7 @@ function providers(context, window, opts = {}) {
     const savedModels = dedupe(p.models);
     const discoveredModels = entry.discovered;
     const verifiedModels = entry.verified;
+    const visionVerifiedModels = entry.visionVerified;
     const manualModels =
       p.id === builtin.id || hasCatalog
         ? entry.manual
@@ -155,6 +174,7 @@ function providers(context, window, opts = {}) {
       discoveredModels,
       manualModels,
       verifiedModels,
+      visionVerifiedModels,
       ...(entry.fetchedAt ? { fetchedAt: entry.fetchedAt } : {}),
     };
   }
@@ -179,7 +199,7 @@ function providers(context, window, opts = {}) {
     if (!usable(key)) throw Error('Missing key');
     return key;
   }
-  async function save(p, previous) {
+  async function save(p, previous, silent = false) {
     const stored = { id: p.id, base: p.base, name: p.name, models: dedupe(p.models) };
     const next = list().filter((row) => row.id !== previous?.id && row.id !== stored.id);
     await context.globalState.update(state, [stored, ...next]);
@@ -187,61 +207,73 @@ function providers(context, window, opts = {}) {
       await context.secrets.delete(secretId(previous));
       await removeCatalogEntry(previous.id);
     }
+    if (!silent) emitChange('profile_saved');
   }
   async function fetchModels(profileId, fetchOpts = {}) {
-    const raw = rawAll().find((i) => i.id === profileId);
-    if (!raw) {
-      return { ok: false, profileId, code: 'NOT_FOUND', message: 'Provider profile not found.', models: [] };
-    }
-    const previous = hydrate(raw);
-    const prevEntry = entryFor(raw.id);
-    let key;
-    try {
-      key = await credential(raw);
-    } catch {
-      return {
-        ok: false,
-        profileId: raw.id,
-        code: 'AUTH_ERROR',
-        message: 'Missing or invalid API key.',
-        models: previous.models,
-      };
-    }
-    try {
-      const ids = await discover(raw.base, key, {
-        fetchImpl: fetchOpts.fetchImpl ?? opts.fetchImpl,
-        timeoutMs: fetchOpts.timeoutMs ?? opts.timeoutMs,
-      });
-      const fetchedAt = Date.now();
-      const nextEntry = {
-        discovered: dedupe(ids),
-        manual: previous.manualModels,
-        verified: prevEntry.verified,
-        fetchedAt,
-      };
-      await saveCatalogEntry(raw.id, nextEntry);
-      const updated = hydrate(raw);
-      if (raw.id !== builtin.id) {
-        await save({ ...raw, models: updated.models });
+    if (pendingFetches.has(profileId)) return pendingFetches.get(profileId);
+    const run = (async () => {
+      const raw = rawAll().find((i) => i.id === profileId);
+      if (!raw) {
+        return { ok: false, profileId, code: 'NOT_FOUND', message: 'Provider profile not found.', models: [] };
       }
-      return {
-        ok: true,
-        profileId: raw.id,
-        count: ids.length,
-        models: updated.models,
-        discoveredModels: updated.discoveredModels,
-        manualModels: updated.manualModels,
-        verifiedModels: updated.verifiedModels,
-        fetchedAt,
-      };
-    } catch (err) {
-      return {
-        ok: false,
-        profileId: raw.id,
-        code: err?.code || 'ERROR',
-        message: sanitizeMessage(err?.message, key),
-        models: previous.models,
-      };
+      const previous = hydrate(raw);
+      const prevEntry = entryFor(raw.id);
+      let key;
+      try {
+        key = await credential(raw);
+      } catch {
+        return {
+          ok: false,
+          profileId: raw.id,
+          code: 'AUTH_ERROR',
+          message: 'Missing or invalid API key.',
+          models: previous.models,
+        };
+      }
+      try {
+        const ids = await discover(raw.base, key, {
+          fetchImpl: fetchOpts.fetchImpl ?? opts.fetchImpl,
+          timeoutMs: fetchOpts.timeoutMs ?? opts.timeoutMs,
+        });
+        const fetchedAt = Date.now();
+        const nextEntry = {
+          discovered: dedupe(ids),
+          manual: previous.manualModels,
+          verified: prevEntry.verified,
+          visionVerified: prevEntry.visionVerified,
+          fetchedAt,
+        };
+        await saveCatalogEntry(raw.id, nextEntry);
+        const updated = hydrate(raw);
+        if (raw.id !== builtin.id) {
+          await save({ ...raw, models: updated.models }, undefined, true);
+        }
+        emitChange('models_fetched');
+        return {
+          ok: true,
+          profileId: raw.id,
+          count: ids.length,
+          models: updated.models,
+          discoveredModels: updated.discoveredModels,
+          manualModels: updated.manualModels,
+          verifiedModels: updated.verifiedModels,
+          fetchedAt,
+        };
+      } catch (err) {
+        return {
+          ok: false,
+          profileId: raw.id,
+          code: err?.code || 'ERROR',
+          message: sanitizeMessage(err?.message, key),
+          models: previous.models,
+        };
+      }
+    })();
+    pendingFetches.set(profileId, run);
+    try {
+      return await run;
+    } finally {
+      if (pendingFetches.get(profileId) === run) pendingFetches.delete(profileId);
     }
   }
   async function addManualModel(profileId, rawId) {
@@ -263,13 +295,15 @@ function providers(context, window, opts = {}) {
       discovered: prevEntry.discovered,
       manual: dedupe([...prevEntry.manual, id]),
       verified: prevEntry.verified,
+      visionVerified: prevEntry.visionVerified,
       ...(prevEntry.fetchedAt ? { fetchedAt: prevEntry.fetchedAt } : {}),
     };
     await saveCatalogEntry(raw.id, nextEntry);
     const updated = hydrate(raw);
     if (raw.id !== builtin.id) {
-      await save({ ...raw, models: updated.models });
+      await save({ ...raw, models: updated.models }, undefined, true);
     }
+    emitChange('manual_model_added');
     return { ok: true, model: id, profile: updated };
   }
   async function markVerified(profileId, id) {
@@ -281,9 +315,27 @@ function providers(context, window, opts = {}) {
       discovered: prevEntry.discovered,
       manual: prevEntry.manual,
       verified: dedupe([...prevEntry.verified, id]),
+      visionVerified: prevEntry.visionVerified,
       ...(prevEntry.fetchedAt ? { fetchedAt: prevEntry.fetchedAt } : {}),
     };
     await saveCatalogEntry(raw.id, nextEntry);
+    emitChange('model_verified');
+    return true;
+  }
+  async function markVisionVerified(profileId, id) {
+    const raw = rawAll().find((i) => i.id === profileId);
+    if (!raw || !modelId(id)) return false;
+    const prevEntry = entryFor(raw.id);
+    if (prevEntry.visionVerified.includes(id)) return false;
+    const nextEntry = {
+      discovered: prevEntry.discovered,
+      manual: prevEntry.manual,
+      verified: dedupe([...prevEntry.verified, id]),
+      visionVerified: dedupe([...prevEntry.visionVerified, id]),
+      ...(prevEntry.fetchedAt ? { fetchedAt: prevEntry.fetchedAt } : {}),
+    };
+    await saveCatalogEntry(raw.id, nextEntry);
+    emitChange('model_vision_verified');
     return true;
   }
   async function edit(previous) {
@@ -372,8 +424,10 @@ function providers(context, window, opts = {}) {
         validateInput: (s) =>
           s && !/^\d+(?:\.\d+)?\s*,\s*\d+(?:\.\d+)?$/.test(s) ? 'Enter two prices.' : undefined,
       });
-      if (raw !== undefined)
+      if (raw !== undefined) {
         await context.globalState.update(priceKey(p.id, model), raw ? raw.split(',').map(Number) : undefined);
+        emitChange('pricing_updated');
+      }
       return;
     }
     if (action === 'Edit profile') return edit(p);
@@ -391,6 +445,7 @@ function providers(context, window, opts = {}) {
         );
         await removeCatalogEntry(p.id);
         await context.secrets.delete(secretId(p));
+        emitChange('profile_deleted');
       }
       return;
     }
@@ -401,6 +456,17 @@ function providers(context, window, opts = {}) {
       void window.showWarningMessage(res.message || 'Model discovery failed. Previous models kept.');
     }
   }
-  return { all, credential, manage, pricing, fetchModels, addManualModel, markVerified };
+  return {
+    all,
+    credential,
+    manage,
+    pricing,
+    fetchModels,
+    addManualModel,
+    markVerified,
+    markVisionVerified,
+    onChange,
+    version,
+  };
 }
 module.exports = { providers, normalize, discover, modelId, VILAO };

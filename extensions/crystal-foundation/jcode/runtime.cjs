@@ -96,6 +96,7 @@ function environment(home, run) {
     JCODE_RETRY_BACKOFF_CAP_SECS: '5',
     JCODE_STREAM_IDLE_TIMEOUT_SECS: '90',
     JCODE_SERVERLESS: '0',
+    CRYSTAL_AGENT_DEPTH: String(Math.max(0, Number(process.env.CRYSTAL_AGENT_DEPTH) || 0) + 1),
   };
 }
 // An exclusive SQLite transaction is released by Windows on abrupt host termination.
@@ -156,6 +157,9 @@ async function attach(client, id, cwd) {
 }
 
 async function open(options) {
+  if (Number(process.env.CRYSTAL_AGENT_DEPTH || 0) >= 2) {
+    throw Error('Recursive Jcode agent spawning blocked.');
+  }
   try {
     return await connect(options);
   } catch (error) {

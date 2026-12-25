@@ -126,6 +126,12 @@ function install(context, inspector, checkpoint = async () => {}, custom) {
     register(key, () => openAgent(key));
     register(key + 'Sessions', () => openAgent(key, 'sessions'));
   }
+  register('sideChat', () => {
+    if (workspace.workspaceFolders?.length && !workspace.isTrusted) {
+      return window.showInformationMessage('Custom Provider requires a trusted workspace.');
+    }
+    return custom.chat('', vscode.ViewColumn.Beside);
+  });
   register('review', async () => {
     const uri = window.activeTextEditor?.document.uri;
     const git = extensions.getExtension('vscode.git');

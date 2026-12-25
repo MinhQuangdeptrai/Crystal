@@ -303,6 +303,7 @@
         locked = false,
         busy = false,
         fetching = false,
+        hasImage = false,
         offline = false,
         thought,
         body;
@@ -361,8 +362,21 @@
         }
         node.replaceChildren(root);
       }
+      function selectedSupportsVision() {
+        const prov = options.find((p) => p.id === provider.value);
+        if (!prov || !model.value) return false;
+        if (!Array.isArray(prov.visionModels)) return true;
+        return prov.visionModels.includes(model.value);
+      }
       function update() {
-        for (const name of ['review', 'new', 'manage', 'attach', 'history']) el(name).disabled = busy;
+        for (const name of ['review', 'new', 'manage', 'history']) el(name).disabled = busy;
+        const canVision = selectedSupportsVision();
+        el('attach').disabled = busy || (!hasImage && !canVision);
+        el('attach').title = hasImage
+          ? 'Remove attached image'
+          : canVision
+            ? 'PNG, JPEG or WebP up to 4 MB'
+            : 'Selected model is not confirmed vision-capable';
         provider.disabled = model.disabled = busy || locked;
         modelFilter.disabled = addModelBtn.disabled = manualModelInput.disabled = saveManualModelBtn.disabled =
           busy || locked;
@@ -416,6 +430,7 @@
         calls.clear();
       }
       function image(name) {
+        hasImage = !!name;
         el('attach').textContent = name ? 'Remove ' + name : 'Image';
       }
       provider.onchange = () => {
@@ -445,8 +460,9 @@
         }
       };
       draft.oninput = update;
-      for (const action of ['new', 'review', 'manage', 'attach', 'cancel'])
+      for (const action of ['new', 'review', 'manage', 'cancel'])
         el(action).onclick = () => send(action);
+      el('attach').onclick = () => send('attach', { provider: provider.value, model: model.value });
       historySelect.onchange = () =>
         historySelect.value ? send('resume', { uid: historySelect.value }) : send('clear');
       el('send').onclick = () =>
