@@ -137,6 +137,11 @@ function recoverSnapshot(home, id, model) {
   const target = path.join(dir, id + '.json'),
     backup = path.join(dir, id + '.bak');
   if (fs.existsSync(target) || !fs.existsSync(backup)) return false;
+  // Packaged launchers can redirect LocalAppData to a per-package LocalCache.
+  // Resolve the owned home, then require the exact private subtree.
+  const expected = path.join(fs.realpathSync.native(home), 'sessions');
+  if (fs.lstatSync(home).isSymbolicLink() || fs.lstatSync(dir).isSymbolicLink())
+    throw Error('Recovery conflict');
   const journal = path.join(dir, id + '.journal.jsonl');
   for (const f of [backup, journal]) {
     const stat = fs.lstatSync(f);
@@ -145,7 +150,7 @@ function recoverSnapshot(home, id, model) {
       stat.nlink !== 1 ||
       !stat.size ||
       stat.size > 32 * 1024 * 1024 ||
-      fs.realpathSync.native(f) !== f
+      fs.realpathSync.native(f) !== path.join(expected, path.basename(f))
     )
       throw Error('Recovery conflict');
   }

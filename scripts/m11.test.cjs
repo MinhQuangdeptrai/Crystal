@@ -289,9 +289,16 @@ test('M11 inert Markdown, code tokens, estimate, revision controls and draft-onl
   assert.deepEqual(await p.evaluate(() => window.sent.map((r) => r.action)), ['ready', 'diff']);
 });
 test('M11 interrupted snapshot replacement restores only matching, missing session files and preserves journals', (t) => {
-  const { storage } = fixture(t);
+  const storage = rt.stateDirectory('m11-recovery-test', require('node:crypto').randomUUID());
+  fs.mkdirSync(path.dirname(storage), { recursive: true });
+  fs.mkdirSync(storage);
   const dir = path.join(storage, 'sessions');
   fs.mkdirSync(dir);
+  t.after(() => {
+    for (const f of [dest, backup, journal]) if (fs.existsSync(f)) fs.unlinkSync(f);
+    fs.rmdirSync(dir);
+    fs.rmdirSync(storage);
+  });
   const id = 'session_recovery_1',
     model = 'test-model';
   const dest = path.join(dir, id + '.json'),
