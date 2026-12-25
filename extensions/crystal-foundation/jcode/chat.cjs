@@ -19,7 +19,9 @@ function install(context, inspector, embedded, checkpoint) {
       ws.workspaceFolders?.length !== 1 ||
       f.uri.scheme !== 'file' ||
       context.storageUri?.scheme !== 'file' ||
-      context.globalStorageUri?.scheme !== 'file'
+      !['file', 'vscode-userdata'].includes(context.globalStorageUri?.scheme) ||
+      !path.isAbsolute(context.globalStorageUri.fsPath) ||
+      context.globalStorageUri.authority
     )
       return;
     return canonical(f.uri.fsPath);
