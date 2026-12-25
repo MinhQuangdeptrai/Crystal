@@ -1,29 +1,39 @@
-# Performance Report (`c-39` vs `c-40` vs `c-41` vs `c-43`)
+# Performance Report (`c-39` → `c-40` → `c-41` → `c-43` → `c-44`)
 
-Measured under identical single-machine Windows x64 conditions via [scripts/perf-benchmark.cjs](scripts/perf-benchmark.cjs) (3 repeated runs per desktop/UI benchmark, Node `v26.13.1`). Raw JSON receipts: `.crystal-local/perf/c-39.json`, `c-40.json`, `c-41.json`, and `c-43.json`.
+Measured under identical single-machine Windows x64 conditions via [scripts/perf-benchmark.cjs](scripts/perf-benchmark.cjs) (3 repeated runs per desktop/UI benchmark, Node `v26.13.1`, BSOD-safe sequential execution). Raw JSON receipts: `.crystal-local/perf/c-39.json`, `c-40.json`, `c-41.json`, `c-43.json`, and `c-44.json`.
 
 ## Summary comparison
 
-| Metric | `c-39` | `c-40` | `c-41` | `c-43` | `c-43` vs `c-40` |
+| Metric | `c-39` | `c-40` | `c-43` | `c-44` | `c-44` vs `c-43` |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| **Cold startup** (median workbench ready) | `3,118 ms` | `3,114 ms` | `3,079 ms` | `3,236 ms` | `+122 ms` (`+3.9%`) |
-| **Cold working set / private memory** | `1,681.0 / 1,537.7 MiB` | `1,560.6 / 1,344.2 MiB` | `1,659.5 / 1,522.1 MiB` | `1,698.6 / 1,555.4 MiB` | `+138.0 / +211.2 MiB` |
-| **Cold idle CPU** (last 3s of 8s) | `0.28%` | `0.47%` | `0.22%` | `0.37%` | `-0.10%` |
-| **Warm startup** (median workbench ready) | `2,192 ms` | `2,108 ms` | `2,057 ms` | `2,207 ms` | `+99 ms` (`+4.7%`) |
-| **Warm working set / private memory** | `1,560.2 / 1,323.3 MiB` | `1,530.6 / 1,309.6 MiB` | `1,544.3 / 1,311.5 MiB` | **`1,525.7 / 1,306.2 MiB`** | `-4.9 / -3.4 MiB` |
-| **Warm idle CPU** (last 3s of 8s) | `0.36%` | `0.32%` | `0.37%` | `0.56%` | `+0.24%` |
-| **Streaming 1,200 chunks (~24.4 KB)** total time | `5,687 ms` | `784 ms` | `785 ms` | **`801 ms`** | `+17 ms` (`-85.9%` vs `c-39`) |
-| **Streaming event-loop lag p95** (16 ms timer) | `65.2 ms` | `2.5 ms` | `3.6 ms` | **`2.9 ms`** | `+0.4 ms` (`-95.6%` vs `c-39`) |
-| **Streaming event-loop lag max** | `77.4 ms` | `4.4 ms` | `7.6 ms` | `6.0 ms` | `+1.6 ms` (`-92.2%` vs `c-39`) |
-| **Streaming DOM mutations** | `1,201` | `34` | `34` | **`34`** | `0` (`-97.2%` vs `c-39`) |
-| **Large history render** (160 msgs, 66,940 px) | `18 ms` | `17 ms` | `16 ms` | **`17 ms`** | `0 ms` |
-| **Brain 400-file cold scan** | `950.4 ms` | `897.5 ms` | `916.6 ms` | `1,025.5 ms` | `+128.0 ms` |
-| **Brain 400-file warm incremental scan** (1 edit) | `443.5 ms` | `429.0 ms` | `473.5 ms` | `530.6 ms` | `+101.6 ms` |
-| **Brain `build_task_context` query** | `9.68 ms` | `8.34 ms` | `7.49 ms` | `8.48 ms` | `+0.14 ms` |
-| **Jcode first open** (cold `runtime.verify`) | `1,092 ms` | `1,061 ms` | `1,081 ms` | `1,138 ms` | `+77 ms` |
-| **Jcode second open** (stamp-cached `verify`) | `491 ms` | `231 ms` | `232 ms` | **`248 ms`** | `+17 ms` (`-49.5%` vs `c-39`) |
-| **Two concurrent Jcode opens total** | `1,582 ms` | `1,292 ms` | `1,312 ms` | `1,386 ms` | `+94 ms` |
-| **Cleanup / leaked `jcode` + `bridge` processes** | `307 ms` / `0` leaked | `425 ms` / `0` leaked | `413 ms` / `0` leaked | **`321 ms` / `0` leaked** | `-104 ms` / `0` leaked |
+| **Cold startup** (median workbench ready) | `3,118 ms` | `3,114 ms` | `3,236 ms` | `3,261 ms` | `+25 ms` (`+0.8%`) |
+| **Cold working set / private memory** | `1,681.0 / 1,537.7 MiB` | `1,560.6 / 1,344.2 MiB` | `1,698.6 / 1,555.4 MiB` | `1,698.6 / 1,561.2 MiB` | `0 / +5.8 MiB` |
+| **Cold idle CPU** (last 3s of 8s) | `0.28%` | `0.47%` | `0.37%` | **`0.24%`** | `-0.13%` |
+| **Warm startup** (median workbench ready) | `2,192 ms` | `2,108 ms` | `2,207 ms` | **`2,168 ms`** | `-39 ms` (`-1.8%`) |
+| **Warm working set / private memory** | `1,560.2 / 1,323.3 MiB` | `1,530.6 / 1,309.6 MiB` | `1,525.7 / 1,306.2 MiB` | `1,542.3 / 1,325.7 MiB` | `+16.6 / +19.5 MiB` |
+| **Warm idle CPU** (last 3s of 8s) | `0.36%` | `0.32%` | `0.56%` | **`0.43%`** | `-0.13%` |
+| **Streaming 1,200 chunks (~24.4 KB)** total time | `5,687 ms` | `784 ms` | `801 ms` | **`801 ms`** | `0 ms` (`-85.9%` vs `c-39`) |
+| **Streaming event-loop lag p95** (16 ms timer) | `65.2 ms` | `2.5 ms` | `2.9 ms` | **`3.1 ms`** | `+0.2 ms` (`-95.2%` vs `c-39`) |
+| **Streaming event-loop lag max** | `77.4 ms` | `4.4 ms` | `6.0 ms` | **`4.9 ms`** | `-1.1 ms` (`-93.7%` vs `c-39`) |
+| **Streaming DOM mutations** | `1,201` | `34` | `34` | **`35`** | `+1` (`-97.1%` vs `c-39`) |
+| **Large history render** (160 msgs, 66,940 px) | `18 ms` | `17 ms` | `17 ms` | **`17 ms`** | `0 ms` |
+| **Brain 400-file cold scan** | `950.4 ms` | `897.5 ms` | `1,025.5 ms` | `1,105.0 ms` | `+79.5 ms` |
+| **Brain 400-file warm incremental scan** (1 edit) | `443.5 ms` | `429.0 ms` | `530.6 ms` | `537.3 ms` | `+6.7 ms` |
+| **Brain `build_task_context` query** | `9.68 ms` | `8.34 ms` | `8.48 ms` | **`7.83 ms`** | `-0.65 ms` (`-7.7%`) |
+| **Jcode first open** (cold `runtime.verify`) | `1,092 ms` | `1,061 ms` | `1,138 ms` | `1,246 ms` | `+108 ms` |
+| **Jcode second open** (stamp-cached `verify`) | `491 ms` | `231 ms` | `248 ms` | **`250 ms`** | `+2 ms` (`-49.1%` vs `c-39`) |
+| **Two concurrent Jcode opens total** | `1,582 ms` | `1,292 ms` | `1,386 ms` | `1,496 ms` | `+110 ms` |
+| **Cleanup / leaked `jcode` + `bridge` processes** | `307 ms` / `0` leaked | `425 ms` / `0` leaked | `321 ms` / `0` leaked | **`310 ms` / `0` leaked** | `-11 ms` / `0` leaked |
+
+## `c-44` ~2.1 GiB Memory Investigation & Findings
+
+- **Root cause 1 (metric double-counting)**: Per-process Windows profiling on `c-43` showed Electron's summed `workingSetSize` (`1,994.9 MiB` across 11 processes) double-counts ~`488.5 MiB` of shared Chromium DLL/memory pages compared to true Windows `PrivateMemorySize64` (`1,506.4 MiB`).
+- **Root cause 2 (idle engines & hidden IPC)**: `chat.cjs` previously kept `jcode.exe` + `bridge.exe` child processes open indefinitely on hidden/idle panels, `manage()` reset all panels on provider edits, and `sidebar.cjs` `publish()` broadcast full session JSON on every tab/editor switch even while hidden.
+- **Confirmed `c-44` measurements**:
+  - `idle_workspaceA` (8 procs): `1,556.0 MiB` WS / **`1,396.2 MiB` private**, `0%` CPU.
+  - `main_and_side_chat` (9 procs, both Main Chat + Side Chat open): `1,635.4 MiB` WS / **`1,430.2 MiB` private** (`+34.0 MiB` private delta).
+  - Dual-window (`WorkspaceA` workbench + Native Agents window after restore, 11 procs): `2,486.6 MiB` WS / `2,298.3 MiB` private, `0%` CPU.
+  - Post-exit stray processes: **`0`**.
 
 ## Session-switch memory (`c-43` live QA, calm sequential check)
 

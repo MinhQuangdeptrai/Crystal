@@ -2,6 +2,17 @@
 
 ## Current checkpoint
 
+**c-44 · Unified Provider Architecture, Multi-Agent Isolation, Vision & Memory Optimization · PARTIAL** — [Crystal.exe](.crystal-local/m7/package-c-44/Crystal.exe) and [private ZIP](dist/Crystal-0.3-Alpha-c-44-win32-x64-private.zip). Verified **3,475** payload files (inventory SHA-256 `5358f826ff69bbcbb26bcc8f1bb783601d2efc717a7d5490415b2f6fa455bd0a`, 10 workbench checksums, managed Jcode `575` files) and **3,482** ZIP entries (SHA-256 `b5b6544a453c8119ffecf8491690ce6cc0aa2ea5b4065885df7797d0b40a8c01`). Branch `codex/c42-corrective`, based on `3ac6e1a` (`c-43`), preserving `c-43`, `c-42`, `c-41`, `c-40`, `c-39`, and `payload-c-13.json` untouched.
+
+Key outcomes:
+- **Unified Provider Registry & Side Chat**: Shared `providers.cjs` + `SecretStorage` across Main Chat, Side Chat (`crystal.workspace.sideChat`), and Native Agents (`agents-bridge.cjs` `catalog`/`fetchModels`/`markVerified`), with in-flight `fetchModels` dedup, non-destructive `onChange` sync preserving active turns/drafts, and split-pane `panel.visible` discovery support.
+- **Native Agents & Guardrails**: Added `MAX_CONCURRENT_TURNS = 4` and `CRYSTAL_AGENT_DEPTH >= 2` anti-recursion guard. Verified two independent Native Agents in isolated workspaces (`WorkspaceA` `deepseek-v4.1-flash` syncing `· verified` back to Main Chat; `WorkspaceB` `claude-haiku-5-5` selected from synced Native Agents dropdown) plus restart recovery and `0` stray processes.
+- **Vision**: Unified Main/Side Chat onto `agents-images.cjs` `pixels()` + conservative `supportsVision()`. Confirmed live vision inference through packaged `jcode.exe` on `claude-haiku-5-5` (blue PNG → `"Blue"`, red PNG → `"Red"`); unconfirmed models (`deepseek-v4.1-flash`, `zai-org/glm-5.3-flash`) stay strictly non-vision.
+- **Memory & Tests**: Explained ~488 MiB working-set double-counting (`1,506.4 MiB` private vs `1,994.9 MiB` WS), added `120 s` idle engine release in `chat.cjs` and hidden-sidebar `publish()` gating in `sidebar.cjs`. **101 / 101 PASS** source and packaged `package-c-44`, `0` stray processes.
+- **Remaining Open**: Physical Arduino USB upload/serial (`0` ports), independent human-supervised `c-42` sign-off (`--supervised-live`), plaintext local history encryption, Windows code signing, external redistribution review.
+
+## Prior checkpoint (`c-43`)
+
 **c-43 · Dynamic Model Discovery, Real-World QA & Arduino Verification · PARTIAL** — [Crystal.exe](.crystal-local/m7/package-c-43/Crystal.exe) and [private ZIP](dist/Crystal-0.3-Alpha-c-43-win32-x64-private.zip). Verified **3,475** payload files (inventory SHA-256 `b58308d9b1613c0788b1e674abe06b9fa2c003dc1ae503736c0c2f67958f04ea`, 10 workbench checksums, managed Jcode `575` files) and **3,482** ZIP entries (SHA-256 `c72a81a3d2128858246f85e133058ceaae196ec50730b2c860b7891d7459d110`). Built on `codex/c42-corrective` starting from `39270be` (`c-42`), keeping all `c-42` corrective fixes and preserving `c-42`, `c-41`, `c-40`, `c-39`, and `payload-c-13.json` untouched.
 
 Key outcomes:

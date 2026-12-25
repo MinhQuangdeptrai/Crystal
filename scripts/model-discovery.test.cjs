@@ -242,11 +242,13 @@ test('chat.html supports Fetch Models states, searchable filtering, manual add, 
   await page.click('#fetchModels');
   assert.equal((await page.evaluate(() => window.sent.filter((m) => m.action === 'fetch_models'))).length, 1);
   await page.evaluate(() => window.postMessage({ type: 'discovery', state: 'loading', provider: 'vilao-env' }));
+  await page.waitForFunction(() => document.getElementById('fetchModels')?.disabled === true, null, { timeout: 3000 });
   assert.equal(await page.locator('#fetchModels').isDisabled(), true);
   assert.equal(await page.locator('#fetchModels').innerText(), 'Fetching…');
   await page.evaluate(() =>
     window.postMessage({ type: 'discovery', state: 'error', provider: 'vilao-env', message: 'Rate limited (HTTP 429).' }),
   );
+  await page.waitForFunction(() => document.getElementById('fetchModels')?.disabled === false, null, { timeout: 3000 });
   assert.equal(await page.locator('#fetchModels').isDisabled(), false);
   assert.equal(await page.locator('#discoveryStatus').getAttribute('data-state'), 'error');
   assert.match(await page.locator('#discoveryStatus').innerText(), /429/);

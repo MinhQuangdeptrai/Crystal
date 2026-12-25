@@ -1,4 +1,21 @@
-# Live GUI Verification (`Crystal 0.3 Alpha · c-43` & `c-41`)
+# Live GUI Verification (`Crystal 0.3 Alpha · c-44`, `c-43` & `c-41`)
+
+## `c-44` Unified Provider Architecture, Two Independent Native Agents & Live Vision
+
+Executed against packaged `D:\Crystal\.crystal-local\m7\package-c-44\Crystal.exe` in isolated profile `.crystal-local/gui-verify-c44/` via [scripts/c44-live-acceptance.cjs](scripts/c44-live-acceptance.cjs).
+
+| Scenario | Result | Evidence |
+| --- | --- | --- |
+| Main Chat + Side Chat unified `Fetch Models` & manual sync | **PASS** | Single `Fetch Models` click in non-focused split pane synced all `7` Vilao models to both Main Chat & Side Chat; manual add (`manual-c44-sync`) synced without wiping Main Chat's draft or selected model. |
+| Independent model selection & vision `#attach` gating | **PASS** | `#attach` disabled on `deepseek-v4.1-flash` and `zai-org/glm-5.3-flash`, enabled on confirmed vision model `claude-haiku-5-5`. |
+| Native Agent A (`WorkspaceA`, `deepseek-v4.1-flash`) + cross-surface `markVerified` | **PASS** | `29,547 ms`, `4` real `Allow Once` approvals (`read_file` × 2, `edit_file calc_a.py`, `powershell unittest` exit 0); **`markVerified` synced back to Main Chat in real time** (`deepseek-v4.1-flash · verified`). |
+| Native Agent B (`WorkspaceB`, `claude-haiku-5-5`) + workspace isolation | **PASS** | Picked `claude-haiku-5-5 (Vilao · environment)` from synced Native Agents dropdown; `27,162 ms`, `4` real `Allow Once` approvals (`read_file` × 2, `edit_file calc_b.py`, `powershell unittest` exit 0); zero file/session contamination with `WorkspaceA`. |
+| Native Agent A restart recovery | **PASS** | Full close & relaunch restored `WorkspaceA` session cleanly. |
+| Live Vision inference through packaged `jcode.exe` | **PASS** | Fresh solid blue 32×32 PNG → `agents-images.cjs pixels()` → packaged `jcode.exe` → Vilao `claude-haiku-5-5` → replied **`"Blue"`** (`status: Complete`); direct red PNG probe replied **`"Red"`**. |
+| Memory & process cleanup | **PASS** | `idle_workspaceA`: `1,556.0 MiB` WS / `1,396.2 MiB` private (`8` procs, `0%` CPU); `main_and_side_chat`: `1,635.4 MiB` WS / `1,430.2 MiB` private (`9` procs); `strayProcessesAfterExit: 0`. |
+| Physical Arduino USB upload / human-in-the-loop `c-42` sign-off | **NOT VERIFIED / OPEN** | `0` physical Arduino serial ports connected; automated disposable runs do not replace manual human-supervised `c-42` sign-off. |
+
+---
 
 ## `c-43` Dynamic Model Discovery, Classic Chat QA & Arduino Verification
 

@@ -1,6 +1,18 @@
-# Bug Fix Report (`c-39` → `c-40` → `c-41` → `c-42` → `c-43`)
+# Bug Fix Report (`c-39` → `c-40` → `c-41` → `c-42` → `c-43` → `c-44`)
 
 All confirmed defects fixed since checkpoint `345be77` (`c-39`), with root cause, source location, and verifying test.
+
+## `c-44` fixes & hardening (Unified Provider Architecture)
+
+| # | Item | Root cause | Fix | Verification |
+| --- | --- | --- | --- | --- |
+| 20 | Provider settings changes blocked or wiped active chats (`chat.cjs` `manage()`) | `manage()` blocked when any panel was busy and called `item.reset()` on every panel | Replaced with `profiles.onChange` non-destructive `item.choices()` broadcast across Main Chat & Side Chat ([chat.cjs](extensions/crystal-foundation/jcode/chat.cjs), [providers.cjs](extensions/crystal-foundation/jcode/providers.cjs)) | Live GUI split-pane Main+Side sync preserved draft & selection (`PASS`) |
+| 21 | Duplicate concurrent `GET /models` calls & stale Native Agents model picker | `providers.cjs` lacked in-flight dedup; `agents-provider.cjs` only refreshed models at boot/`createChat`/`changeModel` | Added `pendingFetches` dedup in [providers.cjs](extensions/crystal-foundation/jcode/providers.cjs), `fetchModels`/`markVerified` in [agents-bridge.cjs](extensions/crystal-foundation/jcode/agents-bridge.cjs), and `refreshModels()` in `resolveChatConfig`/`startChatDiscovery`/`materializeChat`/`getChatCustomizations` in [agents-provider.cjs](extensions/crystal-foundation/jcode/agents-provider.cjs) | `scripts/c44-unified-providers.test.cjs` + live Native Agents `claude-haiku-5-5` selection (`PASS`) |
+| 22 | Split-pane `Fetch Models` / `+ Model` click silently dropped in non-focused pane | `chat.cjs` gated all webview messages behind `if (!panel.active) return;` | Moved `fetch_models` & `add_model` to check `panel.visible && !self.busy` ([chat.cjs](extensions/crystal-foundation/jcode/chat.cjs)) | Live GUI Main+Side split pane (`PASS`) |
+| 23 | Main Chat attached raw unvalidated images to non-vision models | `chat.cjs` bypassed `agents-images.cjs` `pixels()` and `supportsVision()` | Unified `chat.cjs` & `chat.html` to reuse `pixels()` + conservative `supportsVision()`; disabled `#attach` on non-vision models | `scripts/c44-unified-providers.test.cjs` + live vision `claude-haiku-5-5` (`"Blue"`/`"Red"`, `PASS`) |
+| 24 | Unbounded concurrent Native Agents turns & missing anti-recursion guard | No global active-turn cap or spawn-depth check | Added `MAX_CONCURRENT_TURNS = 4` in [agents-provider.cjs](extensions/crystal-foundation/jcode/agents-provider.cjs) and `CRYSTAL_AGENT_DEPTH >= 2` block in [runtime.cjs](extensions/crystal-foundation/jcode/runtime.cjs) | `scripts/c44-unified-providers.test.cjs` (`PASS`) |
+| 25 | Idle Classic Chat engines never released & hidden sidebar IPC churn | `chat.cjs` had no idle timeout; `sidebar.cjs` `publish()` posted while hidden | Added `120 s` idle engine release in [chat.cjs](extensions/crystal-foundation/jcode/chat.cjs) and `if (!view?.visible) return;` in [sidebar.cjs](extensions/crystal-foundation/sidebar.cjs) | `101/101` source & packaged tests + calm memory profiling (`0` stray processes) |
+| 26 | Flaky `window.postMessage` macrotask race in `model-discovery.test.cjs` | Checked `#fetchModels.disabled` synchronously after `postMessage` | Added `waitForFunction` await without weakening assertions ([model-discovery.test.cjs](scripts/model-discovery.test.cjs)) | `101/101 PASS` source & packaged |
 
 ## `c-43` additions (Dynamic Model Discovery & QA)
 

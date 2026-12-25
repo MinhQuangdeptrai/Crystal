@@ -1,6 +1,23 @@
-# Acceptance Report — Crystal 0.3 Alpha `c-43` (Dynamic Model Discovery + QA + Arduino)
+# Acceptance Report — Crystal 0.3 Alpha `c-44` (Unified Provider Architecture)
 
 ## Final Classification: **PARTIAL**
+
+**Crystal `c-44`** (built from `c-43` `3ac6e1a`, branch `codex/c42-corrective`, preserving `c-43`, `c-42`, `c-41`, `c-40`, `c-39`, and `c-13` untouched) delivers a **Unified Provider Registry** across Main Chat, Side Chat (`crystal.workspace.sideChat`), and Native Agents, adds concurrency & anti-recursion guards (`MAX_CONCURRENT_TURNS = 4`, `CRYSTAL_AGENT_DEPTH < 2`), unifies the vision pipeline (`agents-images.cjs` `pixels()` + conservative `supportsVision` gating), optimizes idle/hidden memory behavior, passes **101/101** source and packaged tests, and passes real packaged GUI acceptance including **live vision inference through packaged `jcode.exe`** (`claude-haiku-5-5`).
+
+Overall classification remains truthfully **`PARTIAL`** because physical Arduino USB firmware upload / live hardware serial (`0` ports connected), independent human-in-the-loop supervised sign-off from `c-42` (`--supervised-live`), local plaintext session storage encryption, Windows code signing, and external redistribution review remain open/`NOT VERIFIED`.
+
+### `c-44` highlights
+
+- **Unified Provider Registry**: Single `providers.cjs` + `SecretStorage` source of truth with in-flight `fetchModels` deduplication, `onChange` live sync across Main Chat, Side Chat, and Native Agents (`agents-bridge.cjs` `catalog`/`fetchModels`/`markVerified`), independent per-session model selection, and non-destructive provider edits preserving active turns/drafts.
+- **Native Agents**: Two independent agents executed with real Vilao models in isolated workspaces (`WorkspaceA` with `deepseek-v4.1-flash` syncing `· verified` back to Main Chat; `WorkspaceB` with `claude-haiku-5-5` picked from the synced Native Agents dropdown), plus restart recovery, concurrency cap, anti-recursion guard, and `0` stray processes.
+- **Vision**: Live vision confirmed end-to-end on `claude-haiku-5-5` (sanitized PNG → packaged `jcode.exe` → `"Blue"`, plus direct probe `"Red"`). Unconfirmed models (`deepseek-v4.1-flash`, `zai-org/glm-5.3-flash`) stay strictly non-vision even when Vilao `/v1/models` advertises `supports_vision: true`.
+- **Memory investigation & cleanup**: Proved ~488 MiB of the prior `2.1 GiB` reading was Chromium shared working set double-counting (`sumWsMiB 1,994.9` vs `sumWinPrivMiB 1,506.4 MiB`); added idle engine release (`120 s`) in `chat.cjs` and hidden-sidebar `publish()` gating in `sidebar.cjs`. `idle_workspaceA`: `1,556.0 MiB` WS / `1,396.2 MiB` private; `main_and_side_chat`: `1,635.4 MiB` WS / `1,430.2 MiB` private; `0` leaked processes.
+- **Package integrity**: `package-c-44` (`3,475` files, inventory SHA-256 `5358f826ff69bbcbb26bcc8f1bb783601d2efc717a7d5490415b2f6fa455bd0a`); ZIP `dist/Crystal-0.3-Alpha-c-44-win32-x64-private.zip` (`3,482` entries, SHA-256 `B5B6544A453C8119FFECF8491690CE6CC0AA2EA5B4065885DF7797D0B40A8C01`).
+- **Tests**: **101/101 PASS** source and **101/101 PASS** packaged (`60.4 s`).
+
+---
+
+## Previous milestone: `c-43` (Dynamic Model Discovery + QA + Arduino)
 
 **Crystal `c-43`** (built on top of `c-42` `39270be`, branch `codex/c42-corrective`, preserving `c-42`, `c-41`, `c-40`, `c-39`, and `c-13` untouched) delivers **dynamic OpenAI-compatible model discovery**, passes **98/98** source and packaged tests, and passes **real packaged GUI QA** with live Vilao `GET /models`, real discovered-model Jcode execution (`zai-org/glm-5.3-flash`), real `arduino-cli` compilation + AI-assisted debugging (`arduino:avr@1.8.8`), and calm stability checks (`0` stray processes).
 
