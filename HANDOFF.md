@@ -2,6 +2,16 @@
 
 ## Current checkpoint
 
+**c-40 · Extended engineering, Group B completion, performance, reliability and live GUI verification · PARTIAL** — [Crystal.exe](.crystal-local/m7/package-c-40/Crystal.exe) and [private ZIP](dist/Crystal-0.3-Alpha-c-40-win32-x64-private.zip). Verified **3,473** payload files (inventory SHA-256 `dddd258773a0923934af234b45f486f42198bc29f47b9da619eedc0d047c5188`, 10 workbench checksums, managed Jcode `575` files `67081938a1651b32fe421c2d51d2313215dc04ee43c20bac87f658b1c7e4ffb9`) and **3,480** ZIP entries (SHA-256 `7570b172667c1d7823d72aeddc19c3fb05d9805450945741d27bc0ba939423bb`). **`c-39` is preserved untouched as the verified rollback candidate.**
+
+Key outcomes:
+- **Tests**: **81 / 81 PASS** against source and **81 / 81 PASS** against packaged `package-c-40` (zero manual Playwright env setup, zero weakened assertions). Stress harness `scripts/reliability-stress.cjs c-40`: 8 rapid Jcode cycles in `10.3 s`, `0` leaked processes.
+- **Performance vs `c-39`**: Streaming 1,200 chunks **`5,687 ms` → `784 ms` (`-86.2%`)**, p95 lag **`65.2 ms` → `2.5 ms` (`-96.2%`)**, DOM mutations **`1,201` → `34` (`-97.2%`)**; second Jcode open **`491 ms` → `231 ms` (`-53.0%`)**. See [PERFORMANCE_REPORT.md](PERFORMANCE_REPORT.md).
+- **Live GUI (`Crystal.exe` `c-40`)**: Embedded UI, Terminal, Local Preview loopback, Live Vilao Turn 1 (`18.6 s`, 5 real tool approvals incl. Brain MCP `find_symbol` + Python `unittest`, native Monaco Diff, Crystal Usage `Custom Provider (Jcode)` + alert), restart & restore, settings persistence, simultaneous 2-tab lock, Native Agents window, crash recovery `.bak`, `ProjectBeta` isolation, and `0` stray processes all **PASS**. Turn 2 live recall was aborted client-side by a selector typo (`turn2.submitted`, not retried). Hardware upload/serial and live vision remain **NOT VERIFIED**. See [LIVE_GUI_VERIFICATION.md](LIVE_GUI_VERIFICATION.md).
+- **Deliverables**: [ACCEPTANCE_REPORT.md](ACCEPTANCE_REPORT.md) · [ENGINEERING_AUDIT.md](ENGINEERING_AUDIT.md) · [BUG_FIX_REPORT.md](BUG_FIX_REPORT.md) · [PERFORMANCE_REPORT.md](PERFORMANCE_REPORT.md) · [LIVE_GUI_VERIFICATION.md](LIVE_GUI_VERIFICATION.md).
+
+## Rollback baseline
+
 **c-39 · Hardening, lean refactor and single-build retention** — [Crystal.exe](.crystal-local/m7/package-c-39/Crystal.exe) and [private ZIP](dist/Crystal-0.3-Alpha-c-39-win32-x64-private.zip). Verified **3,472** payload files (inventory SHA-256 `612e9dad36f132c105921486fc1c464261100070c050d50b7480f84f756196c4`, 10 workbench checksums) and **3,479** ZIP entries (SHA-256 `ec8280ec569dab85a9d502227735dc32b03e64d08abaddb2538c32c66f3defa5`).
 
 Delivered Group A and Group C improvements:

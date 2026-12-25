@@ -1,16 +1,17 @@
 {
-  "stage": "c-39",
-  "baseline": "c-38",
+  "stage": "c-40",
+  "baseline": "c-39",
+  "rollback": "c-39",
   "product": "Crystal 0.3 Alpha",
   "foundation": "0.10.0",
   "platform": "win32-x64",
   "distribution": "private unsigned portable evaluation only",
-  "executable": ".crystal-local/m7/package-c-39/Crystal.exe",
+  "executable": ".crystal-local/m7/package-c-40/Crystal.exe",
   "executableSha256": "39b14a08f09302266335aeec9de64754c48080336b2174a6ddc5e06f90ce1501",
-  "inventory": ".crystal-local/m7/payload-c-39.json",
-  "inventorySha256": "612e9dad36f132c105921486fc1c464261100070c050d50b7480f84f756196c4",
-  "archive": "dist/Crystal-0.3-Alpha-c-39-win32-x64-private.zip",
-  "archiveSha256": "ec8280ec569dab85a9d502227735dc32b03e64d08abaddb2538c32c66f3defa5",
-  "files": 3472,
-  "report": "HANDOFF.md"
+  "inventory": ".crystal-local/m7/payload-c-40.json",
+  "inventorySha256": "dddd258773a0923934af234b45f486f42198bc29f47b9da619eedc0d047c5188",
+  "archive": "dist/Crystal-0.3-Alpha-c-40-win32-x64-private.zip",
+  "archiveSha256": "7570b172667c1d7823d72aeddc19c3fb05d9805450945741d27bc0ba939423bb",
+  "files": 3473,
+  "report": "ACCEPTANCE_REPORT.md"
 }

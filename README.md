@@ -19,6 +19,6 @@ git submodule status
 
 ## Current build
 
-The private unsigned portable build is `c-39` (`.crystal-local/m7/package-c-39/Crystal.exe` and `dist/Crystal-0.3-Alpha-c-39-win32-x64-private.zip`). Public distribution remains on hold. See [KNOWN_ISSUES.md](KNOWN_ISSUES.md) and [HANDOFF.md](HANDOFF.md) before use.
+The private unsigned portable build is `c-40` (`.crystal-local/m7/package-c-40/Crystal.exe` and `dist/Crystal-0.3-Alpha-c-40-win32-x64-private.zip`), with `c-39` preserved as the verified rollback candidate. Public distribution remains on hold. See [ACCEPTANCE_REPORT.md](ACCEPTANCE_REPORT.md), [KNOWN_ISSUES.md](KNOWN_ISSUES.md), and [HANDOFF.md](HANDOFF.md) before use.
 
-[Handoff](HANDOFF.md) · [Architecture](ARCHITECTURE.md) · [Known issues](KNOWN_ISSUES.md) · [M11.1 acceptance](M11_1_RELEASE_REPORT.md) · [Test plan](TEST_PLAN.md) · [Tasks](TASKS.md) · [Roadmap](ROADMAP.md) · [Brain usage](extensions/crystal-foundation/BRAIN.md)
+[Acceptance](ACCEPTANCE_REPORT.md) · [Audit](ENGINEERING_AUDIT.md) · [Bug fixes](BUG_FIX_REPORT.md) · [Performance](PERFORMANCE_REPORT.md) · [Live GUI](LIVE_GUI_VERIFICATION.md) · [Handoff](HANDOFF.md) · [Architecture](ARCHITECTURE.md) · [Known issues](KNOWN_ISSUES.md) · [M11.1 acceptance](M11_1_RELEASE_REPORT.md) · [Test plan](TEST_PLAN.md) · [Tasks](TASKS.md) · [Roadmap](ROADMAP.md) · [Brain usage](extensions/crystal-foundation/BRAIN.md)
