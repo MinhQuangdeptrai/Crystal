@@ -1,0 +1,442 @@
+{
+  "liveStages": {
+    "c-25": [
+      "A"
+    ],
+    "c-26": [
+      "B",
+      "C",
+      "deny",
+      "stop",
+      "sleep"
+    ],
+    "c-27": [
+      "final (continued A)"
+    ],
+    "c-28": [
+      "restored prior sessions and native diffs, no new model submission"
+    ]
+  },
+  "target": "c-28",
+  "baseline": {
+    "stage": "c-24",
+    "files": 3466,
+    "checksums": 10,
+    "executable": "D:\\Crystal\\.crystal-local\\m7\\package-c-24\\Crystal.exe",
+    "sha256": "39b14a08f09302266335aeec9de64754c48080336b2174a6ddc5e06f90ce1501",
+    "payloadSha256": "9a8efb9fa27ef09b25b2bbc5bbde2da9f903aec9c97666743dcb185969b50101",
+    "jcode": "443edd98d1b571286c852f154462d040dbdde250e172370c89a166b92804a0d5",
+    "bridge": "d056dc6fb1451838b3366e20a11c182e13e7d502c2fa5b9fb563891238ecda12"
+  },
+  "versions": [
+    {
+      "stage": "c-25",
+      "files": 3469,
+      "checksums": 10,
+      "executable": "D:\\Crystal\\.crystal-local\\m7\\package-c-25\\Crystal.exe",
+      "sha256": "39b14a08f09302266335aeec9de64754c48080336b2174a6ddc5e06f90ce1501",
+      "payloadSha256": "4319c7f6b099a40a2ae0272aa8e50660214821a53ebc6f0963846770d9a23fae",
+      "jcode": "443edd98d1b571286c852f154462d040dbdde250e172370c89a166b92804a0d5",
+      "job": "1a167f29f1dc56c879e4c6f43c06f0b254cd08c09f9fc44c296eb627f8142a8f",
+      "bridge": "d056dc6fb1451838b3366e20a11c182e13e7d502c2fa5b9fb563891238ecda12"
+    },
+    {
+      "stage": "c-26",
+      "files": 3469,
+      "checksums": 10,
+      "executable": "D:\\Crystal\\.crystal-local\\m7\\package-c-26\\Crystal.exe",
+      "sha256": "39b14a08f09302266335aeec9de64754c48080336b2174a6ddc5e06f90ce1501",
+      "payloadSha256": "59c67940af05d9d423f92e662d2a5e72a4f6da123d27d3e0ebdda4edc1cd226b",
+      "jcode": "443edd98d1b571286c852f154462d040dbdde250e172370c89a166b92804a0d5",
+      "job": "1a167f29f1dc56c879e4c6f43c06f0b254cd08c09f9fc44c296eb627f8142a8f",
+      "bridge": "d056dc6fb1451838b3366e20a11c182e13e7d502c2fa5b9fb563891238ecda12"
+    },
+    {
+      "stage": "c-27",
+      "files": 3469,
+      "checksums": 10,
+      "executable": "D:\\Crystal\\.crystal-local\\m7\\package-c-27\\Crystal.exe",
+      "sha256": "39b14a08f09302266335aeec9de64754c48080336b2174a6ddc5e06f90ce1501",
+      "payloadSha256": "a35f79bedde74b3b7ccfa9dc7c089f5d89b13f2eb6e4710f1e363cba2b702875",
+      "jcode": "443edd98d1b571286c852f154462d040dbdde250e172370c89a166b92804a0d5",
+      "job": "1a167f29f1dc56c879e4c6f43c06f0b254cd08c09f9fc44c296eb627f8142a8f",
+      "bridge": "d056dc6fb1451838b3366e20a11c182e13e7d502c2fa5b9fb563891238ecda12"
+    },
+    {
+      "stage": "c-28",
+      "files": 3469,
+      "checksums": 10,
+      "executable": "D:\\Crystal\\.crystal-local\\m7\\package-c-28\\Crystal.exe",
+      "sha256": "39b14a08f09302266335aeec9de64754c48080336b2174a6ddc5e06f90ce1501",
+      "payloadSha256": "a70d3f69c3ba2419180955145542a07f8bdf5fab1e9da6d35baa423bf5446e5f",
+      "jcode": "443edd98d1b571286c852f154462d040dbdde250e172370c89a166b92804a0d5",
+      "job": "1a167f29f1dc56c879e4c6f43c06f0b254cd08c09f9fc44c296eb627f8142a8f",
+      "bridge": "d056dc6fb1451838b3366e20a11c182e13e7d502c2fa5b9fb563891238ecda12"
+    }
+  ],
+  "archive": {
+    "path": "D:\\Crystal\\dist\\Crystal-0.3-Alpha-c-28-win32-x64-private.zip",
+    "entries": 3476,
+    "sha256": "D30078C0AE78E87133116C79470EEACF2335F326FCBFBD58470A86C0311FDD87"
+  },
+  "tests": {
+    "source": {
+      "tests": 65,
+      "pass": 65,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "packaged": {
+      "tests": 65,
+      "pass": 65,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    }
+  },
+  "checks": {
+    "stage": "c-28",
+    "timeout": "PASS",
+    "deadlineMs": 2500,
+    "modelPostCount": 1,
+    "unexpectedMcpStarted": false,
+    "verifiedToolList": [
+      "workspace_files",
+      "search_files",
+      "read_file",
+      "create_directory",
+      "create_file",
+      "write_file",
+      "edit_file",
+      "move_file",
+      "delete_file",
+      "powershell",
+      "get_project_overview",
+      "search_project",
+      "find_symbol",
+      "get_module_context",
+      "get_related_files",
+      "get_technical_decisions",
+      "get_task_history",
+      "build_task_context",
+      "get_knowledge_status",
+      "discover_boards",
+      "firmware_configuration",
+      "compile_firmware",
+      "compiler_diagnostics",
+      "shared_serial",
+      "installed_libraries"
+    ]
+  },
+  "projectFiles": {
+    "BlinkTest.ino": "c7272a1265b75926d5469af109b291a0afc1d74168599f1fde7df2b4b8e4fea6",
+    "inventory.py": "9e7f24f8245222638f0cc70fa2e12036a14632a53386403ffc34a887e2599b25",
+    "price.py": "1662a04584d8ca4771477120b66d12fa7cb94ae94b3a7ae78da62ea48deb93d6",
+    "README.md": "273cb4207b1e3d5d6f6857953499849b6c23344cd13a6d5cc97db65b603ace15",
+    "receipt.py": "de84780d2a72a260398f3024879d54859a6e0fb202f6e4abc8d87022b3d8faf1",
+    "report.py": "fe23f23dbf8182a41fe2b218242a4338434a56d583e64edaef77adf0f739fab0",
+    "test_alert.py": "714b08009369e515e83d34eb157fc00ffa83140f53ed85e17611b8d61ee32a0d",
+    "test_contract.py": "a54a000e7fe77d51265051e360e7fc0e5c16c8b1796d0ac5fddd5fa31e951c50",
+    "test_inventory.py": "2339550ff8394ba18e2d6695a4338d4a985504e6def2995b3991fc69ebb82ea4",
+    "test_sales.py": "71c9b9f20b385712c054788b3db07fd2460c9864f4bb6ef28ffaaeb50f9a1bde"
+  },
+  "paidSubmissions": [
+    "A",
+    "B",
+    "C",
+    "deny",
+    "final",
+    "sleep",
+    "stop"
+  ],
+  "liveProvider": "Vilao",
+  "model": "deepseek-v4.1-flash",
+  "sessions": [
+    {
+      "uid": "54af835b-4601-403e-8785-1fdf5a723ddb",
+      "phase": "A",
+      "model": "deepseek-v4.1-flash",
+      "provider": "openai-compatible",
+      "messagesSha256": "cf2fefa1ce50498ae9e851a6e1bed63a2021e0633c27d747381b8f443e6174c1",
+      "reasoning": true,
+      "calls": [
+        {
+          "name": "read_file",
+          "path": "test_contract.py",
+          "result": "a54a000e7fe77d51265051e360e7fc0e5c16c8b1796d0ac5fddd5fa31e951c50"
+        },
+        {
+          "name": "powershell",
+          "result": "4c6db827b14e80c8c77f991514f348ef9475b62d2aa22870cadb08dafe45e18f",
+          "error": true,
+          "exit": "Exit 1",
+          "tests": "Ran 1 test",
+          "failure": "ModuleNotFoundError",
+          "ok": false
+        },
+        {
+          "name": "create_file",
+          "path": "inventory.py",
+          "result": "674e78842342a4d449813256a9a932a37df1320b4ab6a26b6940119c9bef879c"
+        },
+        {
+          "name": "create_file",
+          "path": "report.py",
+          "result": "1cb17bda3f417f22b89c183e4ed8beec320f8b2cdadfa1c53b5de500d2b5f8a5"
+        },
+        {
+          "name": "create_file",
+          "path": "test_inventory.py",
+          "result": "930d9c8a32bb52f69c296651e8a69541a7e0acde281d5b2d7e133be5a128b120"
+        },
+        {
+          "name": "create_file",
+          "path": "README.md",
+          "result": "b45bc25127281a05789cd3ddea5be49bd977a957b46eab7dfe9410670df16af3"
+        },
+        {
+          "name": "powershell",
+          "result": "605c019e7a989ba2ee252b3c34b63ee44d47868cff82f172fd5e66ce43e08d00",
+          "exit": "Exit 0",
+          "tests": "Ran 7 tests",
+          "ok": true
+        },
+        {
+          "name": "read_file",
+          "path": "report.py",
+          "result": "82735b4fa3395fdfba79ca0a6bfcafa85e98610addf583bed800e013ff5acd14"
+        },
+        {
+          "name": "create_file",
+          "path": "test_alert.py",
+          "result": "c84b6fffc074081f38f7d6f543834d59430f6691dd4605111d77cbe78055cc00"
+        },
+        {
+          "name": "powershell",
+          "result": "298b35ec137613afcf9feb11359cff0b722d5de072f123cd24f16e6d9fe06ded",
+          "error": true,
+          "exit": "Exit 1",
+          "tests": "Ran 10 tests",
+          "failure": "FAILED (errors=1)",
+          "ok": false
+        },
+        {
+          "name": "edit_file",
+          "path": "report.py",
+          "result": "1cb17bda3f417f22b89c183e4ed8beec320f8b2cdadfa1c53b5de500d2b5f8a5"
+        },
+        {
+          "name": "powershell",
+          "result": "9f73e9be86aaa7671398336c86285d4c3f0d9dfa4ff84ef5371ade20edc5991f",
+          "exit": "Exit 0",
+          "tests": "Ran 11 tests",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "uid": "861819ef-ffb2-41ea-87ba-4ecc0d128898",
+      "phase": "B",
+      "model": "deepseek-v4.1-flash",
+      "provider": "openai-compatible",
+      "messagesSha256": "1508a7b821fa5fb14e3f51cea084626903f2f9ab18e8f0dde8dfe2813b0d5c2c",
+      "reasoning": true,
+      "calls": [
+        {
+          "name": "read_file",
+          "path": "test_sales.py",
+          "result": "71c9b9f20b385712c054788b3db07fd2460c9864f4bb6ef28ffaaeb50f9a1bde"
+        },
+        {
+          "name": "read_file",
+          "path": "price.py",
+          "result": "42df351350a73527674ba057b3895b6ee24cf7df14367c0042ddbbe933742169"
+        },
+        {
+          "name": "read_file",
+          "path": "receipt.py",
+          "result": "541e4b8390de559d0fc4b36b8131f4abffc779426ea90024cbef3ba25efddde7"
+        },
+        {
+          "name": "powershell",
+          "result": "2ce7d19137b40b69599fdb417bd0a95e98786af8a60b5c811c0ecaa59869916f",
+          "error": true,
+          "exit": "Exit 1",
+          "tests": "Ran 9 tests",
+          "failure": "FAILED (failures=2)",
+          "ok": false
+        },
+        {
+          "name": "edit_file",
+          "path": "price.py",
+          "result": "53d1a6c8c2ce4012e670f0b783f07dc78cfbb8a7440cc9fa31098593c160d950"
+        },
+        {
+          "name": "edit_file",
+          "path": "receipt.py",
+          "result": "0771a81e7e29fa97c97341c97aca759aef6344e38126f5ddf3e9f48ff757c623"
+        },
+        {
+          "name": "powershell",
+          "result": "fbc65c5d362fe12cef929f85222dc273dbfd683c31377227f9c4059904278137",
+          "exit": "Exit 0",
+          "tests": "Ran 9 tests",
+          "ok": true
+        },
+        {
+          "name": "read_file",
+          "path": "price.py",
+          "result": "1662a04584d8ca4771477120b66d12fa7cb94ae94b3a7ae78da62ea48deb93d6"
+        },
+        {
+          "name": "read_file",
+          "path": "receipt.py",
+          "result": "de84780d2a72a260398f3024879d54859a6e0fb202f6e4abc8d87022b3d8faf1"
+        }
+      ]
+    },
+    {
+      "uid": "5c374cb2-2023-454b-91eb-11cd0958fd99",
+      "phase": "C",
+      "model": "deepseek-v4.1-flash",
+      "provider": "openai-compatible",
+      "messagesSha256": "f1a287d6793dba4e82ad582d2b019e400c2e9337d66a9f7b13fe7796194d1f31",
+      "reasoning": true,
+      "calls": [
+        {
+          "name": "read_file",
+          "path": "BlinkTest.ino",
+          "result": "c7272a1265b75926d5469af109b291a0afc1d74168599f1fde7df2b4b8e4fea6"
+        },
+        {
+          "name": "edit_file",
+          "path": "BlinkTest.ino",
+          "result": "ef0dadc83917cc9dcae6b9e0e8300e763121bbd69fa5ab92968611fcdb4961c8"
+        },
+        {
+          "name": "compile_firmware",
+          "result": "10c39503c843a1605534be6e5c780c4bfdf7e3f1cacae5398d63b04180d31a77",
+          "success": true,
+          "source": "a33ec3cab769e731b148ba49b79564f321ff29bfc84bfe4b6571ab93ae339de4",
+          "fqbn": "arduino:avr:uno"
+        }
+      ]
+    },
+    {
+      "uid": "680981e5-f17d-4cc5-8f3a-6a9d40431e7e",
+      "phase": "deny",
+      "model": "deepseek-v4.1-flash",
+      "provider": "openai-compatible",
+      "messagesSha256": "925acde37f30ef64438ea2d500e2646da411e01e611b2a5d0dd0f7a0bf08b081",
+      "reasoning": true,
+      "calls": [
+        {
+          "name": "delete_file",
+          "path": "unused.txt",
+          "result": "88c1679c73bd2c9105908b964bb5d4f7b5a2882b290faced9514b2cdabcf1725",
+          "error": true
+        },
+        {
+          "name": "powershell",
+          "result": "f10f6077868b6a1c27cad8e8c972db06024b7cb97c6d9e7454314f0b2cb5e72e",
+          "error": true,
+          "ok": false
+        }
+      ]
+    }
+  ],
+  "acceptance": {
+    "M0": {
+      "PASS": [
+        "c-24 audit, verified baseline inventory and protected Git checkpoint",
+        "full regression suite after Windows file lock fix",
+        "Claude Code and Antigravity launch adapters, Brain, Browser, Embedded and Arduino regressions",
+        "isolated profiles and unchanged upstream runtime inventory"
+      ],
+      "NOT VERIFIED": [
+        "fresh live Claude Code or Antigravity inference"
+      ]
+    },
+    "M1": {
+      "PASS": [
+        "create directories and untracked files",
+        "tree, substring filename search, literal content search and paged reads",
+        "whole text replacement and exact multi-line edit up to 4 MiB managed text",
+        "move and rename files",
+        "explicit deletion approval",
+        "workspace containment, junctions, dirty editor guard, secrets and exclusions",
+        "external write detection and exclusive creation",
+        "M9 before and after images, diff and mutation rollback"
+      ]
+    },
+    "M2": {
+      "PASS": [
+        "bounded guarded file and shell tools with permission and failure states",
+        "Brain index and Browser refusal through existing Crystal MCP contracts",
+        "Embedded compile, no hardware upload tool",
+        "job containment, timeout policy and cancellation of a long PowerShell command",
+        "verified tool allowlist and rejection of external MCP configuration"
+      ],
+      "NOT VERIFIED": [
+        "cancelling an active physical Arduino compiler tree under load",
+        "live model using Brain or Browser in M11"
+      ]
+    },
+    "M3": {
+      "PASS": [
+        "independent SDK sessions",
+        "cross-process exclusive same-session lease",
+        "bridge and daemon cleanup after disposable host loss",
+        "stream and tool cancellation",
+        "injected provider timeout",
+        "injected 429 with 5 to 60 second send gate",
+        "injected connection loss with one POST and retained session history",
+        "two packaged tabs with distinct conversations and duplicate-session refusal",
+        "abrupt packaged extension host termination, owned process cleanup and recovery on restart"
+      ],
+      "NOT VERIFIED": [
+        "exclusion between two separate graphical Crystal windows on the same workspace",
+        "all interruption timings and provider-specific failure modes"
+      ]
+    },
+    "M4": {
+      "PASS": [
+        "safe streaming Markdown subset and syntax token colors",
+        "reasoning disclosure, tool summaries, changed files, review and rollback",
+        "token usage, configurable price estimates",
+        "Stop, draft-only Retry, loading, approval, error and cancel states",
+        "restore after desktop restart"
+      ],
+      "NOT VERIFIED": [
+        "vision inference through a configured vision model",
+        "billing accuracy against provider invoice"
+      ]
+    },
+    "M5": {
+      "PASS": [
+        "A real Python creation, initial failure and passing tests",
+        "B independent inspection, two repairs, test rerun and model diff matched to Git",
+        "C compiled Uno SHA-256 and byte-exact restoration",
+        "D host guards, real refusal and subsequent blocked shell, isolated MCP",
+        "E restart, streaming and command cancellation and cross-process lease",
+        "A continued on c-27 with a new failing test, helper, 11 passing tests, model review and two native diffs",
+        "E two simultaneous tabs and actual extension host termination followed by restoration"
+      ],
+      "NOT VERIFIED": [
+        "E simultaneous access from two separate graphical windows"
+      ]
+    },
+    "M6": {
+      "PASS": [
+        "full source and staged suite",
+        "versioned private Windows package and ZIP verification",
+        "legacy imports adjusted for staged extension",
+        "dependency hashes, license notices, preserved c-24"
+      ],
+      "NOT VERIFIED": [
+        "publisher signature and public redistribution clearance"
+      ]
+    }
+  }
+}

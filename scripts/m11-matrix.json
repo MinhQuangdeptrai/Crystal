@@ -1,0 +1,93 @@
+{
+  "M0": {
+    "PASS": [
+      "c-24 audit, verified baseline inventory and protected Git checkpoint",
+      "full regression suite after Windows file lock fix",
+      "Claude Code and Antigravity launch adapters, Brain, Browser, Embedded and Arduino regressions",
+      "isolated profiles and unchanged upstream runtime inventory"
+    ],
+    "NOT VERIFIED": [
+      "fresh live Claude Code or Antigravity inference"
+    ]
+  },
+  "M1": {
+    "PASS": [
+      "create directories and untracked files",
+      "tree, substring filename search, literal content search and paged reads",
+      "whole text replacement and exact multi-line edit up to 4 MiB managed text",
+      "move and rename files",
+      "explicit deletion approval",
+      "workspace containment, junctions, dirty editor guard, secrets and exclusions",
+      "external write detection and exclusive creation",
+      "M9 before and after images, diff and mutation rollback"
+    ]
+  },
+  "M2": {
+    "PASS": [
+      "bounded guarded file and shell tools with permission and failure states",
+      "Brain index and Browser refusal through existing Crystal MCP contracts",
+      "Embedded compile, no hardware upload tool",
+      "job containment, timeout policy and cancellation of a long PowerShell command",
+      "verified tool allowlist and rejection of external MCP configuration"
+    ],
+    "NOT VERIFIED": [
+      "cancelling an active physical Arduino compiler tree under load",
+      "live model using Brain or Browser in M11"
+    ]
+  },
+  "M3": {
+    "PASS": [
+      "independent SDK sessions",
+      "cross-process exclusive same-session lease",
+      "bridge and daemon cleanup after disposable host loss",
+      "stream and tool cancellation",
+      "injected provider timeout",
+      "injected 429 with 5 to 60 second send gate",
+      "injected connection loss with one POST and retained session history",
+      "two packaged tabs with distinct conversations and duplicate-session refusal",
+      "abrupt packaged extension host termination, owned process cleanup and recovery on restart"
+    ],
+    "NOT VERIFIED": [
+      "exclusion between two separate graphical Crystal windows on the same workspace",
+      "all interruption timings and provider-specific failure modes"
+    ]
+  },
+  "M4": {
+    "PASS": [
+      "safe streaming Markdown subset and syntax token colors",
+      "reasoning disclosure, tool summaries, changed files, review and rollback",
+      "token usage, configurable price estimates",
+      "Stop, draft-only Retry, loading, approval, error and cancel states",
+      "restore after desktop restart"
+    ],
+    "NOT VERIFIED": [
+      "vision inference through a configured vision model",
+      "billing accuracy against provider invoice"
+    ]
+  },
+  "M5": {
+    "PASS": [
+      "A real Python creation, initial failure and passing tests",
+      "B independent inspection, two repairs, test rerun and model diff matched to Git",
+      "C compiled Uno SHA-256 and byte-exact restoration",
+      "D host guards, real refusal and subsequent blocked shell, isolated MCP",
+      "E restart, streaming and command cancellation and cross-process lease",
+      "A continued on c-27 with a new failing test, helper, 11 passing tests, model review and two native diffs",
+      "E two simultaneous tabs and actual extension host termination followed by restoration"
+    ],
+    "NOT VERIFIED": [
+      "E simultaneous access from two separate graphical windows"
+    ]
+  },
+  "M6": {
+    "PASS": [
+      "full source and staged suite",
+      "versioned private Windows package and ZIP verification",
+      "legacy imports adjusted for staged extension",
+      "dependency hashes, license notices, preserved c-24"
+    ],
+    "NOT VERIFIED": [
+      "publisher signature and public redistribution clearance"
+    ]
+  }
+}
