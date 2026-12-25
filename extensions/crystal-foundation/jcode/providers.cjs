@@ -110,6 +110,8 @@ function providers(context, window) {
     await save(profile, previous);
     return profile;
   }
+  const priceKey = (id, model) => 'crystal.jcode.pricing.' + id + '.' + model;
+  const pricing = (id, model) => context.globalState.get(priceKey(id, model));
   async function manage() {
     const add = { label: '$(add) Add provider', detail: 'Vilao or another OpenAI-compatible endpoint' };
     const row = await window.showQuickPick(
@@ -121,10 +123,28 @@ function providers(context, window) {
     const p = row.p;
     const fixed = p.id === builtin.id;
     const action = await window.showQuickPick(
-      ['Test connection & discover models', ...(fixed ? [] : ['Edit profile', 'Delete profile'])],
+      [
+        'Test connection & discover models',
+        'Set model pricing',
+        ...(fixed ? [] : ['Edit profile', 'Delete profile']),
+      ],
       { title: p.name + ' · ' + p.base },
     );
     if (!action) return;
+    if (action === 'Set model pricing') {
+      const model = await window.showQuickPick(p.models, { title: 'Estimate cost for model' });
+      if (!model) return;
+      const raw = await window.showInputBox({
+        title: 'USD per million tokens, input and output separated by a comma',
+        prompt: 'Leave empty to clear pricing.',
+        value: pricing(p.id, model)?.join(', ') || '',
+        validateInput: (s) =>
+          s && !/^\d+(?:\.\d+)?\s*,\s*\d+(?:\.\d+)?$/.test(s) ? 'Enter two prices.' : undefined,
+      });
+      if (raw !== undefined)
+        await context.globalState.update(priceKey(p.id, model), raw ? raw.split(',').map(Number) : undefined);
+      return;
+    }
     if (action === 'Edit profile') return edit(p);
     if (action === 'Delete profile') {
       if (
@@ -161,6 +181,6 @@ function providers(context, window) {
       );
     }
   }
-  return { all, credential, manage };
+  return { all, credential, manage, pricing };
 }
 module.exports = { providers, normalize, discover, modelId, VILAO };

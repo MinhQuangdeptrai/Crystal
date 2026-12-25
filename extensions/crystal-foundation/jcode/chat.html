@@ -152,6 +152,47 @@
         text-overflow: ellipsis;
         max-width: 35%;
       }
+      #changes {
+        max-height: 19vh;
+        overflow: auto;
+        padding: 0 4px;
+      }
+      #changes div {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        padding: 3px 0;
+      }
+      #changes span {
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      #changes button {
+        padding: 3px 8px;
+      }
+      pre,
+      code {
+        background: var(--vscode-textCodeBlock-background);
+        font-family: var(--vscode-editor-font-family);
+      }
+      pre {
+        padding: 12px;
+        overflow: auto;
+        border-radius: 6px;
+        line-height: 1.45;
+        white-space: pre;
+      }
+      .kw {
+        color: var(--vscode-symbolIcon-keywordForeground, #c586c0);
+      }
+      .literal {
+        color: var(--vscode-textPreformat-foreground, #ce9178);
+      }
+      .assistant h3 {
+        margin: 6px 0;
+      }
     </style>
   </head>
   <body>
@@ -174,6 +215,7 @@
         </p>
       </section>
     </main>
+    <section id="changes" aria-label="Changed files"></section>
     <div id="meta"><span id="status" role="status"></span><span id="usage"></span></div>
     <div id="composer">
       <textarea
@@ -186,6 +228,7 @@
         <select id="provider" aria-label="Provider"></select
         ><select id="model" aria-label="Model"></select>
         <button id="attach" title="PNG, JPEG or WebP up to 4 MB for supported models">Image</button>
+        <button id="retry" hidden title="Restore the last prompt for review. Send manually.">Retry</button>
         <button id="cancel" hidden>Stop</button><button id="send">Send</button>
       </footer>
     </div>
@@ -204,13 +247,57 @@
         offline = false,
         thought,
         body;
+      let previous = '',
+        lastText = '';
       const calls = new Map();
+      el('retry').onclick = () => {
+        if (!draft.value) {
+          draft.value = previous;
+          draft.focus();
+          update();
+        }
+      };
+      function markdown(node, text) {
+        const root = document.createDocumentFragment();
+        let code;
+        for (const line of text.split('\n')) {
+          if (line.startsWith('```')) {
+            code = code ? undefined : add('pre', '', '', root);
+            continue;
+          }
+          if (code) {
+            for (const word of line.split(
+              /(\b(?:def|import|from|class|const|let|var|return|if|elif|else|for|while|in|async|await|fn|pub|void|int|function|true|false|null|None|raise|assert|new|export)\b|"[^"]*"|'[^']*'|\b\d+\b)/g,
+            )) {
+              if (/^(?:["'\d])/.test(word)) add('span', word, 'literal', code);
+              else if (/^\w+$/.test(word)) add('span', word, 'kw', code);
+              else code.append(word);
+            }
+            code.append('\n');
+            continue;
+          }
+          const row = add(/^#{1,6} /.test(line) ? 'h3' : 'div', '', '', root);
+          const parts = line
+            .replace(/^#{1,6} /, '')
+            .replace(/^[-*] /, '• ')
+            .split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+          for (const [i, p] of parts.entries()) {
+            if (!(i % 2)) row.append(p);
+            else if (p.startsWith('`')) add('code', p.slice(1, -1), '', row);
+            else add('strong', p.slice(2, -2), '', row);
+          }
+          if (!line) row.append(document.createElement('br'));
+        }
+        node.replaceChildren(root);
+      }
       function update() {
         for (const name of ['review', 'new', 'manage', 'attach', 'history']) el(name).disabled = busy;
         provider.disabled = model.disabled = busy || locked;
         el('cancel').hidden = !busy;
         el('send').hidden = busy;
         el('send').disabled = offline || !model.value || !draft.value.trim();
+        el('retry').hidden = busy || !!draft.value || !previous;
+        for (const b of el('changes').querySelectorAll('button')) b.disabled = busy;
         draft.readOnly = busy;
       }
       function models() {
@@ -239,7 +326,7 @@
       for (const action of ['new', 'review', 'manage', 'attach', 'cancel'])
         el(action).onclick = () => send(action);
       historySelect.onchange = () =>
-        historySelect.value ? send('resume', { uid: historySelect.value }) : send('new');
+        historySelect.value ? send('resume', { uid: historySelect.value }) : send('clear');
       el('send').onclick = () =>
         send('send', { text: draft.value, provider: provider.value, model: model.value });
       draft.onkeydown = (e) => {
@@ -276,13 +363,19 @@
             break;
           case 'reset':
             thread.replaceChildren();
+            el('changes').replaceChildren();
+            previous = '';
             clearParts();
             image();
             locked = offline = false;
             el('status').textContent = el('usage').textContent = '';
             break;
           case 'history':
-            for (const r of m.rows) add('article', r.content, r.role);
+            for (const r of m.rows) {
+              const element = add('article', r.content, r.role);
+              if (r.role === 'assistant') markdown(element, r.content);
+              if (r.role === 'user') previous = r.content;
+            }
             thread.scrollTop = thread.scrollHeight;
             break;
           case 'busy':
@@ -295,11 +388,29 @@
               m.text + (m.disconnected ? ' Resume from history or start a new chat.' : '');
             offline = !!m.disconnected;
             break;
+          case 'summary':
+            add('small', m.text.slice(0, 220), 'tool-summary');
+            break;
+          case 'changed': {
+            const { batch, file, kind } = m.row;
+            const panel = el('changes');
+            for (const item of panel.children) if (item.dataset.file === file) item.remove();
+            const item = add('div', '', '', panel);
+            item.dataset.file = file;
+            add('span', kind + ' · ' + file, '', item).title = file;
+            for (const action of ['Diff', 'Rollback']) {
+              const button = add('button', action, '', item);
+              button.onclick = () => send(action.toLowerCase(), { batch, file });
+            }
+            panel.scrollTop = panel.scrollHeight;
+            break;
+          }
           case 'image':
             image(m.name);
             break;
           case 'user':
             el('intro')?.remove();
+            previous = m.text;
             add('article', m.text, 'user');
             clearParts();
             draft.value = '';
@@ -317,11 +428,12 @@
           case 'text_replace':
           case 'text_delta':
             if (!body || body.dataset.mid !== (m.messageId || '')) {
+              lastText = '';
               body = add('article', '', 'assistant');
               body.dataset.mid = m.messageId || '';
             }
-            if (m.type === 'text_replace') body.textContent = m.text;
-            else body.append(m.text);
+            lastText = m.type === 'text_replace' ? m.text : lastText + m.text;
+            markdown(body, lastText);
             break;
           case 'tool_start':
           case 'tool_exec':
@@ -335,6 +447,9 @@
           }
           case 'token_usage':
             el('usage').textContent = m.input + ' in · ' + m.output + ' out · last request';
+            if (m.rates)
+              el('usage').textContent +=
+                ' · ≈ $' + ((m.input * m.rates[0] + m.output * m.rates[1]) / 1e6).toFixed(5);
             break;
         }
         update();

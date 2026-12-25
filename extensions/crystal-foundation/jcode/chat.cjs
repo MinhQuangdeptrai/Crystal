@@ -23,21 +23,26 @@ function install(context, inspector, embedded, checkpoint) {
       return;
     return canonical(f.uri.fsPath);
   };
-  let active,
-    closing = Promise.resolve();
+  const panels = new Set();
+  let closing = Promise.resolve(),
+    sequence = 0;
+  const dispose = () => {
+    for (const item of panels) item.panel.dispose();
+  };
   async function manage() {
-    if (active?.busy) return;
+    if ([...panels].some((p) => p.busy))
+      return w.showInformationMessage('Finish active requests before changing providers.');
     try {
       await profiles.manage();
-      await active?.reset();
+      for (const item of panels) item.choices();
     } catch {
       void w.showWarningMessage('Could not save the provider. Check secure storage.');
     }
   }
   context.subscriptions.push(
     v.commands.registerCommand('crystal.jcode.providers', manage),
-    ws.onDidChangeWorkspaceFolders(() => active?.panel.dispose()),
-    { dispose: () => active?.panel.dispose() },
+    ws.onDidChangeWorkspaceFolders(dispose),
+    { dispose: dispose },
   );
 
   async function chat(draft = '') {
@@ -46,26 +51,32 @@ function install(context, inspector, embedded, checkpoint) {
       void w.showWarningMessage('Open one trusted local project to use Custom Providers.');
       return false;
     }
-    if (active) {
-      active.panel.reveal();
-      if (draft) {
-        void w.showInformationMessage('Finish the current chat before opening another draft.');
-        return false;
-      }
-      return true;
-    }
     const storage = path.join(context.storageUri.fsPath, 'jcode', hash(project));
     const relative = path.relative(project, storage);
     if (!relative.startsWith('..' + path.sep) && !path.isAbsolute(relative)) return false;
-    const panel = w.createWebviewPanel('crystal.jcode', 'Custom Provider', v.ViewColumn.Active, {
-      enableScripts: true,
-      retainContextWhenHidden: true,
-      localResourceRoots: [],
-    });
+    const panel = w.createWebviewPanel(
+      'crystal.jcode',
+      'Custom Provider · ' + ++sequence,
+      v.ViewColumn.Active,
+      {
+        enableScripts: true,
+        retainContextWhenHidden: true,
+        localResourceRoots: [],
+      },
+    );
     const web = panel.webview;
     const stateKey = 'crystal.jcode.sessions.' + hash(project);
     const rows = () => context.workspaceState.get(stateKey, []);
-    const self = (active = { panel, busy: false, reset });
+    const self = { panel, busy: false, choices };
+    panels.add(self);
+    let turn,
+      denied = false;
+    const changes = new Map();
+    const notify = (text, summary = false) => post({ type: summary ? 'summary' : 'status', text });
+    const changed = (row) => {
+      changes.set(row.batch + '|' + row.file, row);
+      post({ type: 'changed', row });
+    };
     let engine,
       selected,
       controller,
@@ -73,7 +84,7 @@ function install(context, inspector, embedded, checkpoint) {
       attachment,
       generation = 0,
       stopping = false;
-    const valid = () => active === self && root() === project;
+    const valid = () => panels.has(self) && root() === project;
     const post = (data) => {
       if (valid()) void web.postMessage(data);
     };
@@ -91,6 +102,8 @@ function install(context, inspector, embedded, checkpoint) {
     }
     async function reset() {
       generation++;
+      turn?.abort();
+      changes.clear();
       const old = engine;
       engine = selected = attachment = undefined;
       controller?.dispose();
@@ -101,23 +114,33 @@ function install(context, inspector, embedded, checkpoint) {
       choices();
     }
     panel.onDidDispose(() => {
-      if (active === self) active = undefined;
+      panels.delete(self);
       void reset();
     });
-    const approve = async (action, detail) =>
-      valid() &&
-      !stopping &&
-      (await w.showWarningMessage('Jcode · ' + action + '?', { modal: true, detail }, 'Allow once')) ===
-        'Allow once' &&
-      valid() &&
-      !stopping;
+    const refuse = () => {
+      denied = true;
+      notify('Permission denied. Further actions blocked for this turn.');
+    };
+    const approve = async (action, detail) => {
+      const current = turn;
+      if (!valid() || stopping || denied || !current || current.signal.aborted) return false;
+      notify('Waiting for approval · ' + action);
+      const ok = await w.showWarningMessage('Jcode · ' + action + '?', { modal: true, detail }, 'Allow once');
+      if (!valid() || stopping || current !== turn || current.signal.aborted || denied) return false;
+      if (ok !== 'Allow once') {
+        refuse();
+        return false;
+      }
+      notify('Running · ' + action);
+      return true;
+    };
     async function start(provider, model, row) {
       const p = profiles.all().find((i) => i.id === provider);
       if (!p || !modelId(model) || !p.models.includes(model)) throw Error();
       const key = await profiles.credential(p);
       const token = ++generation;
       const live = () => valid() && token === generation;
-      const allowed = () => live() && !stopping;
+      const allowed = () => live() && !stopping && !denied;
       if (!allowed()) throw Error();
       if (w.openBrowserTab && w.onDidCloseBrowserTab) {
         controller = require('../browser-tools.cjs').controller({
@@ -130,7 +153,11 @@ function install(context, inspector, embedded, checkpoint) {
       const tools = hostTools({
         root: project,
         storage,
-        valid: allowed,
+        valid: () => allowed() && !!turn && !turn.signal.aborted,
+        notify,
+        changed,
+        denied: refuse,
+        signal: () => turn?.signal,
         key,
         checkpoint,
         web: controller,
@@ -154,7 +181,9 @@ function install(context, inspector, embedded, checkpoint) {
       engine = instance;
       selected = { uid, id: engine.id, provider, model, time: Date.now() };
       await context.workspaceState.update(stateKey, [selected, ...rows().filter((r) => r.uid !== uid)]);
-      choices();
+      for (const item of panels) item.choices();
+      if (row)
+        for (const change of context.workspaceState.get('crystal.jcode.changes.' + uid, [])) changed(change);
       if (row) post({ type: 'history', rows: engine.history });
     }
     web.onDidReceiveMessage(async (m) => {
@@ -168,16 +197,25 @@ function install(context, inspector, embedded, checkpoint) {
       if (!panel.active) return;
       if (m.action === 'cancel' && self.busy) {
         stopping = true;
+        turn?.abort();
+        notify('Stopping…');
         await engine?.cancel();
         return;
       }
       if (self.busy) return;
       if (m.action === 'manage') return manage();
+      if (m.action === 'new') return chat();
+      if (m.action === 'diff' || m.action === 'rollback') {
+        const row = changes.get(m.batch + '|' + m.file);
+        if (row) await checkpoint.review(row.batch, row.file, m.action);
+        return;
+      }
       self.busy = true;
+      denied = false;
       stopping = false;
       post({ type: 'busy', value: true });
       try {
-        if (m.action === 'new') return await reset();
+        if (m.action === 'clear') return await reset();
         if (m.action === 'resume') {
           const row = rows().find((r) => r.uid === m.uid);
           if (!row) return;
@@ -220,6 +258,8 @@ function install(context, inspector, embedded, checkpoint) {
           post({ type: 'status', text: 'Remove possible credentials from your message.' });
           return;
         }
+        turn = new AbortController();
+        if (!engine && selected) await start(selected.provider, selected.model, selected);
         if (!engine) await start(m.provider, m.model);
         if (!valid() || stopping || selected.provider !== m.provider || selected.model !== m.model) return;
         await checkpoint();
@@ -227,10 +267,15 @@ function install(context, inspector, embedded, checkpoint) {
         const images = attachment ? [attachment] : [];
         attachment = undefined;
         post({ type: 'user', text: m.text });
-        const status = await engine.send(m.text, images, post);
+        const rates = profiles.pricing(selected.provider, selected.model);
+        const status = await engine.send(m.text, images, (e) =>
+          post(e.type === 'token_usage' ? { ...e, rates } : e),
+        );
+        if (stopping || status === 'Cancelled') throw Error('Cancelled');
         await checkpoint();
-        post({ type: 'status', text: status });
+        post({ type: 'status', text: denied ? 'Permission denied' : status });
       } catch (e) {
+        turn?.abort();
         const error = stopping ? 'Cancelled' : runtime.failure(e);
         if (engine || controller) {
           generation++;
@@ -241,6 +286,15 @@ function install(context, inspector, embedded, checkpoint) {
         }
         post({ type: 'status', text: error, disconnected: true });
       } finally {
+        turn?.abort();
+        turn = undefined;
+        if (selected && changes.size)
+          await context.workspaceState
+            .update('crystal.jcode.changes.' + selected.uid, [...changes.values()].slice(-100))
+            .then(
+              () => {},
+              () => {},
+            );
         self.busy = false;
         stopping = false;
         post({ type: 'busy', value: false });
@@ -253,7 +307,7 @@ function install(context, inspector, embedded, checkpoint) {
   return {
     chat,
     close: async () => {
-      active?.panel.dispose();
+      dispose();
       await closing;
     },
   };
