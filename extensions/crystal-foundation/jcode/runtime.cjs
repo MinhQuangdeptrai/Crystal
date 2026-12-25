@@ -115,7 +115,30 @@ function failure(e) {
   if (/timeout|timed out/i.test(msg)) return 'Request timed out. Check the session before retrying.';
   return 'Jcode request failed. Check the connection, model and managed runtime.';
 }
-async function open({ dir = path.join(__dirname, 'runtime'), home, profile, model, key, id, tools, valid }) {
+async function open(options) {
+  try {
+    return await connect(options);
+  } catch (error) {
+    // Retry only attachment to an existing id after the private transport has closed.
+    // This scope never calls run(), creates a replacement session or replays a tool.
+    if (!options.id || !options.valid() || !/timeout|timed out|session is busy/i.test(error.message))
+      throw error;
+    options.onReconnect?.();
+    await wait(450);
+    if (!options.valid()) throw error;
+    return connect(options);
+  }
+}
+async function connect({
+  dir = path.join(__dirname, 'runtime'),
+  home,
+  profile,
+  model,
+  key,
+  id,
+  tools,
+  valid,
+}) {
   await verify(dir);
   const { JcodeClient } = await import(pathToFileURL(path.join(dir, 'dist/index.js')).href);
   const run = path.join(home, randomUUID());
@@ -224,6 +247,9 @@ async function open({ dir = path.join(__dirname, 'runtime'), home, profile, mode
     }
     const policy = { enabled: [], custom: tools };
     if (id) {
+      // The bridge can accept a connection before the daemon finishes loading saved state.
+      await wait(500);
+      if (!valid() || closed) throw Error('Disconnected');
       const prior = await client.attachSession(id);
       if (prior.session_id !== id || prior.working_dir !== cwd) throw Error();
       await client.configureTools(id, policy);

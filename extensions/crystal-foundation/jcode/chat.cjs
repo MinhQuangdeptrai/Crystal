@@ -139,7 +139,7 @@ function install(context, inspector, embedded, checkpoint) {
       if (!p || !modelId(model) || !p.models.includes(model)) throw Error();
       const key = await profiles.credential(p);
       const token = ++generation;
-      const live = () => valid() && token === generation;
+      const live = () => valid() && token === generation && !stopping;
       const allowed = () => live() && !stopping && !denied;
       if (!allowed()) throw Error();
       if (w.openBrowserTab && w.onDidCloseBrowserTab) {
@@ -173,7 +173,16 @@ function install(context, inspector, embedded, checkpoint) {
       const within = path.relative(project, home);
       if (!within.startsWith('..' + path.sep) && !path.isAbsolute(within)) throw Error();
       await closing;
-      const instance = await runtime.open({ home, profile: p, model, key, id: row?.id, tools, valid: live });
+      const instance = await runtime.open({
+        home,
+        profile: p,
+        model,
+        key,
+        id: row?.id,
+        tools,
+        valid: live,
+        onReconnect: () => notify('Reconnecting to saved session…'),
+      });
       if (!allowed()) {
         await instance.close();
         throw Error();

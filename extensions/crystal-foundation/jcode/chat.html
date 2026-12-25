@@ -395,7 +395,12 @@
             el('status').textContent =
               m.text + (m.disconnected ? ' Resume from history or start a new chat.' : '');
             offline = !!m.disconnected;
-            if (offline) historySelect.value = '';
+            if (offline) {
+              historySelect.value = '';
+              for (const node of calls.values()) {
+                node.textContent = node.textContent.replace(/ · running$/, m.text === 'Cancelled' ? ' · cancelled' : ' · interrupted');
+              }
+            }
             break;
           case 'summary':
             add('small', m.text.slice(0, 220), 'tool-summary');
