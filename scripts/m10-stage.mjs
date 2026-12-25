@@ -80,6 +80,23 @@ apply(fallback, fallback.replace('first2', 'eligible').replace('.find(', '.filte
   '\n    const first2 = eligible.find(t => t.providerId === "local-agent-host" && t.sessionType.id === "jcode") ?? eligible[0];');
 writeFileSync(sessionsPath, code);
 product.checksums[sessionsBundle] = hash(sessionsPath, 'base64');
+// Keep the native status label, spacing and hidden-icon preference. Replace
+// all artwork layers (static, drawing and atlas) only inside chat progress.
+const mark = readFileSync('branding/crystal-symbol.svg').toString('base64');
+const progressStyles = ['vs/workbench/workbench.desktop.main.css', 'vs/sessions/sessions.desktop.main.css'];
+for (const sheet of progressStyles) {
+  const cssPath = join(temp, 'resources/app/out', sheet);
+  assert.equal(hash(cssPath, 'base64'), product.checksums[sheet]);
+  const css = read(cssPath);
+  assert.ok(css.includes('.chat-working-logo-face') && css.includes('.chat-working-logo-atlas'));
+  writeFileSync(cssPath, css + `
+.chat-working-progress > .chat-progress-icon > .chat-working-logo {
+  background: center / contain no-repeat url("data:image/svg+xml;base64,${mark}");
+}
+.chat-working-progress > .chat-progress-icon > .chat-working-logo > * { display: none !important; }
+`);
+  product.checksums[sheet] = hash(cssPath, 'base64');
+}
 const host = 'resources/app/out/vs/platform/agentHost/node/agentHostMain.js';
 const hostPath = join(temp, host);
 assert.equal(hash(hostPath), approved[host]);
@@ -103,7 +120,7 @@ for (const name of readdirSync(temp, { recursive: true }).sort()) {
   if (!stat.isFile()) continue;
   const file = name.replaceAll('\\','/');
   files[file] = hash(path);
-  if (![productFile, relative, host, sessionsFile].includes(file) && (!file.startsWith(ext) || file.startsWith(ext+'node_modules/')))
+  if (![productFile, relative, host, sessionsFile, ...progressStyles.map(s => 'resources/app/out/' + s)].includes(file) && (!file.startsWith(ext) || file.startsWith(ext+'node_modules/')))
     assert.equal(files[file], approved[file], file);
 }
 renameSync(temp,destination);

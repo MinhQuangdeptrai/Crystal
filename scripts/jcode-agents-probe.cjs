@@ -92,6 +92,27 @@ async function authorizedLaunch(stage, dir, folder) {
       .waitFor();
     const send = p.getByRole('button', { name: /^Send\b/ }).first();
     await send.click({ trial: true });
+    const checkIcon = process.argv[3] === '--icon';
+    if (checkIcon) {
+      assert.ok(!live);
+      await p.evaluate((mark) => {
+        const observer = new MutationObserver(() => {
+          const logo = document.querySelector('.chat-working-progress > .chat-progress-icon > .chat-working-logo');
+          if (!logo || !logo.children.length) return;
+          const style = getComputedStyle(logo);
+          const box = logo.getBoundingClientRect();
+          if (!box.width || !box.height || style.visibility !== 'visible') return;
+          window.crystalIconCheck = {
+            crystal: style.backgroundImage.includes(mark),
+            upstreamHidden: Array.from(logo.children).every(child => getComputedStyle(child).display === 'none'),
+            glyphHidden: getComputedStyle(logo.parentElement, '::before').display === 'none',
+            width: box.width, height: box.height
+          };
+          observer.disconnect();
+        });
+        observer.observe(document.body, {childList:true, subtree:true, attributes:true});
+      }, fs.readFileSync('branding/crystal-symbol.svg').toString('base64'));
+    }
     if (live)
       fs.writeFileSync(
         path.join(path.dirname(dir), 'jcode-agents-one-turn.lock'),
@@ -101,6 +122,11 @@ async function authorizedLaunch(stage, dir, folder) {
     await send.click();
     console.log('Submitted once');
     await p.waitForTimeout(2200);
+    if (checkIcon) {
+      const check = await p.evaluate(() => window.crystalIconCheck);
+      console.log(check);
+      assert.ok(check?.crystal && check.upstreamHidden && check.glyphHidden);
+    }
 
     await p.waitForFunction(
       () =>
