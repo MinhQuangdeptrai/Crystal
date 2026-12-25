@@ -1,0 +1,207 @@
+{
+  "stage": "c-33",
+  "product": "01a54c7",
+  "baseline": "19e0dcd",
+  "verified": {
+    "stage": "c-33",
+    "files": 3470,
+    "checksums": 10,
+    "executable": "D:\\Crystal\\.crystal-local\\m7\\package-c-33\\Crystal.exe",
+    "sha256": "39b14a08f09302266335aeec9de64754c48080336b2174a6ddc5e06f90ce1501",
+    "payloadSha256": "e5b10a372f2d1cbdb199f04abb1feffc9b32f15ec5e0bd7ec931c4ed9f44db8c",
+    "jcode": "443edd98d1b571286c852f154462d040dbdde250e172370c89a166b92804a0d5",
+    "job": "1a167f29f1dc56c879e4c6f43c06f0b254cd08c09f9fc44c296eb627f8142a8f",
+    "bridge": "d056dc6fb1451838b3366e20a11c182e13e7d502c2fa5b9fb563891238ecda12"
+  },
+  "zip": {
+    "path": "D:\\Crystal\\dist\\Crystal-0.3-Alpha-c-33-win32-x64-private.zip",
+    "entries": 3477,
+    "sha256": "A2B013F122B4C179F0E19C1CE57246A31A3D9093AA06E45391A8C5481BF80ADB"
+  },
+  "regression": {
+    "source33.log": 69,
+    "packaged-c-33.log": 69
+  },
+  "paidUserTurns": 2,
+  "rows": [
+    {
+      "uid": "634f843f-767e-40fe-8933-967f2fe8bfa4",
+      "phase": "code",
+      "model": "deepseek-v4.1-flash",
+      "provider": "openai-compatible",
+      "messagesSha256": "2640230deaf72931e2afaab1339044c2d186cef60c4ad73ed5d42f9f1625138a",
+      "returnedBatchId": true,
+      "reasoning": true,
+      "calls": [
+        {
+          "name": "find_symbol",
+          "result": "8155e2e7c6ddf00fb4364422a064344c60bfa28d5b15d4c6bf9d1e2e398a4788",
+          "verified": true
+        },
+        {
+          "name": "open_url",
+          "result": "cf86697c55a802773fa269be97bb79bb901ebef563d428f3350f41ebcb076051",
+          "verified": true
+        },
+        {
+          "name": "read_page",
+          "result": "f1af5892c5e7760c248f9f9daae8c10ceff17dbbd082653ca77dc4467086bc77",
+          "verified": true
+        },
+        {
+          "name": "read_file",
+          "path": "quote.py",
+          "result": "a548400c1f6195efbd9330133ac891e41bfbd3e86e17f4f1611c9481281f33b8"
+        },
+        {
+          "name": "read_file",
+          "path": "label.py",
+          "result": "69d03986b87db830529e8f0d3d685b5a22d7d421b7c20c04be23efc9b29109e9"
+        },
+        {
+          "name": "read_file",
+          "path": "test_packs.py",
+          "result": "d257707414827b2fff001e9326238fc7a3c5ad069fc19b9d6846e550fa5d1489"
+        },
+        {
+          "name": "powershell",
+          "result": "92c93587b55ea6521f8bbb285291f2830924c850d66134563cf1588fe0fd8ea5",
+          "error": true,
+          "exit": "Exit 1",
+          "tests": "Ran 2 tests",
+          "failure": "FAILED (failures=2)",
+          "ok": false
+        },
+        {
+          "name": "edit_file",
+          "path": "quote.py",
+          "result": "d0683cb190d33b0dab2ccfb6c8bff227032d37e9d445e4e274168fb1b4c165be"
+        },
+        {
+          "name": "edit_file",
+          "path": "label.py",
+          "result": "5f803fc218deaa7dcf71ecbc11535933a3e1c7f11d4ab1e88149e374914c2823"
+        },
+        {
+          "name": "powershell",
+          "result": "3a5dbb317fd1fd2883c380d0def42ff4e8e41404e376fa06744da97b74cf6763",
+          "exit": "Exit 0",
+          "tests": "Ran 2 tests",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "uid": "d3bfb66c-b807-4cc9-9aba-4a5bc2c27f44",
+      "phase": "compile",
+      "model": "deepseek-v4.1-flash",
+      "provider": "openai-compatible",
+      "messagesSha256": "163268079e0661504f1545f9d648f7df14062d7ebe42658d3a12dd5ff37722da",
+      "reasoning": true,
+      "calls": [
+        {
+          "name": "read_file",
+          "path": "BlinkTest.ino",
+          "result": "cd6a99e5940ba68085ad2f4fc4a2d234c33f2241f262fe22afe94d26aef57555"
+        },
+        {
+          "name": "compile_firmware",
+          "result": "0dbcbf14b1f9c266d397495220107953f06b350afce5dc7966e2db59d721bd13",
+          "error": true
+        }
+      ]
+    }
+  ],
+  "perf": {
+    "workbenchMs": {
+      "n": 4,
+      "min": 1363,
+      "median": 2167,
+      "max": 2205
+    },
+    "chatReadyMs": {
+      "n": 4,
+      "min": 4789,
+      "median": 5400,
+      "max": 5636
+    },
+    "restoredMs": {
+      "n": 4,
+      "min": 2662,
+      "median": 2715.5,
+      "max": 2986
+    },
+    "composerRoundTripMs": {
+      "n": 48,
+      "min": 3,
+      "median": 4,
+      "max": 11
+    },
+    "workingSetMiB": {
+      "n": 4,
+      "min": 2053,
+      "median": 2088,
+      "max": 2392
+    },
+    "privateCommitMiB": {
+      "n": 4,
+      "min": 1622,
+      "median": 1656.5,
+      "max": 1675
+    },
+    "live": [
+      {
+        "phase": "code",
+        "status": "Complete · retry passed",
+        "elapsedMs": 51991,
+        "stream": {
+          "firstMs": 4432,
+          "updates": 135,
+          "gapMs": [
+            129,
+            16,
+            176,
+            216
+          ],
+          "lagMs": [
+            1040,
+            0,
+            12,
+            15
+          ]
+        },
+        "usage": "5339 in · 173 out · last request"
+      },
+      {
+        "phase": "compile",
+        "status": "Cancelled Resume from history or start a new chat.",
+        "elapsedMs": 16774,
+        "stream": {
+          "firstMs": 6578,
+          "updates": 46,
+          "gapMs": [
+            44,
+            14,
+            141,
+            144
+          ],
+          "lagMs": [
+            336,
+            0,
+            13,
+            14
+          ]
+        },
+        "usage": "3588 in · 49 out · last request"
+      }
+    ]
+  },
+  "snapshots": [
+    "2640230deaf72931e2afaab1339044c2d186cef60c4ad73ed5d42f9f1625138a",
+    "2640230deaf72931e2afaab1339044c2d186cef60c4ad73ed5d42f9f1625138a"
+  ],
+  "restoredBodySHA256": "28fe0b018d95d90b428092db61804ac158605c0992cd28be0011e956ac8ec6dd",
+  "normalRestarts": 4,
+  "interruptedSnapshotFixtures": 2,
+  "stopToCancelledMs": 448
+}

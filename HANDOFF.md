@@ -2,6 +2,16 @@
 
 ## Current checkpoint
 
+**c-33 · Crystal 0.3 Alpha · M11.1 stabilization · private Windows x64**
+
+Run [Crystal.exe](.crystal-local/m7/package-c-33/Crystal.exe) at `D:\Crystal\.crystal-local\m7\package-c-33\Crystal.exe` or extract the entire [private ZIP](dist/Crystal-0.3-Alpha-c-33-win32-x64-private.zip) from `D:\Crystal\dist\Crystal-0.3-Alpha-c-33-win32-x64-private.zip`. Product commit `01a54c7`, final checkpoint tag `crystal-c33-private`. c-30 stays at `crystal-c30-protected`. No M12 work.
+
+**PASS** on 69/69 source tests and 69/69 packaged tests, fresh GUI DeepSeek inference via Vilao, approved Brain and Browser calls, multi-file edits and tests, diff review, corrected completion status, four normal restarts, two injected interrupted snapshots, two-window ownership transfer, cancellation during Uno compilation, official vendor launches and packaged process cleanup. Read [M11.1 acceptance](M11_1_RELEASE_REPORT.md) and [measurements](evidence/m111/acceptance.json) for test scope and the initial failed probes. Restore an existing session from Recent sessions. Close its chat in the owning window before opening it elsewhere. M9 review remains workspace-specific.
+
+**NOT VERIFIED** for vision, hardware and public distribution. Keep the build private and unsigned. Local history is plaintext. The Vilao key appeared in an earlier PowerShell tool error. Revoke and rotate that credential before continued use. To audit results without inference, run `node scripts/m111-receipt.cjs` on this machine with the isolated test state intact. Do not repeat paid test phases.
+
+## Previous checkpoint
+
 **c-30 · Crystal 0.3 Alpha · M11 Jcode coding agent · private Windows x64**
 
 Launch [Crystal.exe](.crystal-local/m7/package-c-30/Crystal.exe) at `D:\Crystal\.crystal-local\m7\package-c-30\Crystal.exe`. Extract the whole [private portable ZIP](dist/Crystal-0.3-Alpha-c-30-win32-x64-private.zip) at `D:\Crystal\dist\Crystal-0.3-Alpha-c-30-win32-x64-private.zip`. Product commit f5cd498. See the current evidence linked below. Recover c-24 from tag `crystal-c24-protected`.
