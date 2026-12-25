@@ -162,3 +162,73 @@ test('M11 PowerShell reports errors, stops its descendant on cancellation and sc
   await until(() => !alive(pid));
   assert((await call('powershell', { command: "Write-Output ('test-'+'credential')" })).error);
 });
+const rt = require(path.join(ext, 'jcode/runtime.cjs'));
+const runtimeDir = process.env.CRYSTAL_TEST_EXTENSION
+  ? path.join(ext, 'jcode/runtime')
+  : path.resolve('.crystal-local/jcode-lab/runtime');
+function runtimeOptions(storage, name, base = 'https://example.invalid/v1') {
+  return {
+    dir: runtimeDir,
+    home: path.join(storage, name),
+    key: 'fixture-only',
+    model: 'deepseek-v4.1-flash',
+    profile: { base },
+    tools: [],
+    valid: () => true,
+  };
+}
+test('M11 E concurrent SDK sessions, cross-process exclusion, crash cleanup and recovery', async (t) => {
+  const { storage } = fixture(t);
+  let requests = 0;
+  const server = require('node:http').createServer((req, res) => {
+    req.resume();
+    if (req.method === 'POST') requests++;
+    res.writeHead(429, { 'Content-Type': 'application/json', 'Retry-After': '1' });
+    res.end('{"error":{"message":"Too many requests","code":429}}');
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  t.after(() => server.close());
+  const one = runtimeOptions(storage, 'session1', 'http://127.0.0.1:' + server.address().port + '/v1'),
+    two = runtimeOptions(storage, 'session2');
+  const owner = cp.fork(path.resolve('scripts/m11-owner.cjs'), [], {
+    env: { ...rt.environment(storage, storage), CRYSTAL_EXT: ext },
+    silent: true,
+  });
+  try {
+    owner.send({ ...one, valid: undefined });
+    const { id, pids, outcome } = await new Promise((resolve, reject) => {
+      owner.once('message', resolve);
+      owner.once('exit', () => reject(Error('early exit')));
+    });
+    assert.equal(pids.length, 2);
+    assert.equal(requests, 1);
+    assert.match(outcome, /Cooldown/);
+    assert(pids.every(alive));
+    await assert.rejects(rt.open({ ...one, id }), /already open/);
+    const other = await rt.open(two);
+    try {
+      assert.notEqual(other.id, id);
+      owner.kill();
+      await until(() => pids.every((pid) => !alive(pid)));
+      const resumed = await rt.open({ ...one, id });
+      try {
+        assert.equal(resumed.id, id);
+        assert(resumed.history.some((r) => r.role === 'user'));
+      } finally {
+        await resumed.close();
+      }
+    } finally {
+      await other.close();
+    }
+  } finally {
+    if (owner.exitCode === null && !owner.killed) owner.kill();
+  }
+});
+test('M11 bounded rate gate and non-reflective transport errors', () => {
+  for (const [i, n] of [5, 10, 20, 40, 60, 60].entries())
+    assert.equal(rt.cooldown('test', Error('429'), i * 61000), n);
+  assert.equal(rt.cooldown('test', undefined, 400000), 0);
+  assert.match(rt.failure(Error('429')), /rate limit/);
+  assert.match(rt.failure(Error('timeout')), /timed out/);
+  assert.match(rt.failure(Error('ECONNRESET')), /interrupted/);
+});

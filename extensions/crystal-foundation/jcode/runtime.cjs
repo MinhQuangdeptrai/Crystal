@@ -5,6 +5,7 @@ const { pathToFileURL } = require('node:url');
 const { createHash, randomUUID } = require('node:crypto');
 const { spawn } = require('node:child_process');
 const { setTimeout: wait } = require('node:timers/promises');
+const { owned } = require('./job.cjs');
 const pin = require('./pin.json');
 
 const hash = (data) => createHash('sha256').update(data).digest('hex');
@@ -68,12 +69,43 @@ function environment(home, run) {
     JCODE_DISABLE_CLAUDE_MCP: '1',
     JCODE_HOOKS_DISABLED: '1',
     JCODE_WAKE_MODE: 'off',
+    JCODE_MAX_RETRIES: '1',
+    JCODE_RETRY_BACKOFF_CAP_SECS: '5',
+    JCODE_STREAM_IDLE_TIMEOUT_SECS: '90',
     JCODE_SERVERLESS: '0',
   };
 }
+// An exclusive SQLite transaction is released by Windows on abrupt host termination.
+function acquire(home) {
+  const { DatabaseSync } = require('node:sqlite');
+  const db = new DatabaseSync(path.join(home, 'owner.sqlite'));
+  try {
+    db.exec('PRAGMA busy_timeout=0; BEGIN EXCLUSIVE;');
+  } catch {
+    db.close();
+    throw Error('Session already open');
+  }
+  return () => db.close();
+}
+const gates = new Map();
+const limited = /429|rate.limit|too many requests|quota/i;
+function cooldown(base, error, now = Date.now()) {
+  const last = gates.get(base);
+  if (error && limited.test(String(error))) {
+    const seconds = last && now - last.until < 120000 ? Math.min(60, last.seconds * 2) : 5;
+    gates.set(base, { seconds, until: now + seconds * 1000 });
+  }
+  return Math.max(0, Math.ceil(((gates.get(base)?.until || 0) - now) / 1000));
+}
 function failure(e) {
   const msg = String(e?.message || e);
-  if (/429|rate.limit|quota/i.test(msg)) return 'Provider rate limit. Wait before sending again.';
+  if (msg === 'Session already open')
+    return 'Session is active in another tab or window. Close it there first.';
+  if (/^Cooldown [0-9]+$/.test(msg))
+    return 'Provider rate limit. Wait ' + msg.split(' ')[1] + ' seconds before sending.';
+  if (/interrupted|ECONN|network|socket|disconnect/i.test(msg))
+    return 'Connection interrupted. Review history before sending again.';
+  if (limited.test(msg)) return 'Provider rate limit. Wait before sending again.';
   if (/401|403|unauthorized|forbidden/i.test(msg))
     return 'Provider rejected access. Check the key and model.';
   if (msg === 'startup')
@@ -88,9 +120,9 @@ async function open({ dir = path.join(__dirname, 'runtime'), home, profile, mode
   const { JcodeClient } = await import(pathToFileURL(path.join(dir, 'dist/index.js')).href);
   const run = path.join(home, randomUUID());
   const cwd = path.join(home, 'work');
-  fs.mkdirSync(run, { recursive: true });
-  fs.mkdirSync(cwd, { recursive: true });
-  fs.writeFileSync(path.join(home, 'mcp.json'), '{"mcpServers":{}}');
+  fs.mkdirSync(home, { recursive: true });
+  const release = acquire(home);
+  let interrupt, closing;
   const env = environment(home, run);
   const children = new Set();
   let client,
@@ -98,7 +130,12 @@ async function open({ dir = path.join(__dirname, 'runtime'), home, profile, mode
     active = false,
     cancelled = false;
   const start = (exe, args, vars) => {
-    const child = spawn(path.join(dir, exe), args, { env: vars, cwd, windowsHide: true, stdio: 'ignore' });
+    const child = spawn(...owned(path.join(dir, exe), args), {
+      env: vars,
+      cwd,
+      windowsHide: true,
+      stdio: 'ignore',
+    });
     children.add(child);
     child.once('error', () => children.delete(child));
     child.once('exit', () => {
@@ -106,8 +143,11 @@ async function open({ dir = path.join(__dirname, 'runtime'), home, profile, mode
       if (!closed) void close();
     });
   };
-  async function close() {
-    if (closed) return;
+  function close() {
+    return (closing ??= shutdown().finally(release));
+  }
+  async function shutdown() {
+    interrupt?.(Error('Disconnected'));
     closed = true;
     if (client && id && children.size === 2) {
       // Detach before terminating our private processes so pending session writes can settle.
@@ -136,6 +176,9 @@ async function open({ dir = path.join(__dirname, 'runtime'), home, profile, mode
   }
   try {
     if (!valid()) throw Error();
+    fs.mkdirSync(run);
+    fs.mkdirSync(cwd, { recursive: true });
+    fs.writeFileSync(path.join(home, 'mcp.json'), '{"mcpServers":{}}');
     start(
       'jcode.exe',
       [
@@ -188,12 +231,22 @@ async function open({ dir = path.join(__dirname, 'runtime'), home, profile, mode
       const session = await client.createSession({ workingDir: cwd, tools: policy });
       id = session.session_id;
     }
-    const actual = (await client.listTools(id)).map((t) => t.name).sort();
+    // A restored session may briefly be busy while Jcode loads its journal.
+    async function inspect(read) {
+      for (let i = 0; ; i++)
+        try {
+          return await read();
+        } catch (e) {
+          if (i >= 12 || closed || !valid() || !/session is busy/i.test(e.message)) throw e;
+          await wait(150);
+        }
+    }
+    const actual = (await inspect(() => client.listTools(id))).map((t) => t.name).sort();
     if (JSON.stringify(actual) !== JSON.stringify(tools.map((t) => t.name).sort()))
       throw Error('Unexpected tools');
-    const route = await client.getRuntimeInfo(id);
+    const route = await inspect(() => client.getRuntimeInfo(id));
     if (route.model !== model || route.provider !== 'OpenAI-compatible') throw Error('model mismatch');
-    const history = await client.getHistory(id);
+    const history = await inspect(() => client.getHistory(id));
     const redact = (text) => String(text).replaceAll(key, '[redacted]');
     return {
       id,
@@ -206,6 +259,7 @@ async function open({ dir = path.join(__dirname, 'runtime'), home, profile, mode
         cancelled = true;
         try {
           await client.cancel(id);
+          interrupt?.(Error('Cancelled'));
         } catch {
           await close();
         }
@@ -214,43 +268,62 @@ async function open({ dir = path.join(__dirname, 'runtime'), home, profile, mode
         if (active || closed || !valid() || prompt.includes(key)) throw Error();
         active = true;
         cancelled = false;
-        let outcome, stopped;
+        let outcome, stopped, timer;
+        const remaining = cooldown(profile.base);
+        if (remaining) {
+          active = false;
+          throw Error('Cooldown ' + remaining);
+        }
         try {
-          const result = await client.run(id, prompt, {
-            images,
-            onEvent: (e) => {
-              if (!valid() || closed) return;
-              switch (e.ev) {
-                case 'permission_request':
-                  void client.respondToPermission(id, e.request_id, 'deny').catch(close);
-                  break;
-                case 'reasoning_delta':
-                case 'text_delta':
-                case 'text_replace':
-                  emit({ type: e.ev, text: redact(e.text), messageId: e.message_id });
-                  break;
-                case 'tool_start':
-                case 'tool_exec':
-                case 'tool_done':
-                  emit({ type: e.ev, name: e.name, call: e.call_id, failed: !!e.error });
-                  break;
-                case 'token_usage':
-                  emit({ type: e.ev, input: e.input, output: e.output });
-                  break;
-                case 'turn_stopped':
-                  stopped = e.message;
-                  break;
-                case 'turn_done':
-                  outcome = e;
-                  break;
-              }
-            },
+          const watchdog = new Promise((_, reject) => {
+            interrupt = reject;
+            timer = setTimeout(() => reject(Error('Request timeout')), 360000);
           });
+          const result = await Promise.race([
+            watchdog,
+            client.run(id, prompt, {
+              images,
+              onEvent: (e) => {
+                if (!valid() || closed || cancelled || !active) return;
+                switch (e.ev) {
+                  case 'permission_request':
+                    void client.respondToPermission(id, e.request_id, 'deny').catch(close);
+                    break;
+                  case 'reasoning_delta':
+                  case 'text_delta':
+                  case 'text_replace':
+                    emit({ type: e.ev, text: redact(e.text), messageId: e.message_id });
+                    break;
+                  case 'tool_start':
+                  case 'tool_exec':
+                  case 'tool_done':
+                    emit({ type: e.ev, name: e.name, call: e.call_id, failed: !!e.error });
+                    break;
+                  case 'token_usage':
+                    emit({ type: e.ev, input: e.input, output: e.output });
+                    break;
+                  case 'turn_stopped':
+                    stopped = e.message;
+                    break;
+                  case 'turn_done':
+                    outcome = e;
+                    break;
+                }
+              },
+            }),
+          ]);
           if (cancelled) return 'Cancelled';
           if (!outcome || outcome.success === false || stopped)
             throw Error(stopped || result.stopMessage || 'Interrupted');
           return result.toolCalls.some((t) => t.error) ? 'Completed with tool errors' : 'Complete';
+        } catch (e) {
+          if (cancelled) return 'Cancelled';
+          const delay = cooldown(profile.base, e);
+          if (delay) throw Error('Cooldown ' + delay);
+          throw e;
         } finally {
+          clearTimeout(timer);
+          interrupt = undefined;
           active = false;
         }
       },
@@ -260,4 +333,4 @@ async function open({ dir = path.join(__dirname, 'runtime'), home, profile, mode
     throw e;
   }
 }
-module.exports = { stateDirectory, open, verify, environment, failure };
+module.exports = { cooldown, stateDirectory, open, verify, environment, failure };
