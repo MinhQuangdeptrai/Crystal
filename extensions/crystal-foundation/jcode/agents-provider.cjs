@@ -1281,6 +1281,7 @@ function createProvider({
       knownSessionsFilter = filter;
     },
     async startChatDiscovery() {
+      void refreshModels().catch(() => {});
       if (discoveryPromise) return discoveryPromise;
       discoveryPromise = (async () => {
         const persisted = listPersisted();
@@ -1332,6 +1333,7 @@ function createProvider({
       return [];
     },
     async materializeChat(chat, context, data) {
+      void refreshModels().catch(() => {});
       const session = owner(chat, context);
       const key = session.toString();
       if (sessions.has(key)) return;
@@ -1353,6 +1355,7 @@ function createProvider({
       return { providerData: encodeBacking(entry) };
     },
     async resolveChatConfig(params) {
+      await refreshModels().catch(() => {});
       return {
         schema: {
           type: 'object',
@@ -1382,6 +1385,7 @@ function createProvider({
       return { items: [] };
     },
     async getChatCustomizations() {
+      void refreshModels().catch(() => {});
       return [];
     },
     getProtectedResources() {

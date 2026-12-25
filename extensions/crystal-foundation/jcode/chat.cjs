@@ -343,19 +343,8 @@ function install(context, inspector, embedded, checkpoint, opts = {}) {
         draft = '';
         return;
       }
-      if (!panel.active) return;
-      if (m.action === 'cancel' && self.busy) {
-        stopping = true;
-        turn?.abort();
-        notify('Stopping…');
-        await engine?.cancel();
-        return;
-      }
-      if (self.busy) return;
-      if (m.action === 'manage') return manage();
-      if (m.action === 'new') return chat();
       if (m.action === 'fetch_models') {
-        if (typeof m.provider !== 'string' || !m.provider) return;
+        if (!panel.visible || self.busy || typeof m.provider !== 'string' || !m.provider) return;
         post({ type: 'discovery', state: 'loading', provider: m.provider });
         const res = await profiles.fetchModels(m.provider);
         post({
@@ -368,7 +357,7 @@ function install(context, inspector, embedded, checkpoint, opts = {}) {
         return;
       }
       if (m.action === 'add_model') {
-        if (typeof m.provider !== 'string' || !m.provider) return;
+        if (!panel.visible || self.busy || typeof m.provider !== 'string' || !m.provider) return;
         const res = await profiles.addManualModel(m.provider, m.model);
         if (res.ok) {
           post({
@@ -389,6 +378,17 @@ function install(context, inspector, embedded, checkpoint, opts = {}) {
         }
         return;
       }
+      if (!panel.active) return;
+      if (m.action === 'cancel' && self.busy) {
+        stopping = true;
+        turn?.abort();
+        notify('Stopping…');
+        await engine?.cancel();
+        return;
+      }
+      if (self.busy) return;
+      if (m.action === 'manage') return manage();
+      if (m.action === 'new') return chat();
       if (m.action === 'diff' || m.action === 'rollback') {
         const row = changes.get(m.batch + '|' + m.file);
         if (row) await checkpoint.review(row.batch, row.file, m.action);

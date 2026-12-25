@@ -157,6 +157,23 @@ test('c-44 unified provider deduplicates concurrent fetchModels and syncs catalo
   const bf = await queryBridge(userData, 'fetchModels', { profileId: 'vilao-saved' });
   assert.equal(bf.ok, true);
   assert.equal(httpCalls, 2);
+
+  // Native Agents resolveChatConfig syncs newly added models into provider.models observable.
+  await reg.addManualModel('vilao-saved', 'synced-after-boot');
+  let latestModels = [];
+  const pSync = createProvider({
+    Emitter: makeEmitter(),
+    observableValue: (_, value) => ({
+      value,
+      get() { return this.value; },
+      set(v) { this.value = v; latestModels = v; },
+    }),
+    resolveAgentChatContext: (c) => ({ owner: { get: () => c } }),
+    userDataPath: userData,
+  });
+  t.after(() => pSync.dispose());
+  await pSync.resolveChatConfig({});
+  assert.ok(latestModels.some((m) => m.id === 'vilao-saved::synced-after-boot'));
 });
 
 test('c-44 Native Agents enforces concurrency cap, blocks recursive spawning, and isolates two independent models', async (t) => {
