@@ -1,0 +1,11 @@
+{
+  "stage": "c-42",
+  "files": 3475,
+  "checksums": 10,
+  "executable": "D:\\Crystal\\.crystal-local\\m7\\package-c-42\\Crystal.exe",
+  "sha256": "39b14a08f09302266335aeec9de64754c48080336b2174a6ddc5e06f90ce1501",
+  "payloadSha256": "291fb0275ca45342c382e24eeaa6140198bb42c104e2816b47320ce7a2db1592",
+  "jcode": "443edd98d1b571286c852f154462d040dbdde250e172370c89a166b92804a0d5",
+  "job": "1a167f29f1dc56c879e4c6f43c06f0b254cd08c09f9fc44c296eb627f8142a8f",
+  "bridge": "d056dc6fb1451838b3366e20a11c182e13e7d502c2fa5b9fb563891238ecda12"
+}

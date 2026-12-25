@@ -155,8 +155,8 @@ async function start() {
       ) {
         const message = await modal.innerText();
         if (!message.includes(root) || !message.includes('trust')) throw Error('Unexpected workspace prompt');
-        await click(/Yes, I trust/);
-        log('trusted disposable fixture');
+        await modal.waitFor({state:'hidden',timeout:120000});
+        log('workspace dialog closed');
       }
       const side = await frame('#new');
       log('controls', await side.locator('button:visible').allTextContents(), await modal.count());
@@ -428,8 +428,8 @@ async function start() {
           throw Error('unexpected action');
         }
         if (++count > 22) throw Error('action budget');
-        await click(refuse ? /^Cancel$/ : action === 'Compile for Jcode' ? /^Compile$/ : /^Allow once$/);
-        log(refuse ? 'denied' : 'approved', action, names.includes(name) ? name : '', hash(detail));
+        await modal.waitFor({state:'hidden',timeout:120000});
+        log('dialog closed', action, names.includes(name) ? name : '', hash(detail));
         await delay(200);
       }
       if (await chat.locator('#cancel').isVisible()) started = true;

@@ -1,0 +1,2 @@
+profile-WNUqtA
+{"stage":"c-42","fixture":"profile-WNUqtA","requests":2,"pid":33064,"readyMs":7881,"beforeKiB":2508812,"discovery":6,"firstRenderedMs":4056,"completeMs":5225,"afterKiB":2607744,"settledKiB":2610312,"firstCloseMs":723,"restartPid":4472,"priorCopies":1,"promptCopies":1,"followupMs":4097,"restoredTurns":2,"closeMs":894}

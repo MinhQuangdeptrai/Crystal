@@ -8,11 +8,12 @@ const path = require('node:path');
 const { _electron } = require('./playwright-support.cjs');
 const { lab } = require('./m7-desktop.cjs');
 
-const stage = process.argv[2] || 'c-41';
+const stage = process.argv[2];
+assert.equal(stage,'c-42','Never replay an older acceptance profile');
 const exe = path.join(lab, 'package-' + stage, 'Crystal.exe');
 assert.ok(fs.existsSync(exe), 'Missing ' + exe);
 
-const store = path.resolve('.crystal-local/gui-verify-c41');
+const store = path.resolve('.crystal-local/gui-verify-'+stage.replace('-',''));
 fs.mkdirSync(store, { recursive: true });
 const profileDir = path.join(store, 'profile-' + stage);
 const alpha = path.join(profileDir, 'ProjectNativeAlpha');
@@ -88,7 +89,7 @@ function setupFixtures() {
         '',
       ].join('\n'),
     );
-    fs.writeFileSync(path.join(alpha, 'README.md'), '# ProjectNativeAlpha\nDisposable c-41 Native Agents fixture.\n');
+    fs.writeFileSync(path.join(alpha, 'README.md'), '# ProjectNativeAlpha\nDisposable c-42 Native Agents fixture.\n');
     cp.execFileSync('git', ['init', '-q', '--template=', '-b', 'main'], { cwd: alpha, windowsHide: true });
     cp.execFileSync('git', ['add', '--', '.'], { cwd: alpha, windowsHide: true });
     cp.execFileSync(
@@ -152,13 +153,13 @@ async function launchApp(folder, customDataDir = dataDir, customExtDir = extDir)
   return { app, page };
 }
 
-async function acceptTrustIfShown(page, folder) {
+async function waitForTrustDecision(page, folder) {
   const modal = page.locator('.monaco-dialog-box:visible').last();
   if (await modal.waitFor({ timeout: 5000 }).then(() => true, () => false)) {
     const text = await modal.innerText();
     if (text.includes('trust') && text.includes(path.basename(folder))) {
-      await modal.getByRole('button', { name: /Yes, I trust/i }).first().click();
-      log('trusted', { folder: path.basename(folder) });
+      await modal.waitFor({state:'hidden',timeout:120000});
+      log('workspace dialog closed', { folder: path.basename(folder) });
       await delay(1800);
     }
   }
@@ -233,9 +234,10 @@ function readPersistedSessions() {
 }
 
 async function main() {
-  assert.ok(process.env.VILAO_API_KEY, 'VILAO_API_KEY must be set for live c-41 Native Agents GUI acceptance');
+  assert.ok(process.argv.includes('--supervised-live'), 'Requires manual review and explicit live authorization');
+  assert.ok(process.env.VILAO_API_KEY, 'VILAO_API_KEY must be set for live c-42 Native Agents GUI acceptance');
   const watchdog = setTimeout(() => {
-    console.error('c-41 Native Agents GUI watchdog fired after 320s');
+    console.error('c-42 Native Agents GUI watchdog fired after 320s');
     process.exit(1);
   }, 320000);
   watchdog.unref();
@@ -259,20 +261,21 @@ async function main() {
     // ── Session 1: ProjectNativeAlpha Live Turn 1 + Approvals + Brain + Edit + PowerShell + Diff ──
     const s1 = await launchApp(alpha);
     appAlpha = s1.app;
-    await acceptTrustIfShown(s1.page, alpha);
+    await waitForTrustDecision(s1.page, alpha);
     const agents1 = await openNativeAgents(s1.app, s1.page, 'ProjectNativeAlpha');
     summary.checks.nativeAgentsLaunch = 'PASS';
 
     await delay(1800);
     const editor1 = agents1.locator('.interactive-input-part .monaco-editor:visible').first();
     await editor1.click();
+    const nonce = crypto.randomBytes(12).toString('hex');
     const prompt1 =
       'Use find_symbol with {"query":"apply_tier_discount"} via Brain MCP. ' +
       'Then read_file pricing.py and test_pricing.py. ' +
       'Run powershell with this exact command: python -B -m unittest test_pricing -v. ' +
       'Then use edit_file on pricing.py so apply_tier_discount returns round(amount * 0.85, 2). ' +
       'Run powershell again with this exact command: python -B -m unittest test_pricing -v. ' +
-      'Reply briefly with a summary of the fix. No other tools.';
+      'Reply briefly with a summary of the fix. No other tools. Keep this recall word only in conversation, do not echo or write it: ' + nonce;
     await agents1.keyboard.insertText(prompt1);
     await editor1.getByText(/apply_tier_discount/).first().waitFor({ timeout: 8000 });
 
@@ -303,19 +306,9 @@ async function main() {
       if (count > 0) {
         const btn = allowBtn.first();
         if (await btn.isVisible().catch(() => false)) {
-          const cardText = await btn.evaluate((el) => {
-            const box = el.closest('.chat-confirmation-widget, .chat-tool-invocation-part, .interactive-response') || el.parentElement;
-            return (box?.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 260);
-          });
-          const allowed =
-            /find_symbol|Share Brain context/i.test(cardText) ||
-            (/Read file|pricing\.py|test_pricing\.py/i.test(cardText)) ||
-            (/Edit file|pricing\.py/i.test(cardText)) ||
-            (/PowerShell|python -B -m unittest test_pricing -v/i.test(cardText));
-          assert.ok(allowed && ++approvals <= 10, 'Unexpected approval card: ' + cardText);
-          await btn.click();
-          summary.approvals.push(cardText.slice(0, 140));
-          log('approved', { n: approvals, card: cardText.slice(0, 140) });
+          assert.ok(++approvals <= 10, 'Unexpected number of permission prompts');
+          log('manual decision required', {n:approvals});
+          await btn.waitFor({state:'hidden', timeout:60000});
           await delay(200);
           continue;
         }
@@ -349,7 +342,7 @@ async function main() {
       hasSendFailed: /sendFailed|Jcode request failed/.test(body1),
     });
     assert.ok(!/sendFailed|Jcode request failed/.test(body1), 'Turn 1 reported error in Native Agents UI');
-    assert.ok(approvals >= 4, 'Expected at least 4 approved tool calls, got ' + approvals);
+    assert.ok(approvals >= 4, 'Expected at least 4 manual prompts, got ' + approvals);
 
     // Independent disk & unittest verification.
     const pricingText = fs.readFileSync(path.join(alpha, 'pricing.py'), 'utf8');
@@ -372,11 +365,21 @@ async function main() {
     // Persisted session verification (no secret leaks).
     const sessionsAfterT1 = readPersistedSessions();
     assert.ok(sessionsAfterT1.length >= 1, 'Expected persisted Native Agents session file');
+    const first = sessionsAfterT1[0].data.turns[0];
+    assert.equal(first.state,'complete');
+    assert(!JSON.stringify(first.responseParts).includes(nonce));
+    const granted = sessionsAfterT1[0].data.turns[0].responseParts.filter(p => p.toolCall?._meta?.audit?.includes('granted'));
+    assert.ok(granted.length >= 4 && granted.some(p => p.toolCall.toolName === 'edit_file' && p.toolCall.success));
+    assert.deepEqual(granted.map(r=>r.toolCall.toolName),['find_symbol','read_file','read_file','powershell','edit_file','powershell']);
+    assert.deepEqual(granted.map(r=>r.toolCall.success),[true,true,true,false,true,true]);
+    assert(granted.every(r=>r.toolCall.confirmed==='user-action'));
+    assert.match(granted[3].toolCall.error.message,/^Exit [1-9]/);
+    assert.ok(!JSON.stringify(sessionsAfterT1).includes(process.env.VILAO_API_KEY));
     const alphaSessionUid = sessionsAfterT1[0].data.uid;
     const alphaSummary = sessionsAfterT1[0].data.summary || '';
     const lastResponse1 = (await agents1.locator('.interactive-response').last().innerText()).trim();
     const turn1ResponseHash = hash(lastResponse1);
-    summary.checks.sessionPersistenceNoLeaks = 'PASS';
+    summary.checks.activeKeyAbsentInNativeJSON = 'PASS';
     summary.liveTurns.push({
       turn: 1,
       ms: Date.now() - t1,
@@ -404,7 +407,7 @@ async function main() {
       diffVerified = await agents1
         .evaluate(() =>
           Array.from(document.querySelectorAll('.monaco-diff-editor')).some(
-            (n) => n.clientWidth > 0 && n.textContent.includes('0.85'),
+            (n) => n.clientWidth > 0 && n.textContent.replace(/\s/g,'').includes('returnamount-15') && n.textContent.replace(/\s/g,'').includes('returnround(amount*0.85,2)'),
           ),
         )
         .catch(() => false);
@@ -420,7 +423,7 @@ async function main() {
     fs.copyFileSync(path.join(dataDir, 'User', 'settings.json'), path.join(betaData, 'User', 'settings.json'));
     const sb = await launchApp(beta, betaData, extDir);
     appBeta = sb.app;
-    await acceptTrustIfShown(sb.page, beta);
+    await waitForTrustDecision(sb.page, beta);
     const agentsBeta = await openNativeAgents(sb.app, sb.page, 'ProjectNativeBeta');
     const betaBody = await agentsBeta.locator('body').innerText();
     assert.ok(!betaBody.includes('apply_tier_discount'), 'ProjectNativeBeta leaked ProjectNativeAlpha session text');
@@ -429,8 +432,8 @@ async function main() {
       'def read_sensor():\n    return 42\n',
     );
     assert.match(fs.readFileSync(path.join(alpha, 'pricing.py'), 'utf8'), /0\.85/);
-    summary.checks.concurrentWorkspaceIsolation = 'PASS';
-    log('workspace_isolation', { status: 'PASS' });
+    summary.checks.concurrentWorkspaceIsolation = 'NOT VERIFIED';
+    log('second_window_opened');
 
     // Close both apps cleanly before restart test.
     await appBeta.close();
@@ -443,7 +446,7 @@ async function main() {
     // ── Session 2: Restart Crystal, Restore Native Agents Session, Live Turn 2 Recall ──
     const s2 = await launchApp(alpha);
     appAlpha = s2.app;
-    await acceptTrustIfShown(s2.page, alpha);
+    await waitForTrustDecision(s2.page, alpha);
     const agents2 = await openNativeAgents(s2.app, s2.page, 'ProjectNativeAlpha');
     await delay(2000);
 
@@ -460,7 +463,7 @@ async function main() {
     // Live Turn 2: recall function name from previous conversation.
     const editor2 = agents2.locator('.interactive-input-part .monaco-editor:visible').first();
     await editor2.click();
-    const prompt2 = 'What function name did you edit in pricing.py? Reply with only the function name, no tools.';
+    const prompt2 = 'What function name did you edit in pricing.py? Reply with the function name followed by the recall word from my first message. No tools.';
     await agents2.keyboard.insertText(prompt2);
     await editor2.getByText(/What function name/).first().waitFor({ timeout: 8000 });
 
@@ -473,18 +476,23 @@ async function main() {
     await send2.click();
     await delay(1500);
     await agents2.waitForFunction(
-      () => {
+      (word) => {
         const responses = document.querySelectorAll('.interactive-response');
         if (responses.length < 2) return false;
         const last = responses[responses.length - 1].innerText || '';
-        return /apply_tier_discount|sendFailed|Jcode request failed/.test(last);
+        return (last.includes('apply_tier_discount') && last.includes(word)) || /sendFailed|Jcode request failed/.test(last);
       },
-      null,
+      nonce,
       { timeout: 90000 },
     );
     const reply2 = (await agents2.locator('.interactive-response').last().innerText()).trim();
     assert.ok(!/sendFailed|Jcode request failed/.test(reply2), 'Turn 2 failed: ' + reply2);
-    assert.ok(reply2.includes('apply_tier_discount'), 'Turn 2 recall mismatch: ' + reply2);
+    assert.ok(reply2.includes('apply_tier_discount') && reply2.includes(nonce), 'Turn 2 recall mismatch');
+    await delay(1500);
+    const recalled = readPersistedSessions().find(s=>s.data.uid===alphaSessionUid)?.data.turns[1];
+    assert.equal(recalled?.state,'complete');
+    assert(!recalled.responseParts.some(r=>r.toolCall));
+    assert(recalled.responseParts.some(r=>r.content?.includes(nonce)));
     summary.liveTurns.push({ turn: 2, ms: Date.now() - t2, matched: true });
     summary.checks.liveTurn2Recall = 'PASS';
     log('turn2_done', { ms: Date.now() - t2, matched: true });
@@ -495,7 +503,7 @@ async function main() {
     const stray = countStrayProcesses();
     summary.strayProcessesAfterExit = stray;
     assert.equal(stray, 0, 'Stray processes remained after exit: ' + stray);
-    summary.overall = 'PASS';
+    summary.overall = 'PARTIAL';
     fs.writeFileSync(reportFile, JSON.stringify(summary, null, 2) + '\n');
     console.log(JSON.stringify(summary, null, 2));
   } finally {
@@ -506,6 +514,6 @@ async function main() {
 }
 
 main().catch((e) => {
-  console.error('C41_NATIVE_GUI_FAIL:', e.message);
+  console.error('C42_NATIVE_GUI_FAIL:', e.message);
   process.exitCode = 1;
 });

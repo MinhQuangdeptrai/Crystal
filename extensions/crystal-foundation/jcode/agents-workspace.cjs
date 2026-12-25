@@ -17,20 +17,6 @@ function foundationStorageDir(userDataPath) {
   return path.join(userDataPath, 'User', 'globalStorage', 'crystal.crystal-foundation');
 }
 
-function readSettingsExclude(userDataPath) {
-  try {
-    const file = path.join(userDataPath, 'User', 'settings.json');
-    if (!fs.existsSync(file)) return [];
-    const raw = fs.readFileSync(file, 'utf8');
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed?.['crystal.brain.exclude'])
-      ? parsed['crystal.brain.exclude'].filter((x) => typeof x === 'string')
-      : [];
-  } catch {
-    return [];
-  }
-}
-
 function normalizeForCompare(p) {
   const resolved = path.resolve(p);
   return process.platform === 'win32' ? resolved.toLowerCase() : resolved;
@@ -68,40 +54,48 @@ function createWorkspaceManager({ userDataPath, isFolderTrusted, createEditTrack
         history: undefined,
         historyExcludeKey: undefined,
         historyQueue: Promise.resolve(),
-        workspaceInfo: { active: false, trusted: true, dirtyFiles: [], exclude: readSettingsExclude(userDataPath) },
-        infoAt: 0,
+        refs: 0,
+        workspaceInfo: { active: false, trusted: false, dirtyFiles: [], exclude: [] },
       };
       workspaces.set(key, ws);
     }
     return ws;
   }
 
-  async function refreshWorkspaceInfo(ws, force = false) {
-    if (!force && Date.now() - ws.infoAt < 250) return ws.workspaceInfo;
-    const bridged = await queryBridge(userDataPath, 'workspace', { root: ws.root }, 600);
-    if (bridged && bridged.active === true) {
-      ws.workspaceInfo = {
-        active: true,
-        trusted: bridged.trusted !== false,
-        dirtyFiles: Array.isArray(bridged.dirtyFiles) ? bridged.dirtyFiles : [],
-        exclude: Array.isArray(bridged.exclude) ? bridged.exclude : readSettingsExclude(userDataPath),
-      };
-    } else {
-      ws.workspaceInfo = {
-        active: false,
-        trusted: true,
-        dirtyFiles: [],
-        exclude: readSettingsExclude(userDataPath),
-      };
-    }
-    ws.infoAt = Date.now();
-    return ws.workspaceInfo;
+  // Serialize refreshes. Never treat a cached successful reply as a new authorization.
+  function refreshWorkspaceInfo(ws) {
+    const refresh = async () => {
+      const info = await queryBridge(userDataPath, 'workspace', { root: ws.root });
+      if (
+        !ws.refs ||
+        !info?.active ||
+        info.trusted !== true ||
+        !Array.isArray(info.exclude) ||
+        !info.exclude.every((x) => typeof x === 'string') ||
+        !Array.isArray(info.dirtyFiles) ||
+        !info.dirtyFiles.every((x) => typeof x === 'string' && path.isAbsolute(x))
+      ) {
+        ws.workspaceInfo = { active: false, trusted: false, dirtyFiles: [], exclude: [] };
+        throw Error('Trusted workspace state unavailable. Open exactly one editor for this folder.');
+      }
+      ws.workspaceInfo = info;
+      return info;
+    };
+    ws.refresh = (ws.refresh || Promise.resolve()).then(refresh, refresh);
+    return ws.refresh;
   }
 
   function isTrusted(ws, dirUri) {
-    if (typeof isFolderTrusted === 'function' && !isFolderTrusted(dirUri || ws.root)) return false;
-    if (ws.workspaceInfo.active && ws.workspaceInfo.trusted === false) return false;
-    return true;
+    return (
+      !!ws.refs &&
+      ws.workspaceInfo.active &&
+      ws.workspaceInfo.trusted === true &&
+      isFolderTrusted?.(dirUri || ws.root) === true
+    );
+  }
+
+  function target(ws) {
+    return { root: ws.root, windowId: ws.workspaceInfo.windowId, exclude: excludeFor(ws) };
   }
 
   function excludeFor(ws) {
@@ -158,10 +152,12 @@ function createWorkspaceManager({ userDataPath, isFolderTrusted, createEditTrack
   async function queryBrain(ws, name, args, checkAllowed) {
     await refreshWorkspaceInfo(ws, true);
     if (!checkAllowed()) throw Error('Workspace unavailable or untrusted');
-    const bridged = await queryBridge(userDataPath, 'brain', { root: ws.root, name, args }, 12000);
+    const bridged = await queryBridge(userDataPath, 'brain', { ...target(ws), name, args }, 12000);
     if (bridged && bridged.result !== undefined) {
+      if (!checkAllowed()) throw Error('Workspace unavailable or untrusted');
       return bridged.result;
     }
+    if (bridged?.handled !== false || !checkAllowed()) throw Error('Brain unavailable');
     const start = performance.now();
     const client = ensureBrain(ws);
     if (ws.brainDirty) {
@@ -214,9 +210,19 @@ function createWorkspaceManager({ userDataPath, isFolderTrusted, createEditTrack
       return null;
     }
     if (!ws) return null;
-    const binding = captureProject(() => (isTrusted(ws, directory) ? ws.root : undefined));
+    const binding = captureProject(() => directory.fsPath);
     if (!binding) return null;
 
+    ws.refs++;
+    let disposed = false;
+    let windowId;
+    const refresh = async () => {
+      const info = await refreshWorkspaceInfo(ws);
+      windowId ||= info.windowId;
+      if (disposed || windowId !== info.windowId || !binding.isCurrent() || !isTrusted(ws, directory))
+        throw Error('Trusted workspace changed. Reopen this session.');
+      return info;
+    };
     let editTracker;
     if (typeof createEditTracker === 'function' && URI && ownerRef) {
       try {
@@ -233,16 +239,17 @@ function createWorkspaceManager({ userDataPath, isFolderTrusted, createEditTrack
     }
 
     const checkpoint = async () => {
-      await refreshWorkspaceInfo(ws, true);
-      const bridged = await queryBridge(userDataPath, 'snapshotScan', { root: ws.root }, 8000);
+      await refresh();
+      const bridged = await queryBridge(userDataPath, 'snapshotScan', target(ws), 8000);
       if (bridged?.handled) return;
+      if (bridged?.handled !== false) throw Error('Snapshot unavailable');
       await serializeHistory(ws, () => {
         ensureHistory(ws).scan();
       });
     };
 
     checkpoint.commit = async (rows, check) => {
-      await refreshWorkspaceInfo(ws, true);
+      await refresh();
       const ctx = toolContext.getStore();
       const tracked = [];
       for (const row of rows) {
@@ -261,15 +268,12 @@ function createWorkspaceManager({ userDataPath, isFolderTrusted, createEditTrack
       let batch;
       try {
         if (!check()) throw Error('Stale snapshot');
-        const bridged = await queryBridge(
-          userDataPath,
-          'snapshotCommit',
-          { root: ws.root, rows },
-          12000,
-        );
+        const bridged = await queryBridge(userDataPath, 'snapshotCommit', { ...target(ws), rows }, 12000);
         if (bridged?.handled && bridged.batch) {
           batch = bridged.batch;
         } else {
+          if (bridged?.handled !== false || !check()) throw Error('Snapshot unavailable');
+          await refresh();
           batch = await serializeHistory(ws, () => {
             const history = ensureHistory(ws);
             const baseline = history.scan();
@@ -336,19 +340,22 @@ function createWorkspaceManager({ userDataPath, isFolderTrusted, createEditTrack
       root: ws.root,
       storage: ws.storage,
       binding,
-      refreshInfo: (force = false) => refreshWorkspaceInfo(ws, force),
-      isTrusted: () => isTrusted(ws, directory),
+      refreshInfo: refresh,
+      isTrusted: () => !disposed && windowId === ws.workspaceInfo.windowId && isTrusted(ws, directory),
       dirty: (file) => isDirty(ws, file),
       exclude: () => excludeFor(ws),
       brain: (name, args, checkAllowed) => queryBrain(ws, name, args, checkAllowed),
       checkpoint,
       dispose() {
+        if (disposed) return;
+        disposed = true;
+        releaseWorkspace(ws.root, ws);
         editTracker?.dispose?.();
       },
     };
   }
 
-  function releaseWorkspace(rawPath) {
+  function releaseWorkspace(rawPath, expected) {
     if (!rawPath) return;
     let key;
     try {
@@ -357,7 +364,7 @@ function createWorkspaceManager({ userDataPath, isFolderTrusted, createEditTrack
       key = normalizeForCompare(rawPath);
     }
     const ws = workspaces.get(key);
-    if (!ws) return;
+    if (!ws || (expected && expected !== ws) || --ws.refs > 0) return;
     workspaces.delete(key);
     ws.brainClient?.dispose();
     ws.history?.close();

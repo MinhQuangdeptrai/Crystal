@@ -1,0 +1,24 @@
+[
+  {
+    "provider": "jcode",
+    "connectionKind": "local",
+    "outcome": "success",
+    "firstResponseTextMs": 2884.4000000003725,
+    "totalElapsedMs": 3846.199999999255,
+    "hasResponseText": true,
+    "rootToolCallsBeforeFirstText": 0,
+    "agentSessionId": "ahp-session:/20b62943-f0ee-4ff2-b0dc-71bcaf746a92",
+    "turnId": "request_bef4da35-5492-48bd-8ceb-25b80360e679"
+  },
+  {
+    "provider": "jcode",
+    "connectionKind": "local",
+    "outcome": "success",
+    "firstResponseTextMs": 2785.699999999255,
+    "totalElapsedMs": 3723.800000000745,
+    "hasResponseText": true,
+    "rootToolCallsBeforeFirstText": 0,
+    "agentSessionId": "ahp-session:/20b62943-f0ee-4ff2-b0dc-71bcaf746a92",
+    "turnId": "request_21f24af4-a633-4947-a901-705ded935920"
+  }
+]

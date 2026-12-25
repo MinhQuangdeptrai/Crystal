@@ -63,13 +63,13 @@ function install(context, inspector, embedded, checkpoint) {
           },
           async scanSnapshot(requestedRoot) {
             if (!matchesFolder(requestedRoot) || !ws.isTrusted || typeof checkpoint !== 'function')
-              return { handled: false };
+              throw Error('Snapshot unavailable');
             await checkpoint();
             return { handled: true };
           },
           async commitSnapshot(requestedRoot, rows) {
             if (!matchesFolder(requestedRoot) || !ws.isTrusted || typeof checkpoint?.commit !== 'function')
-              return { handled: false };
+              throw Error('Snapshot unavailable');
             const batch = await checkpoint.commit(rows, () => matchesFolder(requestedRoot) && !!ws.isTrusted);
             return { handled: true, batch };
           },

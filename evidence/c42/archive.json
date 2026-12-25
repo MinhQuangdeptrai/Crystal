@@ -1,0 +1,27 @@
+{
+  "stage": "c-42",
+  "baseline": "c-41",
+  "rollback": "c-40",
+  "preservedRollbacks": [
+    "c-41",
+    "c-40",
+    "c-39"
+  ],
+  "product": "Crystal 0.3 Alpha",
+  "foundation": "0.10.0",
+  "platform": "win32-x64",
+  "distribution": "private unsigned portable evaluation only",
+  "executable": ".crystal-local/m7/package-c-42/Crystal.exe",
+  "executableSha256": "39b14a08f09302266335aeec9de64754c48080336b2174a6ddc5e06f90ce1501",
+  "inventory": ".crystal-local/m7/payload-c-42.json",
+  "inventorySha256": "291fb0275ca45342c382e24eeaa6140198bb42c104e2816b47320ce7a2db1592",
+  "archive": "dist/Crystal-0.3-Alpha-c-42-win32-x64-private.zip",
+  "archiveSha256": "b134610b6915a1a01648f2343d7c88b41afe2e7785cb15b934ea11e258c43464",
+  "files": 3475,
+  "zipEntries": 3482,
+  "jcodeSha256": "443edd98d1b571286c852f154462d040dbdde250e172370c89a166b92804a0d5",
+  "jobSha256": "1a167f29f1dc56c879e4c6f43c06f0b254cd08c09f9fc44c296eb627f8142a8f",
+  "bridgeSha256": "d056dc6fb1451838b3366e20a11c182e13e7d502c2fa5b9fb563891238ecda12",
+  "report": "C42_REMEDIATION.md",
+  "status": "Pending manual live acceptance and independent audit"
+}

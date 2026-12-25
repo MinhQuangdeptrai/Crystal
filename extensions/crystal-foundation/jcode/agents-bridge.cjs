@@ -7,7 +7,6 @@ const os = require('node:os');
 const path = require('node:path');
 const { normalize, modelId } = require('./providers.cjs');
 
-const descriptorName = 'agents-bridge.json';
 const usableKey = (key) => typeof key === 'string' && /^[!-~]{6,4096}$/.test(key);
 const endpoint = (id) =>
   process.platform === 'win32'
@@ -68,19 +67,12 @@ function safeEqualHex(a, b) {
   return crypto.timingSafeEqual(Buffer.from(a, 'hex'), Buffer.from(b, 'hex'));
 }
 
-function serveBridge({
-  storageDir,
-  profiles,
-  getWorkspaceInfo,
-  queryBrain,
-  commitSnapshot,
-  scanSnapshot,
-}) {
+function serveBridge({ storageDir, profiles, getWorkspaceInfo, queryBrain, commitSnapshot, scanSnapshot }) {
   fs.mkdirSync(storageDir, { recursive: true });
   const id = crypto.randomBytes(24).toString('hex');
   const authToken = crypto.randomBytes(24).toString('hex');
   const pipe = endpoint(id);
-  const file = path.join(storageDir, descriptorName);
+  const file = path.join(storageDir, 'agents-bridge-' + id + '.json');
   const clients = new Set();
 
   const server = net.createServer((socket) => {
@@ -141,7 +133,15 @@ function serveBridge({
           socket.end(JSON.stringify(info || { active: false }) + '\n');
           return;
         }
+        const current = await getWorkspaceInfo(req.root);
+        if (
+          current?.active !== true ||
+          current.trusted !== true ||
+          JSON.stringify(req.exclude) !== JSON.stringify(current.exclude)
+        )
+          throw Error('Stale');
         if (req.action === 'brain') {
+          if (!queryBrain) return socket.end(JSON.stringify({ handled: false }) + '\n');
           if (typeof queryBrain !== 'function' || typeof req.root !== 'string' || typeof req.name !== 'string') {
             socket.end(JSON.stringify({ error: 'Unavailable' }) + '\n');
             return;
@@ -160,6 +160,15 @@ function serveBridge({
           return;
         }
         if (req.action === 'snapshotCommit') {
+          if (
+            !Array.isArray(current.dirtyFiles) ||
+            req.rows?.some((row) =>
+              current.dirtyFiles.some(
+                (file) => file.toLowerCase() === path.resolve(req.root, row.file).toLowerCase(),
+              ),
+            )
+          )
+            throw Error('Dirty workspace');
           if (typeof commitSnapshot !== 'function' || typeof req.root !== 'string' || !Array.isArray(req.rows)) {
             socket.end(JSON.stringify({ handled: false }) + '\n');
             return;
@@ -170,7 +179,10 @@ function serveBridge({
         }
         socket.end(JSON.stringify({ error: 'Unknown action' }) + '\n');
       } catch (e) {
-        socket.end(JSON.stringify({ error: 'Unavailable', code: e?.message === 'Indexing' ? 'indexing' : undefined }) + '\n');
+        socket.end(
+          JSON.stringify({ error: 'Unavailable', code: e?.message === 'Indexing' ? 'indexing' : undefined }) +
+            '\n',
+        );
       }
     });
     socket.on('error', () => socket.destroy());
@@ -209,10 +221,14 @@ function serveBridge({
 
 function descriptorCandidates(userDataPath) {
   if (!userDataPath || !path.isAbsolute(userDataPath)) return [];
-  return [
-    path.join(userDataPath, 'User', 'globalStorage', 'crystal.crystal-foundation', descriptorName),
-    path.join(userDataPath, descriptorName),
-  ];
+  const dirs = [path.join(userDataPath, 'User', 'globalStorage', 'crystal.crystal-foundation'), userDataPath];
+  return dirs.flatMap((dir) => {
+    if (!fs.existsSync(dir)) return [];
+    return fs
+      .readdirSync(dir)
+      .filter((n) => /^agents-bridge-[a-f0-9]{48}\.json$/.test(n))
+      .map((n) => path.join(dir, n));
+  });
 }
 
 function isValidDescriptor(info) {
@@ -223,9 +239,41 @@ function isValidDescriptor(info) {
     : /ca-[a-f0-9]{48}\.sock$/.test(info.pipe);
 }
 
-function queryBridge(userDataPath, action, extra = {}, timeoutMs = 1200) {
-  const file = descriptorCandidates(userDataPath).find((p) => fs.existsSync(p));
-  if (!file) return Promise.resolve(null);
+async function queryBridge(userDataPath, action, extra = {}, timeoutMs = 1200) {
+  let files;
+  try {
+    files = descriptorCandidates(userDataPath);
+  } catch {
+    return null;
+  }
+  if (extra.root) {
+    // Discover without sending file contents or requests to unrelated windows.
+    const states = await Promise.all(files.map((file) => request(file, 'workspace', { root: extra.root }, 1200)));
+    if (states.some((x) => !x || typeof x.active !== 'boolean')) return null;
+    const matches = files.filter((_, i) => states[i].active);
+    if (matches.length !== 1) return null;
+    const target = matches[0];
+    const state = states[files.indexOf(target)];
+    const windowId = path.basename(target);
+    if (extra.windowId && extra.windowId !== windowId) return null;
+    if (action === 'workspace') return { ...state, windowId };
+    if (
+      !Array.isArray(state.dirtyFiles) ||
+      !Array.isArray(state.exclude) ||
+      state.trusted !== true ||
+      JSON.stringify(state.exclude) !== JSON.stringify(extra.exclude)
+    )
+      return null;
+    return request(target, action, extra, timeoutMs);
+  }
+  for (const file of files) {
+    const result = await request(file, action, extra, timeoutMs);
+    if (result) return result;
+  }
+  return null;
+}
+
+function request(file, action, extra, timeoutMs) {
   let info;
   try {
     const st = fs.lstatSync(file);
@@ -234,7 +282,13 @@ function queryBridge(userDataPath, action, extra = {}, timeoutMs = 1200) {
   } catch {
     return Promise.resolve(null);
   }
-  if (!isValidDescriptor(info)) return Promise.resolve(null);
+  if (!isValidDescriptor(info) || !Number.isSafeInteger(info.pid) || info.pid <= 0) return Promise.resolve(null);
+  try {
+    process.kill(info.pid, 0);
+  } catch (e) {
+    if (e.code === 'ESRCH') return Promise.resolve(action === 'workspace' ? { active: false } : null);
+    return Promise.resolve(null);
+  }
 
   return new Promise((resolve) => {
     let done = false;
@@ -269,4 +323,4 @@ function queryBridge(userDataPath, action, extra = {}, timeoutMs = 1200) {
   });
 }
 
-module.exports = { serveBridge, queryBridge, descriptorName, catalogModels, supportsVision };
+module.exports = { serveBridge, queryBridge, catalogModels, supportsVision };

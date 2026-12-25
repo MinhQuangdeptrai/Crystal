@@ -249,8 +249,8 @@ async function start() {
           log('unexpected prompt', message.slice(0, 130));
           throw Error('Unexpected workspace prompt');
         }
-        await click(/Yes, I trust/);
-        log('trusted disposable fixture');
+        await modal.waitFor({state:'hidden',timeout:120000});
+        log('workspace dialog closed');
         await delay(2800);
       }
       if (!vendor) {
@@ -499,8 +499,8 @@ async function start() {
             log('out of scope', hash(action), hash(detail));
             throw Error('unexpected modal');
           }
-          await click(compiling ? /^Compile$/ : /^Allow once$/);
-          log('approved', action, names.includes(name) ? name : '', hash(detail));
+          await modal.waitFor({state:'hidden',timeout:120000});
+          log('dialog closed', action, names.includes(name) ? name : '', hash(detail));
           await delay(160);
         }
         if (await chat.locator('#cancel').isVisible()) started = true;
@@ -681,7 +681,7 @@ async function start() {
     ) {
       const text = await dlg.innerText();
       assert((text.includes(root) || text.includes(workspace)) && text.includes('trust'));
-      await dlg.getByRole('button', { name: /Yes, I trust/ }).click();
+      await dlg.waitFor({state:'hidden',timeout:120000});
     }
     const ids = await getIds();
     log('two windows', original, ids);

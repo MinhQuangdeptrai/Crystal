@@ -134,7 +134,7 @@ function hostTools(options) {
     if (!(await approve('Share Brain context', name + '\n' + JSON.stringify(args))) || !live()) throw Error();
     return brain(name, args);
   });
-  connect(
+  if (typeof embedded === 'function') connect(
     { ...firmware, list: firmware.list.filter((t) => t.name !== 'propose_firmware_fix') },
     async (name, args, live, signal) => {
       if (

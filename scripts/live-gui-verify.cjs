@@ -129,13 +129,13 @@ async function launchApp(folder) {
   return { app, page };
 }
 
-async function acceptTrustIfShown(page, folder) {
+async function waitForTrustDecision(page, folder) {
   const modal = page.locator('.monaco-dialog-box:visible').last();
   if (await modal.waitFor({ timeout: 5000 }).then(() => true, () => false)) {
     const text = await modal.innerText();
     if (text.includes('trust') && text.includes(path.basename(folder))) {
-      await modal.getByRole('button', { name: /Yes, I trust/i }).first().click();
-      log('trusted', { folder: path.basename(folder) });
+      await modal.waitFor({state:'hidden',timeout:120000});
+      log('workspace dialog closed', { folder: path.basename(folder) });
       await delay(1800);
     }
   }
@@ -194,6 +194,7 @@ function countStrayProcesses() {
 }
 
 async function main() {
+  assert.ok(process.argv.includes('--supervised-live'), 'Requires manual review and explicit live authorization');
   const watchdog = setTimeout(() => {
     console.error('GUI verification watchdog fired after 260s');
     process.exit(1);
@@ -218,7 +219,7 @@ async function main() {
     // ── Session 1: Trust, Embedded, Terminal, Browser, Live Turn 1, Usage ──
     const s1 = await launchApp(alpha);
     currentApp = s1.app;
-    await acceptTrustIfShown(s1.page, alpha);
+    await waitForTrustDecision(s1.page, alpha);
     await switchMode(s1.page, 'Classic Chat');
     await delay(800);
 
@@ -299,9 +300,9 @@ async function main() {
             (action.includes('Edit file') && detail.startsWith('app.py')) ||
             (action.includes('Run PowerShell') && detail.includes('python -B -m unittest test_app -v'));
           assert.ok(allowed && ++approvals <= 8, 'Unexpected modal: ' + action + ' / ' + detail.slice(0, 80));
-          await modal.getByRole('button', { name: /^Allow once$/ }).first().click();
+          await modal.waitFor({state:'hidden',timeout:120000});
           seenTools.push(action.slice(0, 48));
-          log('approved', { action: action.slice(0, 60) });
+          log('dialog closed', { action: action.slice(0, 60) });
           await delay(120);
         }
         if (await chat.locator('#cancel').isVisible()) started = true;
@@ -351,7 +352,7 @@ async function main() {
       // ── Session 2: Restart, Restore Session, Live Turn 2, Simultaneous Tab Lock ──
       const s2 = await launchApp(alpha);
       currentApp = s2.app;
-      await acceptTrustIfShown(s2.page, alpha);
+      await waitForTrustDecision(s2.page, alpha);
       await switchMode(s2.page, 'Classic Chat');
       const chat2 = await openJcodeChat(s2.page);
       await chat2.selectOption('#history', uid);
@@ -420,7 +421,7 @@ async function main() {
 
       const s3 = await launchApp(alpha);
       currentApp = s3.app;
-      await acceptTrustIfShown(s3.page, alpha);
+      await waitForTrustDecision(s3.page, alpha);
       await switchMode(s3.page, 'Classic Chat');
       const chat3 = await openJcodeChat(s3.page);
       await chat3.selectOption('#history', uid);
@@ -435,7 +436,7 @@ async function main() {
       // ── Session 4: Workspace Isolation (ProjectBeta must not see ProjectAlpha history) ──
       const s4 = await launchApp(beta);
       currentApp = s4.app;
-      await acceptTrustIfShown(s4.page, beta);
+      await waitForTrustDecision(s4.page, beta);
       await switchMode(s4.page, 'Classic Chat');
       const chat4 = await openJcodeChat(s4.page);
       const betaOptions = await chat4.locator('#history option').evaluateAll((els) => els.map((e) => e.value));

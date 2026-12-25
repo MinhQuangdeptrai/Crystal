@@ -2,6 +2,12 @@
 
 ## Current checkpoint
 
+**c-42 corrective candidate · HOLD for supervised Vilao and independent review.** c-41 (29fcc19) was rejected by the independent audit (9f0541f). Its original report below is historical. Do not promote c-41. Retain c-40 and c-39. Use [the manifest](release/current-candidate.json) and [remediation matrix](C42_REMEDIATION.md), never the largest package number.
+
+The source and packaged runs each passed 94 tests. The packaged desktop restarted and continued one loopback chat. No live model requests or GUI permissions were issued by the c-42 harness during this run. Human supervision is required before the next paid turn. Read the manual gate and the preflight failures in the report before running any acceptance harness. Do not reuse a paid lock. Unverified paths include simultaneous live UI decisions, fresh live diffs, live vision and long-duration resource behavior. Public distribution stays on hold.
+
+## Historical c-41 implementation report (superseded by rejection)
+
 **c-41 · Native Agents Full Jcode Integration · PARTIAL** — [Crystal.exe](.crystal-local/m7/package-c-41/Crystal.exe) and [private ZIP](dist/Crystal-0.3-Alpha-c-41-win32-x64-private.zip). Verified **3,474** payload files (inventory SHA-256 `d8d8cf7e614ac4f912b7fcfe5e68895f1449c70230ae784f023eeb66f75dd5c1`, 10 workbench checksums, managed Jcode `575` files `67081938a1651b32fe421c2d51d2313215dc04ee43c20bac87f658b1c7e4ffb9`) and **3,481** ZIP entries (SHA-256 `ccaf6513225d0368e309e61334e18115e6578dcbf33ce515d09111a8c6262792`). **`c-40` and `c-39` are preserved untouched as verified rollback candidates.**
 
 Key outcomes:

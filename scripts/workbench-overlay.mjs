@@ -91,7 +91,7 @@ export function patchAgentHostMain(code) {
         URI,
         isFolderTrusted(dirUri) {
           const trust = agentConfigurationService.getRootValue(platformRootSchema, AgentHostWorkspaceTrustConfigKey);
-          if (!trust || trust.enabled === false) return true;
+          if (!trust) return false; if (trust.enabled === false) return true;
           if (!dirUri || !Array.isArray(trust.trustedUris)) return false;
           const fsMod = nodeRequire("node:fs");
           const pathMod = nodeRequire("node:path");

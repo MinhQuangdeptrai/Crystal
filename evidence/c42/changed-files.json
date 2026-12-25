@@ -1,0 +1,9 @@
+{
+  "resources/app/extensions/crystal-foundation/jcode/agents-bridge.cjs": "1b3abeed60d36c3d09bfd66e113973831dac65d347fc0b85b8c381473b4c3707",
+  "resources/app/extensions/crystal-foundation/jcode/agents-images.cjs": "cb6be14c8031211d01e499da79a469ef6c20b3d5c4d774c67afd2ca7e33bf65d",
+  "resources/app/extensions/crystal-foundation/jcode/agents-provider.cjs": "64f4a43c57f2b5054a0c2ddd85213c7785900da0ddab58300c132acead7de755",
+  "resources/app/extensions/crystal-foundation/jcode/agents-workspace.cjs": "aa34d5cc8cdc0986a35be4d8e3005cb2b16067ff32680af79119ecd19c2cb602",
+  "resources/app/extensions/crystal-foundation/jcode/chat.cjs": "c81183b64e174e58b49a85f8c9920e4810e18cd4d72529bfc7979d186747ee11",
+  "resources/app/extensions/crystal-foundation/jcode/tools.cjs": "8b09179c9cc85070b7e99719734d2ff0e89d0b598ed8482e4e23c6da5dcff95d",
+  "resources/app/out/vs/platform/agentHost/node/agentHostMain.js": "63f8b2b3747c159292334e2fb64b0483c00c4c5cadfa39f7d4fc8e41186a1577"
+}

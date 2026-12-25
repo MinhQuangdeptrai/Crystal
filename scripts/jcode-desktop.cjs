@@ -99,8 +99,8 @@ async function start() {
       ) {
         const message = await modal.innerText();
         if (!message.includes(root) || !message.includes('trust')) throw Error('Unexpected workspace prompt');
-        await click(/Yes, I trust/);
-        log('trusted disposable fixture');
+        await modal.waitFor({state:'hidden',timeout:120000});
+        log('workspace dialog closed');
       }
       const side = await frame('#new');
       await side.getByRole('button', { name: 'Arduino', exact: true }).click();
@@ -212,7 +212,7 @@ async function start() {
             detail === 'BlinkTest.ino · arduino:avr:uno\nUses installed compilers. No upload.',
         ];
         if (phase !== 'tools' || !rules[count]) throw Error('Unapproved dialog');
-        await click(count === 3 ? /^Compile$/ : /^Allow once$/);
+        await modal.waitFor({state:'hidden',timeout:120000});
         log('fixture permission', ++count);
         await delay(240);
       }

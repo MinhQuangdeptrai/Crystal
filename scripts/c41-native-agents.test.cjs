@@ -219,6 +219,7 @@ test('c-41 Native Agents executes full coding loop via real Jcode binary: Brain 
 
   const secretKey = 'sk-c41-live-mock-key-12345';
   const bridge = serveBridge({
+    getWorkspaceInfo: () => ({active:true, trusted:true, dirtyFiles:[], exclude:[]}),
     storageDir,
     profiles: {
       all: () => [
@@ -371,6 +372,9 @@ test('c-41 Native Agents enforces permission denial, Workspace Trust, and cancel
   process.env.VILAO_API_KEY = 'sk-c41-offline-key-12345';
 
   let trusted = false;
+  const bridge = serveBridge({storageDir:userData,profiles:{all:()=>[]},
+    getWorkspaceInfo: () => ({active:true,trusted,dirtyFiles:[],exclude:[]})});
+  await bridge.ready;
   let provider;
   try {
     provider = createProvider({
@@ -413,7 +417,7 @@ test('c-41 Native Agents enforces permission denial, Workspace Trust, and cancel
     }
     assert.ok(pid > 0, 'PowerShell child never started (requests=' + srv.getCount() + ')');
     await provider.chats.abort('c-trust', 's-trust');
-    await Promise.race([sendPromise.catch(() => {}), new Promise((r) => setTimeout(r, 5000))]);
+    await Promise.race([sendPromise, new Promise((_,reject) => setTimeout(()=>reject(Error('Abort did not settle')), 5000).unref())]);
     let alive = true;
     for (let i = 0; i < 60; i++) {
       try { process.kill(pid, 0); await new Promise((r) => setTimeout(r, 80)); }
@@ -422,6 +426,7 @@ test('c-41 Native Agents enforces permission denial, Workspace Trust, and cancel
     assert.equal(alive, false, 'PowerShell child survived abort');
   } finally {
     runtime.open = origOpen;
+    bridge.dispose();
     if (savedKey === undefined) delete process.env.VILAO_API_KEY;
     else process.env.VILAO_API_KEY = savedKey;
     await provider?.shutdown().catch(() => {});
@@ -447,6 +452,7 @@ test('c-41 Native Agents isolates concurrent sessions, streams incremental delta
   const storageDir = path.join(userData, 'User', 'globalStorage', 'crystal.crystal-foundation');
   fs.mkdirSync(storageDir, { recursive: true });
   const bridge = serveBridge({
+    getWorkspaceInfo: () => ({active:true, trusted:true, dirtyFiles:[], exclude:[]}),
     storageDir,
     profiles: {
       all: () => [
@@ -493,7 +499,7 @@ test('c-41 Native Agents isolates concurrent sessions, streams incremental delta
     await provider.chats.createChat('cb', 'sb', { workingDirectories: [makeUri(projB)] });
 
     // Reject image attachment on text-only model before spawning engine.
-    const tinyPng = Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex').toString('base64');
+    const tinyPng = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
     await provider.chats.changeModel('ca', { id: 'v::deepseek-v4.1-flash' }, 'sa');
     await assert.rejects(
       provider.chats.sendMessage(
@@ -505,6 +511,9 @@ test('c-41 Native Agents isolates concurrent sessions, streams incremental delta
 
     // Accept valid PNG on vision model and verify real-time chat/delta streaming.
     await provider.chats.changeModel('ca', { id: 'v::gpt-4o' }, 'sa');
+    await assert.rejects(provider.chats.sendMessage('ca','describe',[],[{type:'embeddedResource',contentType:'image/png',
+      data:Buffer.from('89504e470d0a1a0a0000000d49484452','hex').toString('base64')}],'broken',null,'local','sa'), /image/);
+    assert.equal(streamCall,0);
     await provider.chats.sendMessage(
       'ca', 'describe', [], [{ type: 'embeddedResource', contentType: 'image/png', data: tinyPng }], 't-vis', null, 'local', 'sa',
     );
@@ -584,5 +593,64 @@ test('c-41 runtime.cjs filters empty tool-only assistant history rows to match l
   } finally {
     await b.close();
     fs.rmSync(userData, { recursive: true, force: true, maxRetries: 4 });
+  }
+});
+
+test('c-42 paired Git probe: two real SDK processes, identical tool IDs, deny A and grant B, isolated context and usage', {timeout:45000}, async t=>{
+  const userDataPath=tempDir('pair42-');
+  const server=await startSseToolServer((n,body)=>{
+    const last=body.messages.at(-1);
+    if(last.role==='user')return sseToolCalls([{id:'same-id',name:'read_file',args:{path:'note.txt'}}]).concat(
+      [{id:'chatcmpl-t',object:'chat.completion.chunk',choices:[],usage:{prompt_tokens:101,completion_tokens:9,total_tokens:110}}]);
+    return sseText('finished',{prompt_tokens:101,completion_tokens:9,total_tokens:110});
+  });
+  const open=runtime.open;
+  const homes=new Set();
+  t.mock.method(runtime,'open',opts=>{
+    homes.add(opts.home);
+    return open({...opts,dir:runtimeDir,profile:{base:server.base}});
+  });
+  const p=createProvider({Emitter:makeEmitter(),observableValue:(_,v)=>({get:()=>v,set:x=>v=x}),
+    resolveAgentChatContext:c=>({owner:{get:()=>c}}),userDataPath,isFolderTrusted:()=>true});
+  const bridges=[],pending=[];
+  t.after(async()=>{
+    await p.shutdown();p.dispose();bridges.forEach(x=>x.dispose());await server.close();
+    fs.rmSync(userDataPath,{recursive:true,force:true,maxRetries:4});
+  });
+  p.onDidChatProgress(e=>{if(e.kind==='pending_confirmation')pending.push(e)});
+  for(const name of ['A','B']){
+    const root=path.join(userDataPath,name);
+    initGitProject(root,{'note.txt':'private-'+name});
+    const b=serveBridge({storageDir:userDataPath,profiles:{all:()=>[{id:'vilao-env',base:'https://offline.invalid/v1',models:['deepseek-v4.1-flash']}],credential:async()=>'local-pair-test'},
+      getWorkspaceInfo:r=>({active:r===root,trusted:true,dirtyFiles:[],exclude:[]})});
+    bridges.push(b);await b.ready;
+    await p.chats.createChat(name,'s'+name,{workingDirectories:[makeUri(root)]});
+  }
+  const send=(name,attachments=[])=>p.chats.sendMessage(name,name==='A'?'orchid42':'lemon93',[],attachments,'t'+name,null,'local','s'+name);
+  await assert.rejects(send('A',[{type:'simple',modelRepresentation:'password=FAKE_AUDIT_42'}]));
+  assert.equal(homes.size,0);assert.equal(server.getCount(),0);
+  const done=Promise.all([send('A'),send('B')]);
+  for(let i=0;i<400&&pending.length<2;i++)await new Promise(r=>setTimeout(r,50));
+  assert.equal(pending.length,2);assert.equal(homes.size,2);
+  const key=name=>pending.find(e=>e.chat===name).state.toolCallId;
+  assert.notEqual(key('A'),key('B'));
+  p.respondToPermissionRequest(key('A'),false);
+  p.respondToPermissionRequest(key('A'),true);
+  p.respondToPermissionRequest(key('B'),true);
+  await done;
+  assert.equal(server.getCount(),4);
+  for(const name of ['A','B']){
+    const turn=(await p.chats.getMessages(name,'s'+name))[0];
+    assert.equal(turn.state,name==='A'?'error':'complete');
+    assert.equal(turn.usage.inputTokens,202);assert.equal(turn.usage.outputTokens,18);
+    const marker=name==='A'?'orchid42':'lemon93';
+    const frames=server.requests.map(x=>JSON.stringify(x.messages)).filter(x=>x.includes(marker));
+    assert.equal(frames.length,2);
+    for(const frame of frames){
+      assert.equal(frame.split(marker).length,2);
+      assert(!frame.includes(name==='A'?'lemon93':'orchid42'));
+      assert(!frame.includes('private-A')&&!frame.includes('FAKE_AUDIT_42'));
+    }
+    assert.equal(frames[1].includes('private-B'),name==='B');
   }
 });

@@ -10,7 +10,7 @@ test('Native Jcode resolves custom provider credentials via local IPC bridge wit
   const fs = require('node:fs');
   const root = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'agents-bridge-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const { serveBridge, queryBridge, descriptorName } = require(path.join(ext, 'jcode/agents-bridge.cjs'));
+  const { serveBridge, queryBridge } = require(path.join(ext, 'jcode/agents-bridge.cjs'));
   const runtime = require(path.join(ext, 'jcode/runtime.cjs'));
   const { createProvider } = require(path.join(ext, 'jcode/agents-provider.cjs'));
   const secretKey = 'sk-bridge-secret-value-12345';
@@ -29,14 +29,14 @@ test('Native Jcode resolves custom provider credentials via local IPC bridge wit
   await bridge.ready;
 
   // Never persist credentials in descriptor metadata.
-  const rawDescriptor = fs.readFileSync(path.join(root, descriptorName), 'utf8');
+  const rawDescriptor = fs.readFileSync(bridge.file, 'utf8');
   assert.ok(!rawDescriptor.includes(secretKey));
 
   // Reject tampered tokens.
   const info = JSON.parse(rawDescriptor);
   const badPath = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'agents-bridge-bad-'));
   t.after(() => fs.rmSync(badPath, { recursive: true, force: true }));
-  fs.writeFileSync(path.join(badPath, descriptorName), JSON.stringify({ ...info, token: '0'.repeat(48) }));
+  fs.writeFileSync(path.join(badPath, path.basename(bridge.file)), JSON.stringify({ ...info, token: '0'.repeat(48) }));
   assert.equal(await queryBridge(badPath, 'resolve', { modelId: 'custom-1::my-coder-1' }), null);
 
   let observedModels;
@@ -68,7 +68,7 @@ test('Native Jcode resolves custom provider credentials via local IPC bridge wit
   assert.deepEqual(usedRoute, { base: 'https://gateway.example.test/v1', model: 'my-coder-1', key: secretKey });
   assert.equal(events[0].action.part.content, 'via-bridge');
   bridge.dispose();
-  assert.ok(!fs.existsSync(path.join(root, descriptorName)));
+  assert.ok(!fs.existsSync(bridge.file));
 });
 
 test('Native Jcode accepts plain text only and emits one completed turn in the owning chat', async t => {

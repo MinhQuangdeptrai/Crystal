@@ -83,12 +83,12 @@ async function switchMode(page, label) {
   await delay(500);
 }
 
-async function acceptTrustIfShown(page, folder) {
+async function waitForTrustDecision(page, folder) {
   const modal = page.locator('.monaco-dialog-box:visible').last();
   if (await modal.waitFor({ timeout: 4000 }).then(() => true, () => false)) {
     const text = await modal.innerText();
     if (text.includes('trust') && text.includes(path.basename(folder))) {
-      await modal.getByRole('button', { name: /Yes, I trust/i }).first().click();
+      await modal.waitFor({state:'hidden',timeout:120000});
       await delay(1500);
     }
   }
@@ -130,6 +130,7 @@ function countStray() {
 }
 
 async function main() {
+  assert.ok(process.argv.includes('--supervised-live'), 'Requires manual review and explicit live authorization');
   const watchdog = setTimeout(() => {
     console.error('Resume verify watchdog fired');
     process.exit(1);
@@ -148,7 +149,7 @@ async function main() {
     // ── Session 2: Restore Turn 1, Simultaneous Tab Lock, Live Turn 2 Recall, Native Agents ──
     const s2 = await launchApp(alpha);
     currentApp = s2.app;
-    await acceptTrustIfShown(s2.page, alpha);
+    await waitForTrustDecision(s2.page, alpha);
     await switchMode(s2.page, 'Classic Chat');
     const chat2 = await openJcodeChat(s2.page);
     const options = await chat2.locator('#history option').evaluateAll((els) => els.map((e) => e.value).filter(Boolean));
@@ -251,7 +252,7 @@ async function main() {
 
     const s3 = await launchApp(alpha);
     currentApp = s3.app;
-    await acceptTrustIfShown(s3.page, alpha);
+    await waitForTrustDecision(s3.page, alpha);
     await switchMode(s3.page, 'Classic Chat');
     const chat3 = await openJcodeChat(s3.page);
     await chat3.selectOption('#history', uid);
@@ -266,7 +267,7 @@ async function main() {
     // ── Session 4: Workspace Isolation (ProjectBeta) ──
     const s4 = await launchApp(beta);
     currentApp = s4.app;
-    await acceptTrustIfShown(s4.page, beta);
+    await waitForTrustDecision(s4.page, beta);
     await switchMode(s4.page, 'Classic Chat');
     const chat4 = await openJcodeChat(s4.page);
     const betaOptions = await chat4.locator('#history option').evaluateAll((els) => els.map((e) => e.value));

@@ -43,7 +43,7 @@ async function run() {
       const { app, page } = await launch('c-3', themeDirectory, ...(theme === 'Dark Modern' ? [project, file] : []));
       try {
         if (theme === 'Dark Modern') {
-          await page.getByRole('button', { name: /Yes, I trust the authors/ }).click({ timeout: 16000 });
+          await page.getByRole('button', { name: /Yes, I trust the authors/ }).waitFor({ state:'hidden',timeout:120000 });
         }
         await page.locator('.part.statusbar').getByText('Vibe Mode', { exact: true }).first().waitFor({ timeout: 16000 });
         await command(page, 'Crystal: Open Home');

@@ -8,9 +8,10 @@ const path = require('node:path');
 const { _electron } = require('./playwright-support.cjs');
 const { lab } = require('./m7-desktop.cjs');
 
-const stage = process.argv[2] || 'c-41';
+const stage = process.argv[2];
+assert.equal(stage,'c-42','Never replay an older acceptance profile');
 const exe = path.join(lab, 'package-' + stage, 'Crystal.exe');
-const store = path.resolve('.crystal-local/gui-verify-c41');
+const store = path.resolve('.crystal-local/gui-verify-'+stage.replace('-',''));
 const profileDir = path.join(store, 'profile-' + stage);
 const alpha = path.join(profileDir, 'ProjectNativeAlpha');
 const beta = path.join(profileDir, 'ProjectNativeBeta');
@@ -69,12 +70,12 @@ async function launchApp(folder, customDataDir = dataDir) {
   return { app, page };
 }
 
-async function acceptTrustIfShown(page, folder) {
+async function waitForTrustDecision(page, folder) {
   const modal = page.locator('.monaco-dialog-box:visible').last();
   if (await modal.waitFor({ timeout: 4000 }).then(() => true, () => false)) {
     const text = await modal.innerText();
     if (text.includes('trust') && text.includes(path.basename(folder))) {
-      await modal.getByRole('button', { name: /Yes, I trust/i }).first().click();
+      await modal.waitFor({state:'hidden',timeout:120000});
       await delay(1500);
     }
   }
@@ -115,6 +116,7 @@ function countStrayProcesses() {
 }
 
 async function main() {
+  assert.ok(process.argv.includes('--supervised-live'), 'Requires manual review and explicit live authorization');
   assert.ok(process.env.VILAO_API_KEY, 'VILAO_API_KEY must be set');
   assert.ok(fs.existsSync(path.join(store, 'turn1.submitted')), 'Turn 1 must already exist');
 
@@ -139,9 +141,12 @@ async function main() {
   const rawSession = fs.readFileSync(path.join(sessionsDir, sessionFiles[0]), 'utf8');
   assert.ok(!rawSession.includes(process.env.VILAO_API_KEY), 'Secret leak in persisted session');
   const persisted = JSON.parse(rawSession);
+  const nonce = persisted.turns[0].message.text.match(/([a-f0-9]{24})$/)?.[1];
+  assert.ok(nonce && !JSON.stringify(persisted.turns[0].responseParts).includes(nonce));
+  assert.equal(persisted.turns[0].state,'complete');
 
   const watchdog = setTimeout(() => {
-    console.error('c-41 resume GUI watchdog fired after 200s');
+    console.error('c-42 resume GUI watchdog fired after 200s');
     process.exit(1);
   }, 200000);
   watchdog.unref();
@@ -161,11 +166,8 @@ async function main() {
       .map((p) => ({ id: p.toolCall.toolCallId, name: p.toolCall.toolName, ok: p.toolCall.success, confirmed: p.toolCall.confirmed })),
     brainMcpEvents: jcodeBrain.length,
     checks: {
-      nativeAgentsLaunch: 'PASS',
-      liveCodingLoopAndEdit: 'PASS',
-      brainMcpEvents: 'PASS',
-      sessionPersistenceNoLeaks: 'PASS',
-      tokenUsageAccounting: persisted.turns?.[0]?.usage?.inputTokens > 0 ? 'PASS' : 'FAIL',
+      priorRun: 'NOT VERIFIED',
+      tokenUsageAccounting: 'NOT VERIFIED',
     },
     hardware: 'NOT VERIFIED — no physical Arduino USB board attached',
     vision: 'NOT VERIFIED — deepseek-v4.1-flash is text-only (offline unit test covers vision validation)',
@@ -175,7 +177,7 @@ async function main() {
     // ── Relaunch Alpha, Restore Persisted Native Agents Session, Verify Native Monaco Diff ──
     const s1 = await launchApp(alpha);
     appAlpha = s1.app;
-    await acceptTrustIfShown(s1.page, alpha);
+    await waitForTrustDecision(s1.page, alpha);
     const ag = await openNativeAgents(s1.app, s1.page, 'ProjectNativeAlpha');
     await delay(2500);
 
@@ -195,7 +197,7 @@ async function main() {
     const editor2 = ag.locator('.interactive-input-part .monaco-editor:visible').first();
     await editor2.locator('.view-lines').first().click({ timeout: 8000 });
     await delay(200);
-    const prompt2 = 'What function name did you edit in pricing.py? Reply with only the function name, no tools.';
+    const prompt2 = 'What function name did you edit in pricing.py? Reply with the function name followed by the recall word from my first message. No tools.';
     await ag.keyboard.insertText(prompt2);
     await ag.waitForFunction(
       () => {
@@ -215,22 +217,27 @@ async function main() {
     await send2.click();
     log('turn2_submitted');
     await ag.waitForFunction(
-      () => {
+      (word) => {
         const responses = document.querySelectorAll('.interactive-response');
         if (responses.length < 2) return false;
         const last = responses[responses.length - 1].innerText || '';
-        return /apply_tier_discount|sendFailed|Jcode request failed/.test(last);
+        return (last.includes('apply_tier_discount') && last.includes(word)) || /sendFailed|Jcode request failed/.test(last);
       },
-      null,
+      nonce,
       { timeout: 90000 },
     );
     await delay(1000);
     const reply2 = (await ag.locator('.interactive-response').last().innerText()).trim();
     assert.ok(!/sendFailed|Jcode request failed/.test(reply2), 'Turn 2 failed: ' + reply2);
-    assert.ok(reply2.includes('apply_tier_discount'), 'Turn 2 recall mismatch: ' + reply2);
+    assert.ok(reply2.includes('apply_tier_discount') && reply2.includes(nonce), 'Turn 2 recall mismatch');
+    await delay(1500);
     summary.turn2DurationMs = Date.now() - t2;
-    summary.turn2Reply = reply2.slice(0, 120);
+    summary.turn2ReplyHash = hash(reply2);
     const updatedSession = JSON.parse(fs.readFileSync(path.join(sessionsDir, sessionFiles[0]), 'utf8'));
+    assert.equal(updatedSession.uid,persisted.uid);
+    assert.equal(updatedSession.turns[1]?.state,'complete');
+    assert(!updatedSession.turns[1].responseParts.some(r=>r.toolCall));
+    assert(updatedSession.turns[1].responseParts.some(r=>r.content?.includes(nonce)));
     summary.turn2Usage = updatedSession.turns?.[1]?.usage;
     summary.checks.liveTurn2Recall = 'PASS';
     log('turn2_done', { ms: summary.turn2DurationMs, matched: true, hasUsage: !!summary.turn2Usage });
@@ -254,7 +261,7 @@ async function main() {
       diffVerified = await ag
         .evaluate(() =>
           Array.from(document.querySelectorAll('.monaco-diff-editor')).some(
-            (n) => n.clientWidth > 0 && n.textContent.includes('0.85'),
+            (n) => n.clientWidth > 0 && n.textContent.replace(/\s/g,'').includes('returnamount-15') && n.textContent.replace(/\s/g,'').includes('returnround(amount*0.85,2)'),
           ),
         )
         .catch(() => false);
@@ -277,7 +284,7 @@ async function main() {
           diffVerified = await ag
             .evaluate(() =>
               Array.from(document.querySelectorAll('.monaco-diff-editor')).some(
-                (n) => n.clientWidth > 0 && n.textContent.includes('0.85'),
+                (n) => n.clientWidth > 0 && n.textContent.replace(/\s/g,'').includes('returnamount-15') && n.textContent.replace(/\s/g,'').includes('returnround(amount*0.85,2)'),
               ),
             )
             .catch(() => false);
@@ -307,15 +314,15 @@ async function main() {
     fs.copyFileSync(path.join(dataDir, 'User', 'settings.json'), path.join(betaData, 'User', 'settings.json'));
     const sb = await launchApp(beta, betaData);
     appBeta = sb.app;
-    await acceptTrustIfShown(sb.page, beta);
+    await waitForTrustDecision(sb.page, beta);
     const agBeta = await openNativeAgents(sb.app, sb.page, 'ProjectNativeBeta');
     await delay(1500);
     const betaBody = await agBeta.locator('body').innerText();
     assert.ok(!betaBody.includes('apply_tier_discount'), 'ProjectNativeBeta leaked ProjectNativeAlpha session');
     assert.equal(fs.readFileSync(path.join(beta, 'sensor.py'), 'utf8'), 'def read_sensor():\n    return 42\n');
     assert.match(fs.readFileSync(path.join(alpha, 'pricing.py'), 'utf8'), /0\.85/);
-    summary.checks.concurrentWorkspaceIsolation = 'PASS';
-    log('workspace_isolation', { status: 'PASS' });
+    summary.checks.concurrentWorkspaceIsolation = 'NOT VERIFIED';
+    log('second_window_opened');
     await appBeta.close();
     appBeta = undefined;
 
@@ -325,7 +332,7 @@ async function main() {
     const stray = countStrayProcesses();
     summary.strayProcessesAfterExit = stray;
     assert.equal(stray, 0, 'Stray processes remained: ' + stray);
-    summary.overall = 'PASS';
+    summary.overall = 'PARTIAL';
     fs.writeFileSync(reportFile, JSON.stringify(summary, null, 2) + '\n');
     console.log(JSON.stringify(summary, null, 2));
   } finally {
@@ -336,6 +343,6 @@ async function main() {
 }
 
 main().catch((e) => {
-  console.error('C41_NATIVE_RESUME_FAIL:', e.message);
+  console.error('C42_NATIVE_RESUME_FAIL:', e.message);
   process.exitCode = 1;
 });
