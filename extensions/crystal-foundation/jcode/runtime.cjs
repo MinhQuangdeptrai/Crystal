@@ -129,6 +129,45 @@ async function open(options) {
     return connect(options);
   }
 }
+// A Windows job may exit between Jcode's rename to .bak and its snapshot
+// replacement. Restore only a missing main file. The pinned runtime owns journal loading.
+function recoverSnapshot(home, id, model) {
+  if (!id || !/^session_[\w-]{1,160}$/.test(id)) return false;
+  const dir = path.join(home, 'sessions');
+  const target = path.join(dir, id + '.json'),
+    backup = path.join(dir, id + '.bak');
+  if (fs.existsSync(target) || !fs.existsSync(backup)) return false;
+  const journal = path.join(dir, id + '.journal.jsonl');
+  for (const f of [backup, journal]) {
+    const stat = fs.lstatSync(f);
+    if (
+      !stat.isFile() ||
+      stat.nlink !== 1 ||
+      !stat.size ||
+      stat.size > 32 * 1024 * 1024 ||
+      fs.realpathSync.native(f) !== f
+    )
+      throw Error('Recovery conflict');
+  }
+  const bytes = fs.readFileSync(backup);
+  const info = JSON.parse(bytes.toString('utf8'));
+  if (
+    info.id !== id ||
+    info.model !== model ||
+    info.provider_key !== 'openai-compatible' ||
+    info.working_dir !== path.join(home, 'work') ||
+    !Array.isArray(info.messages)
+  )
+    throw Error('Recovery conflict');
+  const staged = path.join(dir, randomUUID() + '.recover');
+  fs.writeFileSync(staged, bytes, { flag: 'wx', mode: 0o600 });
+  try {
+    fs.linkSync(staged, target);
+  } finally {
+    fs.unlinkSync(staged);
+  }
+  return true;
+}
 async function connect({
   dir = path.join(__dirname, 'runtime'),
   home,
@@ -199,6 +238,7 @@ async function connect({
   }
   try {
     if (!valid()) throw Error();
+    recoverSnapshot(home, id, model);
     fs.mkdirSync(run);
     fs.mkdirSync(cwd, { recursive: true });
     fs.writeFileSync(path.join(home, 'mcp.json'), '{"mcpServers":{}}');
@@ -372,4 +412,4 @@ async function connect({
     throw e;
   }
 }
-module.exports = { cooldown, stateDirectory, open, verify, environment, failure };
+module.exports = { recoverSnapshot, cooldown, stateDirectory, open, verify, environment, failure };

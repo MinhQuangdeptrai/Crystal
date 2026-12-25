@@ -288,3 +288,32 @@ test('M11 inert Markdown, code tokens, estimate, revision controls and draft-onl
   await p.getByText('Diff', { exact: true }).click();
   assert.deepEqual(await p.evaluate(() => window.sent.map((r) => r.action)), ['ready', 'diff']);
 });
+test('M11 interrupted snapshot replacement restores only matching, missing session files and preserves journals', (t) => {
+  const { storage } = fixture(t);
+  const dir = path.join(storage, 'sessions');
+  fs.mkdirSync(dir);
+  const id = 'session_recovery_1',
+    model = 'test-model';
+  const dest = path.join(dir, id + '.json'),
+    backup = path.join(dir, id + '.bak'),
+    journal = path.join(dir, id + '.journal.jsonl');
+  const data = JSON.stringify({
+    id,
+    model,
+    provider_key: 'openai-compatible',
+    working_dir: path.join(storage, 'work'),
+    messages: [],
+  });
+  fs.writeFileSync(backup, data);
+  fs.writeFileSync(journal, '{}\n');
+  assert.throws(() => rt.recoverSnapshot(storage, id, 'different'));
+  assert(!fs.existsSync(dest));
+  assert(!rt.recoverSnapshot(storage, '../' + id, model));
+  assert(rt.recoverSnapshot(storage, id, model));
+  assert.equal(fs.readFileSync(dest, 'utf8'), data);
+  assert.equal(fs.readFileSync(backup, 'utf8'), data);
+  assert.equal(fs.readFileSync(journal, 'utf8'), '{}\n');
+  fs.writeFileSync(dest, 'newer');
+  assert(!rt.recoverSnapshot(storage, id, model));
+  assert.equal(fs.readFileSync(dest, 'utf8'), 'newer');
+});
