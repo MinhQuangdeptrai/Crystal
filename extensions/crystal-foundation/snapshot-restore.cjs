@@ -3,10 +3,29 @@ const path = require('node:path');
 const fs = require('node:fs');
 const { randomUUID } = require('node:crypto');
 const scope = require('./brain/scope.cjs');
-const { content, absent } = require('./snapshot-store.cjs');
+const { content, absent, directory } = require('./snapshot-store.cjs');
 
 // Only restore the exact postimage. Never traverse a link or replace a dirty buffer.
 function restore(root, rows, dirty, exclude = []) {
+  if (rows.length === 1 && [rows[0].old, rows[0].current].includes(directory)) {
+    const { file, old, current } = rows[0],
+      full = path.join(root, file);
+    if (
+      !scope.allowed(file, exclude) ||
+      dirty(full) ||
+      scope.canonical(path.dirname(full)) !== path.dirname(full)
+    )
+      throw Error('Conflict');
+    if (old === directory && current === null && absent(root, file)) return fs.mkdirSync(full);
+    if (
+      current === directory &&
+      old === null &&
+      fs.lstatSync(full).isDirectory() &&
+      scope.canonical(full) === full
+    )
+      return fs.rmdirSync(full);
+    throw Error('Conflict');
+  }
   const paths = new Set();
   const plan = rows.map(({ file, old, current }) => {
     if (!scope.allowed(file, exclude) || paths.has(file.toLowerCase())) throw Error('Invalid path');

@@ -5,10 +5,12 @@ const { randomUUID } = require('node:crypto');
 const { isMainThread, parentPort, workerData } = require('node:worker_threads');
 const scope = require('./brain/scope.cjs');
 const MiB = 1024 * 1024;
+const directory = '\ufffdDirectory';
+const limit = 4 * MiB;
 function content(root, file, patterns) {
-  const info = scope.safeFile(root, file, patterns);
+  const info = scope.safeFile(root, file, patterns, limit);
   if (!info) return;
-  const text = scope.read(root, file, info, patterns);
+  const text = scope.read(root, file, info, patterns, limit);
   if (/[\0\ufffd]/.test(text) || scope.secret.test(text)) return;
   return { text, stamp: info.stamp };
 }
@@ -42,6 +44,57 @@ class History {
     );
     this.id = id;
   }
+  // Managed mutations and their M9 preimages share the worker queue with watcher scans.
+  apply({ key, rows, dirty }) {
+    const { root, id, exclude, db } = this;
+    if (!this.started || key !== id.key || !scope.sameScope(root, id)) throw Error('Stale project');
+    const { restore } = require('./snapshot-restore.cjs');
+    const inverse = rows.map(({ file, old, current }) => ({ file, old: current, current: old }));
+    const batch = randomUUID(),
+      at = Date.now();
+    let applied = false;
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      for (const r of rows) {
+        if (
+          !scope.allowed(r.file, exclude) ||
+          scope.ignoredPath(root, id, r.file + (r.current === directory ? '/' : ''), this.storage)
+        )
+          throw Error('Excluded');
+        db.prepare('INSERT INTO changes VALUES(?,?,?,?,?,?)').run(
+          batch,
+          at,
+          r.file,
+          r.old,
+          r.current,
+          Buffer.byteLength(r.old || '') + Buffer.byteLength(r.current || ''),
+        );
+      }
+      restore(root, inverse, (file) => dirty.includes(file.toLowerCase()), exclude);
+      applied = true;
+      for (const r of rows) {
+        if (r.current === null || r.current === directory)
+          db.prepare('DELETE FROM baseline WHERE file=?').run(r.file);
+        else {
+          const item = content(root, r.file, exclude);
+          if (item?.text !== r.current) throw Error('Concurrent edit');
+          db.prepare('INSERT OR REPLACE INTO baseline VALUES(?,?,?,?)').run(
+            r.file,
+            item.stamp,
+            item.text,
+            Buffer.byteLength(item.text),
+          );
+        }
+      }
+      if (!scope.sameScope(root, id)) throw Error('Project changed');
+      db.exec('COMMIT');
+      return batch;
+    } catch (e) {
+      db.exec('ROLLBACK');
+      if (applied) restore(root, rows, () => false, exclude);
+      throw e;
+    }
+  }
   scan(created = []) {
     this.open();
     const { root, id, db, exclude } = this;
@@ -72,7 +125,10 @@ class History {
       for (const file of inventory) {
         const entry = previous.get(file);
         previous.delete(file);
-        const info = scope.safeFile(root, file, exclude);
+        // Keep the passive watcher at 512 KiB. Only explicitly managed files opt in to the larger bound.
+        let info = scope.safeFile(root, file, exclude);
+        if (!info && (entry?.size > MiB/2 || db.prepare('SELECT 1 FROM changes WHERE file=? AND size>? LIMIT 1').get(file,MiB/2)))
+          info = scope.safeFile(root, file, exclude, limit);
         // Git still lists tracked files deleted from the working tree.
         if (!info && absent(root, file)) {
           if (entry) capture(file, before.get(file).body, null);
@@ -103,7 +159,13 @@ class History {
         remove.run(file);
       }
       for (const { file } of db.prepare('SELECT DISTINCT file FROM changes').all()) {
-        if (!scope.allowed(file, exclude) || (!inventory.has(file) && !absent(root, file))) purge.run(file);
+        if (
+          !scope.allowed(file, exclude) ||
+          (!inventory.has(file) &&
+            !absent(root, file) &&
+            !db.prepare('SELECT 1 FROM changes WHERE file=? AND current=?').get(file, directory))
+        )
+          purge.run(file);
       }
       const batches = db
         .prepare(
@@ -151,6 +213,7 @@ if (!isMainThread && workerData?.snapshots) {
   const history = new History(workerData);
   parentPort.on('message', ({ id, query, created }) => {
     try {
+      if (query?.apply) return parentPort.postMessage({ id, result: history.apply(query.apply) });
       if (query?.counts) {
         const result = require('./snapshot-lines.cjs').totals(history.get(query));
         return parentPort.postMessage({ id, result });
@@ -162,4 +225,4 @@ if (!isMainThread && workerData?.snapshots) {
     }
   });
 }
-module.exports = { History, content, absent };
+module.exports = { History, content, absent, directory, limit };

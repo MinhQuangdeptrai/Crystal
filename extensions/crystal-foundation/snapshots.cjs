@@ -24,13 +24,21 @@ function install(context) {
     if (latest && latest.batch === batch && latest.key === data?.key) return;
     latest = undefined;
     if (batch) {
-      const rows = data.rows.filter(r => r.batch === batch);
-      const item = latest = { batch, key: data.key, count: rows.length, file: rows.length === 1 ? rows[0].file : undefined };
-      current.call({ key: data.key, batch, counts: true }).then(counts => {
-        if (latest !== item) return;
-        item.counts = counts;
-        latestChanged.fire();
-      }).catch(() => {});
+      const rows = data.rows.filter((r) => r.batch === batch);
+      const item = (latest = {
+        batch,
+        key: data.key,
+        count: rows.length,
+        file: rows.length === 1 ? rows[0].file : undefined,
+      });
+      current
+        .call({ key: data.key, batch, counts: true })
+        .then((counts) => {
+          if (latest !== item) return;
+          item.counts = counts;
+          latestChanged.fire();
+        })
+        .catch(() => {});
     }
     latestChanged.fire();
   };
@@ -262,7 +270,9 @@ function install(context) {
         const q = JSON.parse(uri.query);
         if (!valid(q) || !q.file || !['old', 'current'].includes(q.which)) throw Error('Expired snapshot');
         const [row] = await current.call(q);
-        return row[q.which] ?? '';
+        return row[q.which] === require('./snapshot-store.cjs').directory
+          ? 'Directory · ' + q.file
+          : (row[q.which] ?? '');
       },
     }),
     commands.registerCommand('crystal.snapshots.diff', diff),
@@ -284,11 +294,37 @@ function install(context) {
     const data = await current.scan(true);
     if (!data || data.skipped) w.setStatusBarMessage('Snapshot coverage incomplete · see Snapshots', 8000);
   };
+  checkpoint.commit = async (rows, live) => {
+    const client = current;
+    if (!client || restoring) throw Error('Snapshots unavailable');
+    const baseline = await client.scan(true);
+    if (!baseline || !live() || client !== current || restoring) throw Error('Stale snapshot');
+    const dirty = ws.textDocuments
+      .filter((d) => d.isDirty && d.uri.scheme === 'file')
+      .map((d) => d.uri.fsPath.toLowerCase());
+    const batch = await client.call({ apply: { key: baseline.key, rows, dirty } });
+    await client.scan(true);
+    return batch;
+  };
+  checkpoint.review = async (batch, file, action) => {
+    if (!summary) return;
+    const rows = summary.rows.filter((r) => r.batch === batch);
+    if (!rows.some((r) => r.file === file)) return w.showWarningMessage('Snapshot expired or unavailable.');
+    if (action === 'diff') return diff({ key: summary.key, batch, file });
+    if (
+      (await w.showWarningMessage(
+        'Restore this change?',
+        { modal: true, detail: rows.map((r) => r.file).join('\n') },
+        'Restore',
+      )) === 'Restore'
+    )
+      return rollback(entry(batch, rows, rows.length === 1));
+  };
   checkpoint.onChange = latestChanged.event;
   checkpoint.latest = () => latest;
   checkpoint.act = async (batch, action) => {
     if (!latest || batch !== latest.batch || !valid(latest)) return;
-    const rows = summary.rows.filter(r => r.batch === batch);
+    const rows = summary.rows.filter((r) => r.batch === batch);
     const row = entry(batch, rows, rows.length === 1);
     if (action === 'rollback') return rollback(row);
     if (rows.length === 1) return diff(row.query);

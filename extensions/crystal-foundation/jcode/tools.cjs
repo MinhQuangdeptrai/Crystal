@@ -6,10 +6,8 @@ const scope = require('../brain/scope.cjs');
 const mcp = require('../brain/mcp.cjs');
 const firmware = require('../embedded-tools.cjs');
 const browser = require('../browser-tools.cjs');
-const { content } = require('../snapshot-store.cjs');
-const { restore } = require('../snapshot-restore.cjs');
-
-function hostTools({ root, storage, valid, approve, dirty, exclude, checkpoint, brain, embedded, web, key }) {
+function hostTools(options) {
+  const { root, valid, approve, checkpoint, brain, embedded, web, key, notify = () => {} } = options;
   const tools = [];
   function register(name, description, parameters, invoke) {
     tools.push({
@@ -41,42 +39,7 @@ function hostTools({ root, storage, valid, approve, dirty, exclude, checkpoint, 
       ),
     };
   }
-  const files = () => scope.inventory(root, scope.identity(root), exclude(), storage);
-  register('workspace_files', 'List project source files by relative path.', fields({}), async (_, live) => {
-    if (!(await approve('Share project file names', root)) || !live()) throw Error();
-    return [...files()].slice(0, 500);
-  });
-  register(
-    'read_file',
-    'Read a saved project text file by relative path with forward slashes.',
-    fields({ path: 500 }),
-    async ({ path: file }, live) => {
-      if (
-        !files().has(file) ||
-        dirty(path.join(root, file)) ||
-        !(await approve('Read file', file)) ||
-        !live()
-      )
-        throw Error();
-      return content(root, file, exclude())?.text;
-    },
-  );
-  register(
-    'write_file',
-    'Replace the full text of an existing source file after approval. Read it first.',
-    fields({ path: 500, text: 16000 }),
-    async ({ path: file, text }, live) => {
-      const current = content(root, file, exclude())?.text;
-      if (!files().has(file) || current === undefined || /[\0\ufffd]/.test(text) || text === current)
-        throw Error();
-      if (!(await approve('Replace file', file + '\n\n' + text)) || !live()) throw Error();
-      await checkpoint();
-      if (!live() || !files().has(file)) throw Error();
-      restore(root, [{ file, old: text, current }], dirty, exclude());
-      await checkpoint();
-      return 'Saved ' + file;
-    },
-  );
+  require('./files.cjs').registerFiles(register, options);
   register(
     'powershell',
     'Run a single approved PowerShell command in the workspace. Never open a browser or request credentials.',

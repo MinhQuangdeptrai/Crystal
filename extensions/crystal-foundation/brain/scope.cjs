@@ -89,19 +89,19 @@ function allowed(p, patterns = []) {
     );
   });
 }
-function safeFile(root, p, patterns) {
+function safeFile(root, p, patterns, maxFile = MAX_FILE) {
   if (!allowed(p, patterns)) return;
   const full = path.join(root, p);
   try {
     const st = fs.lstatSync(full, { bigint: true });
-    if (!st.isFile() || st.nlink !== 1n || st.size > MAX_FILE || canonical(full) !== full) return;
+    if (!st.isFile() || st.nlink !== 1n || st.size > maxFile || canonical(full) !== full) return;
     return { full, stamp: [st.ino, st.size, st.mtimeNs, st.ctimeNs].join(':') };
   } catch (e) {
     if (['ENOENT', 'ENOTDIR', 'ELOOP'].includes(e.code)) return;
     throw e;
   }
 }
-function read(root, p, info, patterns) {
+function read(root, p, info, patterns, maxFile = MAX_FILE) {
   const fd = fs.openSync(info.full, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
   try {
     const st = fs.fstatSync(fd, { bigint: true });
@@ -109,16 +109,42 @@ function read(root, p, info, patterns) {
       !st.isFile() ||
       st.nlink !== 1n ||
       [st.ino, st.size, st.mtimeNs, st.ctimeNs].join(':') !== info.stamp ||
-      safeFile(root, p, patterns)?.stamp !== info.stamp
+      safeFile(root, p, patterns, maxFile)?.stamp !== info.stamp
     )
       throw Error('File changed during scan');
     const buf = Buffer.alloc(Number(st.size));
-    if (fs.readSync(fd, buf) !== buf.length || safeFile(root, p, patterns)?.stamp !== info.stamp)
+    if (fs.readSync(fd, buf) !== buf.length || safeFile(root, p, patterns, maxFile)?.stamp !== info.stamp)
       throw Error('Unstable file');
     return buf.toString('utf8');
   } finally {
     fs.closeSync(fd);
   }
+}
+function ignoredPath(root, id, file, storage) {
+  const opts = id.repo ? [] : ['--git-dir=' + path.join(storage, 'ignore.git'), '--work-tree=' + root];
+  const result = spawnSync(
+    'git',
+    [
+      '--no-optional-locks',
+      '-c',
+      'core.fsmonitor=false',
+      '-C',
+      root,
+      ...opts,
+      'check-ignore',
+      '--no-index',
+      '-q',
+      '--',
+      file,
+    ],
+    { windowsHide: true, timeout: 5000 },
+  );
+  return result.status !== 1;
+}
+function sourcePath(file) {
+  return /\.(?:[cm]?[jt]sx?|py|gd|tscn|godot|lua[u]?|mdx?|rst|jsonc?|ya?ml|toml|ps1|css|html|go|rs|java|cs|ino|pde|c|cc|cpp|cxx|h|hpp|hh|hxx|sh|sql|txt)$|(^|\/)(Dockerfile|Makefile|README|LICENSE|platformio\.ini|library\.properties)$/i.test(
+    file,
+  );
 }
 function inventory(root, id, patterns, storage) {
   // Even a plain folder uses Git's ignore engine, with a private empty gitdir.
@@ -135,19 +161,14 @@ function inventory(root, id, patterns, storage) {
   const ignored = new Set(id.repo ? list('-ci') : []);
   const files = new Set();
   for (const p of list('-co')) {
-    if (
-      !ignored.has(p) &&
-      allowed(p, patterns) &&
-      /\.(?:[cm]?[jt]sx?|py|gd|tscn|godot|lua[u]?|mdx?|rst|jsonc?|ya?ml|toml|ps1|css|html|go|rs|java|cs|ino|pde|c|cc|cpp|cxx|h|hpp|hh|hxx|sh|sql|txt)$|(^|\/)(Dockerfile|Makefile|platformio\.ini|library\.properties)$/i.test(
-        p,
-      )
-    )
-      files.add(p);
+    if (!ignored.has(p) && allowed(p, patterns) && sourcePath(p)) files.add(p);
     if (files.size > MAX_FILES) throw Error('Too many files. Configure exclusions.');
   }
   return files;
 }
 module.exports = {
+  sourcePath,
+  ignoredPath,
   sameScope,
   hash,
   canonical,

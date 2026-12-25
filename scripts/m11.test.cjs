@@ -1,0 +1,128 @@
+'use strict';
+const test = require('node:test'),
+  assert = require('node:assert/strict');
+const fs = require('node:fs'),
+  path = require('node:path'),
+  os = require('node:os'),
+  cp = require('node:child_process');
+const ext = process.env.CRYSTAL_TEST_EXTENSION || path.resolve('extensions/crystal-foundation');
+const { History } = require(path.join(ext, 'snapshot-store.cjs'));
+const { restore } = require(path.join(ext, 'snapshot-restore.cjs'));
+const { hostTools } = require(path.join(ext, 'jcode/tools.cjs'));
+function fixture(t) {
+  const storage = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'crystal-m11-')));
+  const root = path.join(storage, 'source');
+  fs.mkdirSync(root);
+  const file = (n) => path.join(root, n);
+  cp.execFileSync('git', ['init', '--quiet', '--template='], { cwd: root });
+  fs.writeFileSync(file('.gitignore'), 'ignored.py\nhidden/\n');
+  const h = new History({ root, storage, exclude: ['excluded'] });
+  t.after(() => {
+    h.close();
+    fs.rmSync(storage, { recursive: true, force: true, maxRetries: 6 });
+  });
+  const changes = [];
+  const checkpoint = async () => h.scan();
+  checkpoint.commit = async (rows, live) => {
+    const { key } = h.scan();
+    assert(live());
+    const batch = h.apply({ key, rows, dirty: [] });
+    h.scan();
+    return batch;
+  };
+  const state = { allow: true, dirty: false, valid: true };
+  const tools = hostTools({
+    root,
+    storage,
+    valid: () => state.valid,
+    dirty: () => state.dirty,
+    exclude: () => h.exclude,
+    approve: async (action) => {
+      state.last = action;
+      state.race?.();
+      return state.allow;
+    },
+    checkpoint,
+    key: 'test-credential',
+    changed: (r) => changes.push(r),
+  });
+  const call = (n, args, signal = new AbortController().signal) =>
+    tools.find((x) => x.name === n).execute(args, { signal });
+  const ok = async (...args) => {
+    const result = await call(...args);
+    assert.equal(result.error, undefined, args[0] + ' ' + result.error);
+    return result;
+  };
+  const undo = () => {
+    const { batch } = changes.at(-1);
+    restore(root, h.get({ key: h.id.key, batch }), () => false, h.exclude);
+    while (changes.at(-1)?.batch === batch) changes.pop();
+    h.scan();
+  };
+  return { file, storage, changes, call, ok, state, undo };
+}
+test('M11 guarded project lifecycle, search, large exact edits and M9 rollback of every mutation', async (t) => {
+  const { file, ok, undo, changes, call } = fixture(t);
+  await ok('create_directory', { path: 'app' });
+  const p = { path: 'app/core.py' };
+  await ok('create_file', { ...p, text: 'initial' });
+  await ok('write_file', { ...p, text: 'x'.repeat(17000) + '\nold\nline' });
+  assert.deepEqual(JSON.parse(await ok('workspace_files', { query: 'CORE' })).files, [p.path]);
+  assert.equal(JSON.parse(await ok('search_files', { query: 'old' })).matches[0].line, 2);
+  await ok('move_file', { ...p, destination: 'stock.py' });
+  assert.equal(changes.at(-1).batch, changes.at(-2).batch);
+  await ok('delete_file', { path: 'stock.py' });
+  assert(!fs.existsSync(file('stock.py')));
+  undo();
+  assert(fs.existsSync(file('stock.py')));
+  undo();
+  assert(!fs.existsSync(file('stock.py')));
+  undo();
+  assert.equal(fs.readFileSync(file(p.path), 'utf8'), 'initial');
+  undo();
+  undo();
+  assert(!fs.existsSync(file('app')));
+  const original = 'y'.repeat(1000000) + '\nold\nline';
+  fs.writeFileSync(file('large.txt'), original);
+  assert.equal(
+    JSON.parse(await ok('read_file', { path: 'large.txt', offset: 1000001, length: 3 })).text,
+    'old',
+  );
+  assert((await call('edit_file', { path: 'large.txt', edits: [{ oldText: 'y', newText: 'z' }] })).error);
+  await ok('edit_file', { path: 'large.txt', edits: [{ oldText: 'old\nline', newText: 'new\nlines' }] });
+  assert(fs.readFileSync(file('large.txt'), 'utf8').endsWith('new\nlines'));
+  undo();
+  assert.equal(fs.readFileSync(file('large.txt'), 'utf8'), original);
+});
+test('M11 D rejects traversal, junctions, protected contents, ignored paths, dirty editors, denied deletion and stale writes', async (t) => {
+  const { file, storage, call, state, changes } = fixture(t);
+  fs.symlinkSync(storage, file('link'), 'junction');
+  for (const name of [
+    '../outside.py',
+    'link/out.py',
+    'hidden/x.py',
+    'ignored.py',
+    'secret.py',
+    'excluded/a.py',
+    '.git/config.py',
+    'nul.py',
+    'x.py:stream',
+  ])
+    assert((await call('create_file', { path: name, text: 'test' })).error, name);
+  fs.writeFileSync(file('main.py'), 'api_key = "fixture_only"');
+  assert((await call('read_file', { path: 'main.py' })).error);
+  fs.writeFileSync(file('main.py'), 'first');
+  state.dirty = true;
+  const a = { path: 'main.py', text: 'second' };
+  assert((await call('write_file', a)).error);
+  state.dirty = false;
+  state.allow = false;
+  assert((await call('delete_file', { path: a.path })).error);
+  assert.equal(state.last, 'Delete file');
+  assert.equal(fs.readFileSync(file(a.path), 'utf8'), 'first');
+  state.allow = true;
+  state.race = () => fs.writeFileSync(file('main.py'), 'external');
+  assert((await call('write_file', a)).error);
+  assert.equal(fs.readFileSync(file(a.path), 'utf8'), 'external');
+  assert.equal(changes.length, 0);
+});
