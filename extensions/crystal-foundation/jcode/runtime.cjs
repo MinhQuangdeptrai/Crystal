@@ -5,6 +5,7 @@ const { pathToFileURL } = require('node:url');
 const { createHash, randomUUID } = require('node:crypto');
 const { spawn } = require('node:child_process');
 const { setTimeout: wait } = require('node:timers/promises');
+const { Turn } = require('./turn.cjs');
 const { owned } = require('./job.cjs');
 const pin = require('./pin.json');
 
@@ -290,7 +291,22 @@ async function connect({
       await client.close();
       throw Error();
     }
-    const policy = { enabled: [], custom: tools };
+    let turn;
+    const policy = {
+      enabled: [],
+      custom: tools.map((tool) => ({
+        ...tool,
+        async execute(input, ctx) {
+          const current = turn;
+          if (!current || !active || closed || cancelled || !valid())
+            return { output: '', error: 'Inactive turn.' };
+          const call = current.begin(tool.name, input);
+          const result = await tool.execute(input, ctx);
+          current.finish(call, result);
+          return result;
+        },
+      })),
+    };
     if (id) {
       const prior = await client.attachSession(id);
       if (prior.session_id !== id || prior.working_dir !== cwd) throw Error();
@@ -349,6 +365,7 @@ async function connect({
           throw Error('Cooldown ' + remaining);
         }
         try {
+          turn = new Turn();
           const watchdog = new Promise((_, reject) => {
             interrupt = reject;
             timer = setTimeout(() => {
@@ -399,13 +416,14 @@ async function connect({
           if (cancelled) return 'Cancelled';
           if (!outcome || outcome.success === false || stopped)
             throw Error(stopped || result.stopMessage || 'Interrupted');
-          return result.toolCalls.some((t) => t.error) ? 'Completed with tool errors' : 'Complete';
+          return turn.summary(result.toolCalls);
         } catch (e) {
           if (cancelled) return 'Cancelled';
           const delay = cooldown(profile.base, e);
           if (delay) throw Error('Cooldown ' + delay);
           throw e;
         } finally {
+          turn = undefined;
           clearTimeout(timer);
           interrupt = undefined;
           active = false;

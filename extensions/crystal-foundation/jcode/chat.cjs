@@ -18,7 +18,8 @@ function install(context, inspector, embedded, checkpoint) {
       v.env.remoteName ||
       ws.workspaceFolders?.length !== 1 ||
       f.uri.scheme !== 'file' ||
-      context.storageUri?.scheme !== 'file'
+      context.storageUri?.scheme !== 'file' ||
+      context.globalStorageUri?.scheme !== 'file'
     )
       return;
     return canonical(f.uri.fsPath);
@@ -66,7 +67,22 @@ function install(context, inspector, embedded, checkpoint) {
     );
     const web = panel.webview;
     const stateKey = 'crystal.jcode.sessions.' + hash(project);
-    const rows = () => context.workspaceState.get(stateKey, []);
+    // Two trusted windows can represent one folder with distinct workspace IDs.
+    // Share only new session references within this profile and exact directory
+    // identity. Keep c-30 state and per-workspace M9 references in place.
+    const stat = fs.statSync(project, { bigint: true });
+    const scope = hash(JSON.stringify([project, String(stat.dev), String(stat.ino)]));
+    const prefix = 'crystal.jcode.project.' + scope + '.';
+    const shared = path.join(context.globalStorageUri.fsPath, 'jcode', scope);
+    const rows = () =>
+      [
+        ...context.workspaceState.get(stateKey, []),
+        ...context.globalState
+          .keys()
+          .filter((k) => k.startsWith(prefix))
+          .map((k) => context.globalState.get(k))
+          .filter((r) => r?.shared && typeof r.uid === 'string'),
+      ].sort((a, b) => b.time - a.time);
     const self = { panel, busy: false, choices, reset };
     panels.add(self);
     let turn,
@@ -84,7 +100,15 @@ function install(context, inspector, embedded, checkpoint) {
       attachment,
       generation = 0,
       stopping = false;
-    const valid = () => panels.has(self) && root() === project;
+    const valid = () => {
+      try {
+        if (!panels.has(self) || root() !== project) return false;
+        const now = fs.statSync(project, { bigint: true });
+        return now.dev === stat.dev && now.ino === stat.ino;
+      } catch {
+        return false;
+      }
+    };
     const post = (data) => {
       if (valid()) void web.postMessage(data);
     };
@@ -169,7 +193,8 @@ function install(context, inspector, embedded, checkpoint) {
         approve,
       });
       const uid = row?.uid || crypto.randomUUID();
-      const home = runtime.stateDirectory(storage, uid);
+      const sharedSession = !row || row.shared === true;
+      const home = runtime.stateDirectory(sharedSession ? shared : storage, uid);
       const within = path.relative(project, home);
       if (!within.startsWith('..' + path.sep) && !path.isAbsolute(within)) throw Error();
       await closing;
@@ -188,8 +213,13 @@ function install(context, inspector, embedded, checkpoint) {
         throw Error();
       }
       engine = instance;
-      selected = { uid, id: engine.id, provider, model, time: Date.now() };
-      await context.workspaceState.update(stateKey, [selected, ...rows().filter((r) => r.uid !== uid)]);
+      selected = { uid, id: engine.id, provider, model, time: Date.now(), shared: sharedSession };
+      if (sharedSession) await context.globalState.update(prefix + uid, selected);
+      else
+        await context.workspaceState.update(stateKey, [
+          selected,
+          ...rows().filter((r) => !r.shared && r.uid !== uid),
+        ]);
       for (const item of panels) item.choices();
       if (row)
         for (const change of context.workspaceState.get('crystal.jcode.changes.' + uid, [])) changed(change);
