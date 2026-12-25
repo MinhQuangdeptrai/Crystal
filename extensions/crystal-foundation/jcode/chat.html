@@ -403,6 +403,7 @@
             break;
           case 'history':
             for (const r of m.rows) {
+              if (r.role === 'assistant' && !r.content) continue;
               const element = add('article', r.content, r.role);
               if (r.role === 'assistant') markdown(element, r.content);
               if (r.role === 'user') previous = r.content;
@@ -497,6 +498,8 @@
           case 'tool_start':
           case 'tool_exec':
           case 'tool_done': {
+            flushMarkdown();
+            lastText = '';
             const node = calls.get(m.call) || add('div', '', 'tool');
             calls.set(m.call, node);
             node.textContent =

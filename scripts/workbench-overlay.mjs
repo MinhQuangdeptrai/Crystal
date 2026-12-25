@@ -84,7 +84,36 @@ export function patchAgentHostMain(code) {
       const providerPath = nodeRequire("node:url").fileURLToPath(new URL("../../../../../extensions/crystal-foundation/jcode/agents-provider.cjs", import.meta.url));
       const { createProvider } = nodeRequire(providerPath);
       providerService.registerProvider(createProvider({
-        Emitter, observableValue, resolveAgentChatContext, userDataPath: environmentService.userDataPath
+        Emitter,
+        observableValue,
+        resolveAgentChatContext,
+        userDataPath: environmentService.userDataPath,
+        URI,
+        isFolderTrusted(dirUri) {
+          const trust = agentConfigurationService.getRootValue(platformRootSchema, AgentHostWorkspaceTrustConfigKey);
+          if (!trust || trust.enabled === false) return true;
+          if (!dirUri || !Array.isArray(trust.trustedUris)) return false;
+          const fsMod = nodeRequire("node:fs");
+          const pathMod = nodeRequire("node:path");
+          const norm = (p) => {
+            let resolved = p;
+            try { resolved = fsMod.realpathSync.native(p); } catch {}
+            return process.platform === "win32" ? pathMod.resolve(resolved).toLowerCase() : pathMod.resolve(resolved);
+          };
+          const target = norm(typeof dirUri === "string" ? URI.parse(dirUri).fsPath : dirUri.fsPath);
+          return trust.trustedUris.some((raw) => {
+            try {
+              const parsed = URI.parse(raw);
+              if (parsed.scheme !== "file") return false;
+              const root = norm(parsed.fsPath);
+              const rel = pathMod.relative(root, target);
+              return rel === "" || (!rel.startsWith("..") && !pathMod.isAbsolute(rel));
+            } catch { return false; }
+          });
+        },
+        createEditTracker(location, getOwner) {
+          return instantiationService.createInstance(FileEditTracker, location, getOwner, "jcode", void 0);
+        }
       }));
     }`,
     'AgentHost CopilotAgent registration',

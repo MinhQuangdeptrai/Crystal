@@ -26,11 +26,54 @@ function install(context, inspector, embedded, checkpoint) {
   const v = require('vscode'),
     { window: w, workspace: ws } = v;
   const profiles = providers(context, w);
+  const { canonical } = require('../brain/scope.cjs');
+  const matchesFolder = (requestedRoot) => {
+    const f = ws.workspaceFolders?.[0];
+    if (!f || v.env.remoteName || ws.workspaceFolders?.length !== 1 || f.uri.scheme !== 'file') return false;
+    try {
+      const actual = canonical(f.uri.fsPath);
+      const target = canonical(requestedRoot);
+      return process.platform === 'win32' ? actual.toLowerCase() === target.toLowerCase() : actual === target;
+    } catch {
+      return false;
+    }
+  };
   const bridge =
     ['file', 'vscode-userdata'].includes(context.globalStorageUri?.scheme) &&
     path.isAbsolute(context.globalStorageUri.fsPath) &&
     !context.globalStorageUri.authority
-      ? serveBridge({ storageDir: context.globalStorageUri.fsPath, profiles })
+      ? serveBridge({
+          storageDir: context.globalStorageUri.fsPath,
+          profiles,
+          getWorkspaceInfo(requestedRoot) {
+            if (!matchesFolder(requestedRoot)) return { active: false };
+            const f = ws.workspaceFolders[0];
+            return {
+              active: true,
+              trusted: !!ws.isTrusted,
+              dirtyFiles: ws.textDocuments
+                .filter((d) => d.isDirty && d.uri.scheme === 'file')
+                .map((d) => d.uri.fsPath),
+              exclude: ws.getConfiguration('crystal.brain', f.uri).get('exclude', []),
+            };
+          },
+          async queryBrain(requestedRoot, name, args) {
+            if (!matchesFolder(requestedRoot) || !ws.isTrusted) throw Error('Untrusted');
+            return inspector.queryJcode(canonical(requestedRoot), name, args);
+          },
+          async scanSnapshot(requestedRoot) {
+            if (!matchesFolder(requestedRoot) || !ws.isTrusted || typeof checkpoint !== 'function')
+              return { handled: false };
+            await checkpoint();
+            return { handled: true };
+          },
+          async commitSnapshot(requestedRoot, rows) {
+            if (!matchesFolder(requestedRoot) || !ws.isTrusted || typeof checkpoint?.commit !== 'function')
+              return { handled: false };
+            const batch = await checkpoint.commit(rows, () => matchesFolder(requestedRoot) && !!ws.isTrusted);
+            return { handled: true, batch };
+          },
+        })
       : undefined;
   if (bridge) context.subscriptions.push(bridge);
   const root = () => {

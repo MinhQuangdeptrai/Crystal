@@ -141,7 +141,24 @@ diff --git a/src/vs/platform/agentHost/node/agentHostMain.ts b/src/vs/platform/a
 index 2aaa367..15dd999 100644
 --- a/src/vs/platform/agentHost/node/agentHostMain.ts
 +++ b/src/vs/platform/agentHost/node/agentHostMain.ts
-@@ -247,6 +247,14 @@ async function startAgentHost(): Promise<void> {
+@@ -18,7 +18,7 @@ import { writeSync } from 'fs';
+ import { getHeapStatistics } from 'node:v8';
+ import * as inspector from 'inspector';
+ import { AgentHostClaudeAgentEnabledEnvVar, AgentHostCodexAgentCodexHomeEnvVar, AgentHostCodexAgentEnabledEnvVar, AgentHostIpcChannels, AgentHostMainProcessConnectionContext, IAgentHostInspectInfo, IAgentHostSocketInfo, IConnectionTrackerService, isAgentEnabled } from '../common/agentService.js';
+-import { AgentHostCodexEnabledConfigKey, platformRootSchema } from '../common/agentHostSchema.js';
++import { AgentHostCodexEnabledConfigKey, AgentHostWorkspaceTrustConfigKey, platformRootSchema } from '../common/agentHostSchema.js';
+ import { AGENT_HOST_ENDPOINT_REGISTRY_SCHEMA_VERSION, IAgentHostEndpointMetadata } from '../common/agentHostEndpointRegistry.js';
+ import { PROTOCOL_VERSION } from '../common/state/protocol/version/registry.js';
+ import { AgentModelRefreshScheduler, MODEL_REFRESH_INTERVAL_MS } from './agentModelRefreshScheduler.js';
+@@ -63,6 +63,7 @@ import { ITelemetryService } from '../../telemetry/common/telemetry.js';
+ import { AgentHostLaunchKind, AgentHostLaunchKindEnvVar, readAgentHostLaunchKind } from '../common/agentHostTelemetry.js';
+ import { markNodeCompileCacheReady } from '../../../base/node/nodeCompileCache.js';
+ import { AgentHostReplacedExitCode, AgentHostRestartRequestedExitCode, AgentHostStartupPhase, formatAgentHostExit, formatAgentHostStartupFailure, formatAgentHostStartupPhase, identifyAgentHostExitCaller, toAgentHostHeartbeatMessage } from '../common/agentHostProcessExit.js';
++import { FileEditTracker } from './shared/fileEditTracker.js';
+ import { AgentHostExitHeartbeat } from './agentHostExitHeartbeat.js';
+ 
+ // Entry point for the agent host utility process.
+@@ -247,6 +247,42 @@ async function startAgentHost(): Promise<void> {
  		}
  		markStartupPhase('providers');
  		providerService.registerProvider(instantiationService.createInstance(CopilotAgent, hostLaunchKind === AgentHostLaunchKind.VSCodeMainProcess));
@@ -149,8 +166,36 @@ index 2aaa367..15dd999 100644
 +			const providerPath = require('node:url').fileURLToPath(new URL('../../../../../extensions/crystal-foundation/jcode/agents-provider.cjs', import.meta.url));
 +			const { createProvider } = require(providerPath);
 +			providerService.registerProvider(createProvider({
-+				Emitter, observableValue: (_name: string, value: unknown) => ({ get: () => value, set: () => {} }),
-+				resolveAgentChatContext, userDataPath: environmentService.userDataPath
++				Emitter,
++				observableValue: (_name: string, value: unknown) => ({ get: () => value, set: () => {} }),
++				resolveAgentChatContext,
++				userDataPath: environmentService.userDataPath,
++				URI,
++				isFolderTrusted(dirUri: URI | string) {
++					const trust = agentConfigurationService.getRootValue(platformRootSchema, AgentHostWorkspaceTrustConfigKey);
++					if (!trust || trust.enabled === false) { return true; }
++					if (!dirUri || !Array.isArray(trust.trustedUris)) { return false; }
++					const fsMod = require('node:fs');
++					const pathMod = require('node:path');
++					const norm = (p: string) => {
++						let resolved = p;
++						try { resolved = fsMod.realpathSync.native(p); } catch { /* noop */ }
++						return process.platform === 'win32' ? pathMod.resolve(resolved).toLowerCase() : pathMod.resolve(resolved);
++					};
++					const target = norm(typeof dirUri === 'string' ? URI.parse(dirUri).fsPath : dirUri.fsPath);
++					return trust.trustedUris.some((raw: string) => {
++						try {
++							const parsed = URI.parse(raw);
++							if (parsed.scheme !== 'file') { return false; }
++							const root = norm(parsed.fsPath);
++							const rel = pathMod.relative(root, target);
++							return rel === '' || (!rel.startsWith('..') && !pathMod.isAbsolute(rel));
++						} catch { return false; }
++					});
++				},
++				createEditTracker(location: { storage: URI; chat: URI }, getOwner: () => string) {
++					return instantiationService.createInstance(FileEditTracker, location, getOwner, 'jcode', undefined);
++				}
 +			}));
 +		}
  		// Claude and Codex providers are gated on two things:

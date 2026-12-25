@@ -36,7 +36,11 @@ class History {
     this.id = null;
     this.started = false;
     const { DatabaseSync } = require('node:sqlite');
-    const db = (this.db = new DatabaseSync(path.join(this.storage, id.key + '.sqlite')));
+    let dbPath = path.resolve(this.storage, id.key + '.sqlite');
+    if (process.platform === 'win32' && dbPath.length >= 240 && !dbPath.startsWith('\\\\?\\')) {
+      dbPath = dbPath.startsWith('\\\\') ? '\\\\?\\UNC\\' + dbPath.slice(2) : '\\\\?\\' + dbPath;
+    }
+    const db = (this.db = new DatabaseSync(dbPath));
     db.exec(
       'PRAGMA busy_timeout=2000; PRAGMA secure_delete=ON; ' +
         'CREATE TABLE IF NOT EXISTS baseline(file TEXT PRIMARY KEY, stamp TEXT, body TEXT, size INTEGER);' +

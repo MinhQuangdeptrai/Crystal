@@ -384,7 +384,7 @@ async function connect({
       id,
       close,
       history: history
-        .filter((r) => ['user', 'assistant'].includes(r.role))
+        .filter((r) => r.role === 'user' || (r.role === 'assistant' && String(r.content ?? '').length > 0))
         .map((r) => ({ role: r.role, content: redact(r.content) })),
       async cancel() {
         if (!active || closed) return;

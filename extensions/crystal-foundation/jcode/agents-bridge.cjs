@@ -14,18 +14,29 @@ const endpoint = (id) =>
     ? '\\\\.\\pipe\\crystal-agents-' + id
     : path.join(os.tmpdir(), 'ca-' + id + '.sock');
 
+const VISION_MODEL_RE =
+  /(?:gpt-4o|gpt-4\.1|gpt-4-turbo|\bo1\b|\bo3\b|o4-mini|claude-3|claude-(?:sonnet|opus|haiku)-4|gemini|\bvl\b|vision|pixtral|kimi-k2\.5|\bqvq\b|omniparser)/i;
+
+function supportsVision(id, profile) {
+  if (typeof profile?.vision === 'boolean') return profile.vision;
+  return typeof id === 'string' && VISION_MODEL_RE.test(id);
+}
+
 function catalogModels(profiles) {
   const models = [];
   for (const profile of profiles.all()) {
     for (const model of profile.models || []) {
       if (!modelId(model)) continue;
       const isDefault = profile.id === 'vilao-env' && model === 'deepseek-v4.1-flash';
+      const rates = typeof profiles.pricing === 'function' ? profiles.pricing(profile.id, model) : undefined;
       models.push({
         id: isDefault ? model : profile.id + '::' + model,
         name: isDefault ? model : model + ' (' + profile.name + ')',
         base: profile.base,
         model,
         profileId: profile.id,
+        supportsVision: supportsVision(model, profile),
+        ...(Array.isArray(rates) && rates.length === 2 ? { pricing: rates } : {}),
       });
     }
   }
@@ -57,7 +68,14 @@ function safeEqualHex(a, b) {
   return crypto.timingSafeEqual(Buffer.from(a, 'hex'), Buffer.from(b, 'hex'));
 }
 
-function serveBridge({ storageDir, profiles }) {
+function serveBridge({
+  storageDir,
+  profiles,
+  getWorkspaceInfo,
+  queryBrain,
+  commitSnapshot,
+  scanSnapshot,
+}) {
   fs.mkdirSync(storageDir, { recursive: true });
   const id = crypto.randomBytes(24).toString('hex');
   const authToken = crypto.randomBytes(24).toString('hex');
@@ -68,14 +86,14 @@ function serveBridge({ storageDir, profiles }) {
   const server = net.createServer((socket) => {
     clients.add(socket);
     socket.on('close', () => clients.delete(socket));
-    socket.setTimeout(3000, () => socket.destroy());
+    socket.setTimeout(16000, () => socket.destroy());
     socket.setEncoding('utf8');
     let buffer = '';
     let handled = false;
     socket.on('data', async (chunk) => {
       if (handled) return;
       buffer += chunk;
-      if (buffer.length > 4096) {
+      if (buffer.length > 262144) {
         socket.destroy();
         return;
       }
@@ -101,12 +119,58 @@ function serveBridge({ storageDir, profiles }) {
           const base = normalize(hit.profile.base);
           const key = await profiles.credential(hit.profile);
           if (!usableKey(key)) throw Error('Invalid key');
-          socket.end(JSON.stringify({ base, model: hit.model, key }) + '\n');
+          const rates =
+            typeof profiles.pricing === 'function' ? profiles.pricing(hit.profile.id, hit.model) : undefined;
+          socket.end(
+            JSON.stringify({
+              base,
+              model: hit.model,
+              key,
+              supportsVision: supportsVision(hit.model, hit.profile),
+              ...(Array.isArray(rates) && rates.length === 2 ? { pricing: rates } : {}),
+            }) + '\n',
+          );
+          return;
+        }
+        if (req.action === 'workspace') {
+          if (typeof getWorkspaceInfo !== 'function' || typeof req.root !== 'string') {
+            socket.end(JSON.stringify({ active: false }) + '\n');
+            return;
+          }
+          const info = await getWorkspaceInfo(req.root);
+          socket.end(JSON.stringify(info || { active: false }) + '\n');
+          return;
+        }
+        if (req.action === 'brain') {
+          if (typeof queryBrain !== 'function' || typeof req.root !== 'string' || typeof req.name !== 'string') {
+            socket.end(JSON.stringify({ error: 'Unavailable' }) + '\n');
+            return;
+          }
+          const result = await queryBrain(req.root, req.name, req.args ?? {});
+          socket.end(JSON.stringify({ result }) + '\n');
+          return;
+        }
+        if (req.action === 'snapshotScan') {
+          if (typeof scanSnapshot !== 'function' || typeof req.root !== 'string') {
+            socket.end(JSON.stringify({ handled: false }) + '\n');
+            return;
+          }
+          const res = await scanSnapshot(req.root);
+          socket.end(JSON.stringify(res || { handled: false }) + '\n');
+          return;
+        }
+        if (req.action === 'snapshotCommit') {
+          if (typeof commitSnapshot !== 'function' || typeof req.root !== 'string' || !Array.isArray(req.rows)) {
+            socket.end(JSON.stringify({ handled: false }) + '\n');
+            return;
+          }
+          const res = await commitSnapshot(req.root, req.rows);
+          socket.end(JSON.stringify(res || { handled: false }) + '\n');
           return;
         }
         socket.end(JSON.stringify({ error: 'Unknown action' }) + '\n');
-      } catch {
-        socket.end(JSON.stringify({ error: 'Unavailable' }) + '\n');
+      } catch (e) {
+        socket.end(JSON.stringify({ error: 'Unavailable', code: e?.message === 'Indexing' ? 'indexing' : undefined }) + '\n');
       }
     });
     socket.on('error', () => socket.destroy());
@@ -190,7 +254,7 @@ function queryBridge(userDataPath, action, extra = {}, timeoutMs = 1200) {
     });
     socket.on('data', (chunk) => {
       buffer += chunk;
-      if (buffer.length > 65536) return finish(null);
+      if (buffer.length > 524288) return finish(null);
       const nl = buffer.indexOf('\n');
       if (nl === -1) return;
       try {
@@ -205,4 +269,4 @@ function queryBridge(userDataPath, action, extra = {}, timeoutMs = 1200) {
   });
 }
 
-module.exports = { serveBridge, queryBridge, descriptorName, catalogModels };
+module.exports = { serveBridge, queryBridge, descriptorName, catalogModels, supportsVision };

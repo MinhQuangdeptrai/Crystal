@@ -1,5 +1,6 @@
 /.crystal-local/
 /dist/
+graphify-out/
 .mcp.json
 .agents/
 .claude/settings.local.json
