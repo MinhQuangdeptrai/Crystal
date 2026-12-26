@@ -7,7 +7,7 @@ const { serveBridge, supportsVision } = require('./agents-bridge.cjs');
 const { pixels } = require('./agents-images.cjs');
 const { hostTools } = require('./tools.cjs');
 const runtime = require('./runtime.cjs');
-const { hash, secret } = require('../brain/scope.cjs');
+const { hash, secret, safeFile } = require('../brain/scope.cjs');
 const { captureProject } = require('./project.cjs');
 let cachedChatHtml;
 const chatHtml = () => (cachedChatHtml ??= fs.readFileSync(path.join(__dirname, 'chat.html'), 'utf8'));
@@ -381,6 +381,24 @@ function install(context, inspector, embedded, checkpoint, opts = {}) {
         return;
       }
       if (!panel.visible) return;
+      if (m.action === 'open_file' && typeof m.path === 'string') {
+        const rel = m.path.replaceAll('\\', '/').replace(/^\.\//, '');
+        const excl = ws.getConfiguration('crystal.brain', ws.workspaceFolders?.[0]?.uri).get('exclude', []);
+        const info = safeFile(project, rel, excl);
+        if (!info) {
+          post({ type: 'status', text: 'File not found or outside workspace: ' + rel.slice(0, 80) });
+          return;
+        }
+        const line = Number.isInteger(m.line) && m.line > 0 ? m.line - 1 : 0;
+        const pos = new v.Position(line, 0);
+        const col = panel.viewColumn === v.ViewColumn.Beside ? v.ViewColumn.One : v.ViewColumn.Beside;
+        await w.showTextDocument(v.Uri.file(info.full), {
+          viewColumn: col,
+          preserveFocus: false,
+          selection: new v.Range(pos, pos),
+        });
+        return;
+      }
       if (m.action === 'cancel' && self.busy) {
         stopping = true;
         turn?.abort();
@@ -388,9 +406,39 @@ function install(context, inspector, embedded, checkpoint, opts = {}) {
         await engine?.cancel();
         return;
       }
+      if (m.action === 'queue' && self.busy) {
+        if (typeof m.text !== 'string' || !m.text.trim() || m.text.length > 24000) return;
+        if (
+          secret.test(m.text) ||
+          (process.env.VILAO_API_KEY && m.text.includes(process.env.VILAO_API_KEY))
+        ) {
+          post({ type: 'status', text: 'Remove possible credentials from your queued message.' });
+          return;
+        }
+        if (!engine || typeof engine.queue !== 'function') return;
+        try {
+          await engine.queue(m.text.trim());
+          post({ type: 'queued', text: m.text.trim() });
+        } catch {
+          post({ type: 'status', text: 'Could not queue message for active turn.' });
+        }
+        return;
+      }
       if (self.busy) return;
       if (m.action === 'manage') return manage();
       if (m.action === 'new') return chat();
+      if (m.action === 'open_changed') {
+        const row = changes.get(m.batch + '|' + m.file);
+        if (row) {
+          const excl = ws.getConfiguration('crystal.brain', ws.workspaceFolders?.[0]?.uri).get('exclude', []);
+          const info = safeFile(project, row.file, excl);
+          if (info) {
+            const col = panel.viewColumn === v.ViewColumn.Beside ? v.ViewColumn.One : v.ViewColumn.Beside;
+            await w.showTextDocument(v.Uri.file(info.full), { viewColumn: col, preserveFocus: false });
+          }
+        }
+        return;
+      }
       if (m.action === 'diff' || m.action === 'rollback') {
         const row = changes.get(m.batch + '|' + m.file);
         if (row) await checkpoint.review(row.batch, row.file, m.action);
@@ -402,6 +450,16 @@ function install(context, inspector, embedded, checkpoint, opts = {}) {
       post({ type: 'busy', value: true });
       try {
         if (m.action === 'clear') return await reset();
+        if (m.action === 'compact') {
+          if (!selected) return;
+          clearIdle();
+          if (!engine) await start(selected.provider, selected.model, selected, true);
+          if (!engine || typeof engine.compact !== 'function') return;
+          notify('Compacting session context…');
+          const res = await engine.compact();
+          post({ type: 'status', text: res.message || 'Context compacted' });
+          return;
+        }
         if (m.action === 'resume') {
           const row = rows().find((r) => r.uid === m.uid);
           if (!row) return;
@@ -473,6 +531,7 @@ function install(context, inspector, embedded, checkpoint, opts = {}) {
         const images = attachment ? [attachment] : [];
         attachment = undefined;
         post({ type: 'user', text: m.text });
+        const turnStarted = Date.now();
         const rates = profiles.pricing(selected.provider, selected.model);
         const status = await engine.send(m.text, images, (e) =>
           post(e.type === 'token_usage' ? { ...e, rates } : e),
@@ -483,7 +542,7 @@ function install(context, inspector, embedded, checkpoint, opts = {}) {
           if (images.length) await profiles.markVisionVerified(selected.provider, selected.model);
           else await profiles.markVerified(selected.provider, selected.model);
         }
-        post({ type: 'status', text: denied ? 'Permission denied' : status });
+        post({ type: 'status', text: denied ? 'Permission denied' : status, elapsedMs: Date.now() - turnStarted });
       } catch (e) {
         turn?.abort();
         const error = stopping ? 'Cancelled' : runtime.failure(e);

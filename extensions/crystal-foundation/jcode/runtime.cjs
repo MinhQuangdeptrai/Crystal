@@ -400,6 +400,22 @@ async function connect({
           await close();
         }
       },
+      async compact() {
+        if (active || closed || !valid()) throw Error('Session busy or closed');
+        const message = await client.compact(id);
+        const latest = await inspect(() => client.getHistory(id));
+        return {
+          message: redact(message || 'Context compacted'),
+          history: latest
+            .filter((r) => r.role === 'user' || (r.role === 'assistant' && String(r.content ?? '').length > 0))
+            .map((r) => ({ role: r.role, content: redact(r.content) })),
+        };
+      },
+      async queue(text) {
+        if (!active || closed || cancelled || !valid() || typeof text !== 'string' || !text.trim() || text.includes(key))
+          throw Error('Cannot queue message right now');
+        await client.softInterrupt(id, text.trim());
+      },
       async send(prompt, images, emit) {
         if (active || closed || !valid() || prompt.includes(key)) throw Error();
         active = true;
@@ -448,6 +464,9 @@ async function connect({
                     break;
                   case 'token_usage':
                     emit({ type: e.ev, input: e.input, output: e.output });
+                    break;
+                  case 'soft_interrupt_injected':
+                    emit({ type: 'queued_delivered' });
                     break;
                   case 'turn_stopped':
                     stopped = e.message;

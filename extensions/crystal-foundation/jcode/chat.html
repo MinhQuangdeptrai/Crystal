@@ -72,10 +72,29 @@
         flex: 1;
         min-width: 130px;
       }
+      #threadWrap {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+      }
       main {
         overflow: auto;
         flex: 1;
         padding: 16px 0;
+      }
+      #jumpLatest {
+        position: absolute;
+        bottom: 12px;
+        right: 16px;
+        z-index: 10;
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        background: var(--vscode-button-background);
+        color: var(--vscode-button-foreground);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
       }
       #intro {
         margin: 10vh auto;
@@ -92,12 +111,21 @@
         overflow-wrap: anywhere;
         line-height: 1.6;
         padding: 10px 12px;
-        margin: 8px 0;
+        margin: 8px 0 2px;
       }
       .user {
         background: var(--vscode-textBlockQuote-background);
         margin-left: 8%;
         border-radius: 10px;
+      }
+      .msg-meta {
+        font-size: 11px;
+        color: var(--vscode-descriptionForeground);
+        padding: 0 12px 6px;
+        opacity: 0.85;
+      }
+      .msg-meta.user-meta {
+        text-align: right;
       }
       small,
       summary,
@@ -112,12 +140,43 @@
       summary {
         cursor: pointer;
       }
-      details {
+      details.thinking {
+        margin: 6px 0;
         padding: 6px 12px;
+        border-left: 2px solid var(--vscode-focusBorder, #7c6aef);
+        background: var(--vscode-editorWidget-background, transparent);
+        border-radius: 0 6px 6px 0;
+      }
+      details.thinking summary {
+        font-weight: 500;
       }
       .tool {
+        display: flex;
+        align-items: center;
+        gap: 8px;
         font-family: var(--vscode-editor-font-family);
-        padding: 5px 12px;
+        padding: 5px 10px;
+        margin: 4px 0;
+        border-radius: 6px;
+        border: 1px solid var(--vscode-widget-border, var(--vscode-panel-border));
+        background: var(--vscode-editorWidget-background, transparent);
+      }
+      .tool[data-state='done'] {
+        border-left: 3px solid var(--vscode-testing-iconPassed, #3fb950);
+      }
+      .tool[data-state='failed'] {
+        border-left: 3px solid var(--vscode-errorForeground, #f85149);
+      }
+      .tool[data-state='running'] {
+        border-left: 3px solid var(--vscode-focusBorder, #7c6aef);
+      }
+      .queued-pill {
+        font-size: 12px;
+        padding: 5px 10px;
+        margin: 4px 0 4px 12%;
+        border-radius: 8px;
+        border: 1px dashed var(--vscode-focusBorder, #7c6aef);
+        color: var(--vscode-descriptionForeground);
       }
       #composer {
         padding: 12px;
@@ -183,7 +242,7 @@
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
-        max-width: 35%;
+        max-width: 30%;
       }
       #changes {
         max-height: 19vh;
@@ -205,15 +264,35 @@
       #changes button {
         padding: 3px 8px;
       }
+      .code-block {
+        margin: 8px 0;
+        border: 1px solid var(--vscode-widget-border, var(--vscode-panel-border));
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      .code-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 4px 10px;
+        font-size: 11px;
+        color: var(--vscode-descriptionForeground);
+        background: var(--vscode-editorWidget-background, var(--vscode-textCodeBlock-background));
+        border-bottom: 1px solid var(--vscode-widget-border, var(--vscode-panel-border));
+      }
+      .code-head button {
+        padding: 2px 8px;
+        font-size: 11px;
+      }
       pre,
       code {
         background: var(--vscode-textCodeBlock-background);
         font-family: var(--vscode-editor-font-family);
       }
       pre {
+        margin: 0;
         padding: 12px;
         overflow: auto;
-        border-radius: 6px;
         line-height: 1.45;
         white-space: pre;
       }
@@ -222,6 +301,46 @@
       }
       .literal {
         color: var(--vscode-textPreformat-foreground, #ce9178);
+      }
+      .comment {
+        color: var(--vscode-descriptionForeground, #6a9955);
+        font-style: italic;
+      }
+      .file-ref {
+        display: inline;
+        padding: 1px 5px;
+        margin: 0 1px;
+        font-family: var(--vscode-editor-font-family);
+        font-size: 0.92em;
+        color: var(--vscode-textLink-foreground, #70e5ff);
+        background: var(--vscode-textCodeBlock-background);
+        border: 1px solid transparent;
+        border-radius: 4px;
+        text-decoration: underline;
+      }
+      .file-ref:hover {
+        border-color: var(--vscode-focusBorder);
+      }
+      blockquote {
+        margin: 6px 0;
+        padding: 4px 12px;
+        border-left: 3px solid var(--vscode-textBlockQuote-border, var(--vscode-focusBorder));
+        color: var(--vscode-descriptionForeground);
+      }
+      table.md-table {
+        border-collapse: collapse;
+        margin: 8px 0;
+        width: 100%;
+        font-size: 12px;
+      }
+      table.md-table th,
+      table.md-table td {
+        border: 1px solid var(--vscode-panel-border);
+        padding: 5px 8px;
+        text-align: left;
+      }
+      table.md-table th {
+        background: var(--vscode-editorWidget-background, var(--vscode-textCodeBlock-background));
       }
       .assistant h3 {
         margin: 6px 0;
@@ -232,29 +351,33 @@
     <header>
       <strong>Jcode</strong><span id="project"></span
       ><select id="history" aria-label="Recent sessions"></select>
+      <button id="compact" title="Compact session context via Jcode" disabled>Compact</button>
       <button id="new">New chat</button><button id="review">Snapshots</button
       ><button id="manage">Providers</button>
     </header>
-    <main id="thread" aria-live="polite">
-      <section id="intro">
-        <h1>What would you like to build?</h1>
-        <p>
-          Choose a provider and model below. Use Providers to add a key, test the connection or discover
-          models.
-        </p>
-        <p>
-          Messages and approved tool results go to the selected provider. History stays on this PC. Each
-          workspace action asks for approval.
-        </p>
-      </section>
-    </main>
+    <div id="threadWrap">
+      <main id="thread" aria-live="polite">
+        <section id="intro">
+          <h1>What would you like to build?</h1>
+          <p>
+            Choose a provider and model below. Use Providers to add a key, test the connection or discover
+            models.
+          </p>
+          <p>
+            Messages and approved tool results go to the selected provider. History stays on this PC. Each
+            workspace action asks for approval.
+          </p>
+        </section>
+      </main>
+      <button id="jumpLatest" type="button" hidden>↓ Jump to latest</button>
+    </div>
     <section id="changes" aria-label="Changed files"></section>
     <div id="meta"><span id="status" role="status"></span><span id="usage"></span></div>
     <div id="composer">
       <textarea
         id="draft"
         maxlength="24000"
-        placeholder="Ask about this project… (Enter to send, Shift+Enter for new line)"
+        placeholder="Ask about this project… (Enter to send, Shift+Enter for new line, Esc to stop)"
         aria-label="Message"
       ></textarea>
       <div id="modelBar">
@@ -280,6 +403,7 @@
         ><select id="model" aria-label="Model"></select>
         <button id="attach" title="PNG, JPEG or WebP up to 4 MB for supported models">Image</button>
         <button id="retry" hidden title="Restore the last prompt for review. Send manually.">Retry</button>
+        <button id="queue" hidden title="Queue follow-up instruction into active Jcode turn">Queue</button>
         <button id="cancel" hidden>Stop</button><button id="send">Send</button>
       </footer>
     </div>
@@ -288,6 +412,7 @@
         el = (id) => document.getElementById(id);
       const send = (action, extra = {}) => host.postMessage({ action, ...extra });
       const thread = el('thread'),
+        jumpLatestBtn = el('jumpLatest'),
         draft = el('draft'),
         provider = el('provider'),
         model = el('model'),
@@ -298,20 +423,85 @@
         manualModelInput = el('manualModelInput'),
         saveManualModelBtn = el('saveManualModel'),
         discoveryStatus = el('discoveryStatus'),
-        historySelect = el('history');
+        historySelect = el('history'),
+        compactBtn = el('compact'),
+        queueBtn = el('queue');
       let options = [],
         locked = false,
         busy = false,
         fetching = false,
         hasImage = false,
         offline = false,
+        userScrolledUp = false,
         thought,
-        body;
+        body,
+        lastAssistantMeta;
       let previous = '',
         lastText = '',
         pendingRender,
         lastRenderAt = 0;
       const calls = new Map();
+      const callStarts = new Map();
+
+      const FILE_REF_RE =
+        /^([A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)*\.(?:py|js|cjs|mjs|ts|tsx|jsx|json|md|ino|cpp|c|h|hpp|rs|go|html|css|ps1|sh|yml|yaml|toml|txt))(?::(\d{1,6}))?$/;
+
+      function formatClock(date = new Date()) {
+        return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+      function formatElapsed(ms) {
+        if (!Number.isFinite(ms) || ms < 0) return '';
+        return ms < 1000 ? ms + ' ms' : (ms / 1000).toFixed(1) + 's';
+      }
+      function saveDraftState() {
+        try {
+          host.setState?.({ draft: draft.value });
+        } catch {}
+      }
+      function isNearBottom() {
+        return thread.scrollHeight - thread.scrollTop - thread.clientHeight < 72;
+      }
+      function scrollToBottom(force = false) {
+        if (force || !userScrolledUp) {
+          thread.scrollTop = thread.scrollHeight;
+          userScrolledUp = false;
+          jumpLatestBtn.hidden = true;
+        }
+      }
+      thread.addEventListener('scroll', () => {
+        const near = isNearBottom();
+        userScrolledUp = !near;
+        jumpLatestBtn.hidden = near;
+      });
+      jumpLatestBtn.onclick = () => scrollToBottom(true);
+
+      function copyText(text, btn) {
+        const done = () => {
+          const orig = btn.textContent;
+          btn.textContent = 'Copied';
+          setTimeout(() => {
+            btn.textContent = orig;
+          }, 1400);
+        };
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done));
+        } else {
+          fallbackCopy(text, done);
+        }
+      }
+      function fallbackCopy(text, done) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.append(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          done();
+        } catch {}
+      }
       function flushMarkdown() {
         if (pendingRender) {
           clearTimeout(pendingRender);
@@ -325,40 +515,129 @@
       el('retry').onclick = () => {
         if (!draft.value) {
           draft.value = previous;
+          saveDraftState();
           draft.focus();
           update();
         }
       };
+      function highlightLine(line, code) {
+        const commentIdx = /^\s*(?:#|\/\/)/.test(line) ? 0 : -1;
+        if (commentIdx === 0) {
+          add('span', line, 'comment', code);
+          code.append('\n');
+          return;
+        }
+        for (const word of line.split(
+          /(\b(?:def|import|from|class|const|let|var|return|if|elif|else|for|while|in|async|await|fn|pub|void|int|function|true|false|null|None|raise|assert|new|export|try|catch|finally|throw)\b|"[^"]*"|'[^']*'|\b\d+\b)/g,
+        )) {
+          if (/^(?:["'\d])/.test(word)) add('span', word, 'literal', code);
+          else if (/^\w+$/.test(word)) add('span', word, 'kw', code);
+          else code.append(word);
+        }
+        code.append('\n');
+      }
+      function renderInline(line, row) {
+        const parts = line
+          .replace(/^#{1,6} /, '')
+          .replace(/^[-*] /, '• ')
+          .split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+        for (const [i, p] of parts.entries()) {
+          if (!(i % 2)) row.append(p);
+          else if (p.startsWith('`')) {
+            const inner = p.slice(1, -1);
+            const match = FILE_REF_RE.exec(inner);
+            if (match) {
+              const btn = add('button', inner, 'file-ref', row);
+              btn.type = 'button';
+              btn.title = 'Open ' + match[1] + (match[2] ? ' at line ' + match[2] : '');
+              btn.onclick = () =>
+                send('open_file', {
+                  path: match[1],
+                  ...(match[2] ? { line: Number(match[2]) } : {}),
+                });
+            } else {
+              add('code', inner, '', row);
+            }
+          } else add('strong', p.slice(2, -2), '', row);
+        }
+      }
       function markdown(node, text) {
         const root = document.createDocumentFragment();
-        let code;
-        for (const line of text.split('\n')) {
+        const lines = text.split('\n');
+        let code,
+          codeLines = [],
+          codeCopyBtn;
+        for (let idx = 0; idx < lines.length; idx++) {
+          const line = lines[idx];
           if (line.startsWith('```')) {
-            code = code ? undefined : add('pre', '', '', root);
+            if (!code) {
+              const lang = line.slice(3).trim();
+              const wrap = add('div', '', 'code-block', root);
+              const head = add('div', '', 'code-head', wrap);
+              add('span', lang || 'code', '', head);
+              codeCopyBtn = add('button', 'Copy', 'copy-code', head);
+              codeCopyBtn.type = 'button';
+              code = add('pre', '', '', wrap);
+              codeLines = [];
+            } else {
+              const raw = codeLines.join('\n');
+              const btn = codeCopyBtn;
+              btn.onclick = () => copyText(raw, btn);
+              code = codeCopyBtn = undefined;
+              codeLines = [];
+            }
             continue;
           }
           if (code) {
-            for (const word of line.split(
-              /(\b(?:def|import|from|class|const|let|var|return|if|elif|else|for|while|in|async|await|fn|pub|void|int|function|true|false|null|None|raise|assert|new|export)\b|"[^"]*"|'[^']*'|\b\d+\b)/g,
-            )) {
-              if (/^(?:["'\d])/.test(word)) add('span', word, 'literal', code);
-              else if (/^\w+$/.test(word)) add('span', word, 'kw', code);
-              else code.append(word);
+            codeLines.push(line);
+            highlightLine(line, code);
+            continue;
+          }
+          // Markdown table detection
+          if (
+            line.includes('|') &&
+            idx + 1 < lines.length &&
+            /^\s*\|?[\s:-]+\|[\s|:-]*$/.test(lines[idx + 1])
+          ) {
+            const parseCells = (r) =>
+              r
+                .trim()
+                .replace(/^\|/, '')
+                .replace(/\|$/, '')
+                .split('|')
+                .map((c) => c.trim());
+            const table = add('table', '', 'md-table', root);
+            const thead = add('thead', '', '', table);
+            const htr = add('tr', '', '', thead);
+            for (const cell of parseCells(line)) {
+              const th = add('th', '', '', htr);
+              renderInline(cell, th);
             }
-            code.append('\n');
+            idx++;
+            const tbody = add('tbody', '', '', table);
+            while (idx + 1 < lines.length && lines[idx + 1].includes('|') && lines[idx + 1].trim()) {
+              idx++;
+              const tr = add('tr', '', '', tbody);
+              for (const cell of parseCells(lines[idx])) {
+                const td = add('td', '', '', tr);
+                renderInline(cell, td);
+              }
+            }
+            continue;
+          }
+          if (line.startsWith('> ')) {
+            const bq = add('blockquote', '', '', root);
+            renderInline(line.slice(2), bq);
             continue;
           }
           const row = add(/^#{1,6} /.test(line) ? 'h3' : 'div', '', '', root);
-          const parts = line
-            .replace(/^#{1,6} /, '')
-            .replace(/^[-*] /, '• ')
-            .split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
-          for (const [i, p] of parts.entries()) {
-            if (!(i % 2)) row.append(p);
-            else if (p.startsWith('`')) add('code', p.slice(1, -1), '', row);
-            else add('strong', p.slice(2, -2), '', row);
-          }
+          renderInline(line, row);
           if (!line) row.append(document.createElement('br'));
+        }
+        if (code && codeCopyBtn) {
+          const raw = codeLines.join('\n');
+          const btn = codeCopyBtn;
+          btn.onclick = () => copyText(raw, btn);
         }
         node.replaceChildren(root);
       }
@@ -370,6 +649,7 @@
       }
       function update() {
         for (const name of ['review', 'new', 'manage', 'history']) el(name).disabled = busy;
+        compactBtn.disabled = busy || !locked || offline;
         const canVision = selectedSupportsVision();
         el('attach').disabled = busy || (!hasImage && !canVision);
         el('attach').title = hasImage
@@ -383,11 +663,13 @@
         fetchModelsBtn.disabled = busy || locked || fetching || !provider.value;
         fetchModelsBtn.textContent = fetching ? 'Fetching…' : 'Fetch Models';
         el('cancel').hidden = !busy;
+        queueBtn.hidden = !busy;
+        queueBtn.disabled = !busy || !draft.value.trim();
         el('send').hidden = busy;
         el('send').disabled = offline || !model.value || !draft.value.trim();
         el('retry').hidden = busy || !!draft.value || !previous;
         for (const b of el('changes').querySelectorAll('button')) b.disabled = busy;
-        draft.readOnly = busy;
+        draft.readOnly = false;
       }
       function modelLabel(p, id) {
         if (Array.isArray(p?.verifiedModels) && p.verifiedModels.includes(id)) return id + ' · verified';
@@ -426,8 +708,9 @@
           clearTimeout(pendingRender);
           pendingRender = undefined;
         }
-        body = thought = undefined;
+        body = thought = lastAssistantMeta = undefined;
         calls.clear();
+        callStarts.clear();
       }
       function image(name) {
         hasImage = !!name;
@@ -459,22 +742,39 @@
           saveManualModelBtn.click();
         }
       };
-      draft.oninput = update;
-      for (const action of ['new', 'review', 'manage', 'cancel'])
+      draft.oninput = () => {
+        saveDraftState();
+        update();
+      };
+      for (const action of ['new', 'review', 'manage', 'cancel', 'compact'])
         el(action).onclick = () => send(action);
+      queueBtn.onclick = () => {
+        if (busy && draft.value.trim()) {
+          send('queue', { text: draft.value });
+          draft.value = '';
+          saveDraftState();
+          update();
+        }
+      };
       el('attach').onclick = () => send('attach', { provider: provider.value, model: model.value });
       historySelect.onchange = () =>
         historySelect.value ? send('resume', { uid: historySelect.value }) : send('clear');
       el('send').onclick = () =>
         send('send', { text: draft.value, provider: provider.value, model: model.value });
       draft.onkeydown = (e) => {
+        if (e.key === 'Escape' && busy) {
+          e.preventDefault();
+          send('cancel');
+          return;
+        }
         if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
           e.preventDefault();
-          if (!busy && !e.repeat) el('send').click();
+          if (busy && draft.value.trim() && !e.repeat) queueBtn.click();
+          else if (!busy && !e.repeat) el('send').click();
         }
       };
       window.addEventListener('message', ({ data: m }) => {
-        const scroll = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 72;
+        const scroll = isNearBottom();
         if (m.type !== 'text_delta') flushMarkdown();
         switch (m.type) {
           case 'choices': {
@@ -513,17 +813,20 @@
             }
             break;
           }
-          case 'draft':
-            draft.value = m.text;
+          case 'draft': {
+            const saved = host.getState?.()?.draft;
+            draft.value = m.text || saved || '';
             draft.focus();
             break;
+          }
           case 'reset':
             thread.replaceChildren();
             el('changes').replaceChildren();
             previous = '';
             clearParts();
             image();
-            locked = offline = false;
+            locked = offline = userScrolledUp = false;
+            jumpLatestBtn.hidden = true;
             el('status').textContent = el('usage').textContent = '';
             delete el('status').dataset.error;
             break;
@@ -536,7 +839,7 @@
               if (r.role === 'assistant') markdown(element, r.content);
               if (r.role === 'user') previous = r.content;
             }
-            thread.scrollTop = thread.scrollHeight;
+            scrollToBottom(true);
             break;
           case 'busy':
             busy = m.value;
@@ -547,20 +850,34 @@
             break;
           case 'status': {
             const statusEl = el('status');
+            const elapsedText = Number.isFinite(m.elapsedMs) ? ' · ' + formatElapsed(m.elapsedMs) : '';
             statusEl.textContent =
-              m.text + (m.disconnected ? ' Resume from history or start a new chat.' : '');
+              m.text + elapsedText + (m.disconnected ? ' Resume from history or start a new chat.' : '');
             statusEl.dataset.error = String(
               !!m.disconnected || /failed|denied|error|unavailable|timed out|rate limit|rejected/i.test(m.text || ''),
             );
+            if (Number.isFinite(m.elapsedMs) && lastAssistantMeta) {
+              lastAssistantMeta.textContent = 'Assistant · ' + formatClock() + ' · ' + formatElapsed(m.elapsedMs);
+            }
             offline = !!m.disconnected;
             if (offline) {
               historySelect.value = '';
               for (const node of calls.values()) {
-                node.textContent = node.textContent.replace(/ · running$/, m.text === 'Cancelled' ? ' · cancelled' : ' · interrupted');
+                node.dataset.state = 'failed';
+                node.textContent = node.textContent.replace(
+                  / · running$/,
+                  m.text === 'Cancelled' ? ' · cancelled' : ' · interrupted',
+                );
               }
             }
             break;
           }
+          case 'queued':
+            add('div', 'Queued · ' + m.text, 'queued-pill');
+            break;
+          case 'queued_delivered':
+            el('status').textContent = 'Queued instruction delivered…';
+            break;
           case 'summary':
             add('small', m.text.slice(0, 220), 'tool-summary');
             break;
@@ -571,6 +888,8 @@
             const item = add('div', '', '', panel);
             item.dataset.file = file;
             add('span', kind + ' · ' + file, '', item).title = file;
+            const openBtn = add('button', 'Open', '', item);
+            openBtn.onclick = () => send('open_changed', { batch, file });
             for (const action of ['Diff', 'Rollback']) {
               const button = add('button', action, '', item);
               button.onclick = () => send(action.toLowerCase(), { batch, file });
@@ -585,15 +904,17 @@
             el('intro')?.remove();
             previous = m.text;
             add('article', m.text, 'user');
+            add('div', 'You · ' + formatClock(), 'msg-meta user-meta');
             clearParts();
             draft.value = '';
+            saveDraftState();
             image();
-            thread.scrollTop = thread.scrollHeight;
+            scrollToBottom(true);
             break;
           case 'reasoning_delta':
             if (!thought) {
-              const group = add('details', '');
-              add('summary', 'Reasoning', '', group);
+              const group = add('details', '', 'thinking');
+              add('summary', 'Thinking', '', group);
               thought = add('article', '', '', group);
             }
             thought.append(m.text);
@@ -605,6 +926,7 @@
               lastText = '';
               body = add('article', '', 'assistant');
               body.dataset.mid = m.messageId || '';
+              lastAssistantMeta = add('div', 'Assistant · ' + formatClock(), 'msg-meta');
               lastRenderAt = 0;
             }
             lastText = m.type === 'text_replace' ? m.text : lastText + m.text;
@@ -617,8 +939,7 @@
                 if (body === target && target.isConnected) {
                   markdown(target, lastText);
                   lastRenderAt = performance.now();
-                  if (thread.scrollHeight - thread.scrollTop - thread.clientHeight < 72)
-                    thread.scrollTop = thread.scrollHeight;
+                  if (!userScrolledUp) thread.scrollTop = thread.scrollHeight;
                 }
               }, 20);
             }
@@ -628,10 +949,19 @@
           case 'tool_done': {
             flushMarkdown();
             lastText = '';
-            const node = calls.get(m.call) || add('div', '', 'tool');
-            calls.set(m.call, node);
-            node.textContent =
-              m.name + ' · ' + (m.type === 'tool_done' ? (m.failed ? 'failed' : 'done') : 'running');
+            let node = calls.get(m.call);
+            if (!node) {
+              node = add('div', '', 'tool');
+              calls.set(m.call, node);
+              callStarts.set(m.call, performance.now());
+            }
+            const state = m.type === 'tool_done' ? (m.failed ? 'failed' : 'done') : 'running';
+            const dur =
+              m.type === 'tool_done' && callStarts.has(m.call)
+                ? ' · ' + formatElapsed(Math.round(performance.now() - callStarts.get(m.call)))
+                : '';
+            node.dataset.state = state;
+            node.textContent = m.name + ' · ' + state + dur;
             body = thought = undefined;
             break;
           }
@@ -643,7 +973,7 @@
             break;
         }
         update();
-        if (scroll) thread.scrollTop = thread.scrollHeight;
+        if (scroll && !userScrolledUp) thread.scrollTop = thread.scrollHeight;
       });
       update();
       send('ready');
