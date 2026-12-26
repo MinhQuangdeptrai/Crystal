@@ -380,7 +380,7 @@ function install(context, inspector, embedded, checkpoint, opts = {}) {
         }
         return;
       }
-      if (!panel.active) return;
+      if (!panel.visible) return;
       if (m.action === 'cancel' && self.busy) {
         stopping = true;
         turn?.abort();

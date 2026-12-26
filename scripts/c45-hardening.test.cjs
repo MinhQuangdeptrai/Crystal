@@ -620,6 +620,28 @@ test('c-45 Main/Side Chat idle engine release reattaches without duplicating his
     'Follow-up turn after idle timeout must stream reply cleanly',
   );
 
+  // Visible split-pane panel (visible=true, active=false) must accept send; hidden panel must block send.
+  await chatApi.chat('', fakeVscode.ViewColumn.Beside);
+  const sidePanel = createdPanels.at(-1);
+  await sidePanel.emitMessage({ action: 'ready' });
+  sidePanel.emitViewState(false, false);
+  await sidePanel.emitMessage({
+    action: 'send',
+    text: 'blocked hidden turn',
+    provider: 'vilao-c45',
+    model: 'deepseek-v4.1-flash',
+  });
+  assert.equal(opens, 2, 'Hidden panel must not dispatch send');
+  sidePanel.emitViewState(true, false);
+  await sidePanel.emitMessage({
+    action: 'send',
+    text: 'split-pane visible turn',
+    provider: 'vilao-c45',
+    model: 'deepseek-v4.1-flash',
+  });
+  assert.equal(opens, 3, 'Visible split-pane panel must accept send even before focus flips active');
+  sidePanel.dispose();
+
   // Repeated open/close of 5 chat panels (alternating Main & Side Chat) must dispose cleanly.
   for (let i = 0; i < 5; i++) {
     await chatApi.chat('', i % 2 === 0 ? fakeVscode.ViewColumn.Active : fakeVscode.ViewColumn.Beside);
