@@ -14,13 +14,13 @@
 ## Mục lục
 
 1. [Các chức năng chính](#1-các-chức-năng-chính)
-2. [Hướng dẫn khởi chạy & mở dự án](#2-hướng-dẫn-khởi-chạy--mở-dự-án)
+2. [Hướng dẫn tải xuống & cài đặt (Windows x64)](#2-hướng-dẫn-tải-xuống--cài-đặt-windows-x64)
 3. [Hướng dẫn thêm Provider, API Key & Fetch Model](#3-hướng-dẫn-thêm-provider-api-key--fetch-model)
 4. [Hướng dẫn sử dụng Chat, Side Chat & Native Agents](#4-hướng-dẫn-sử-dụng-chat-side-chat--native-agents)
 5. [Các chế độ làm việc & phím tắt](#5-các-chế-độ-làm-việc--phím-tắt)
 6. [Giải thích chi tiết từng tính năng nâng cao](#6-giải-thích-chi-tiết-từng-tính-năng-nâng-cao)
 7. [Bảo mật, giới hạn & lưu ý quan trọng](#7-bảo-mật-giới-hạn--lưu-ý-quan-trọng)
-8. [Phát triển & kiểm thử từ mã nguồn](#8-phát-triển--kiểm-thử-từ-mã-nguồn)
+8. [Phát triển, build bộ cài & kiểm thử từ mã nguồn](#8-phát-triển-build-bộ-cài--kiểm-thử-từ-mã-nguồn)
 
 ---
 
@@ -39,12 +39,34 @@
 
 ---
 
-## 2. Hướng dẫn khởi chạy & mở dự án
+## 2. Hướng dẫn tải xuống & cài đặt (Windows x64)
 
-### Chạy bản Portable (Windows x64)
-1. Giải nén toàn bộ tệp ZIP phát hành (hoặc chạy trực tiếp `Crystal.exe` từ thư mục bản đóng gói).
-2. Mở **một thư mục dự án cục bộ** qua `File → Open Folder` (hoặc nút **Create Project**).
-3. Chọn **Trust** (Tin cậy thư mục) khi hộp thoại Workspace Trust hiện lên.
+Tải bản phát hành mới nhất tại trang **[GitHub Releases — Crystal 0.3 Alpha (`v0.3.0-alpha.46`)](https://github.com/MinhQuangdeptrai/Crystal/releases/tag/v0.3.0-alpha.46)**.
+
+### Cách 1: Cài bằng bộ cài đặt tự động `.exe` (Khuyên dùng)
+
+1. Tải tệp **`Crystal-0.3-Alpha-c-46-Setup-win32-x64.exe`** (`424.8 MiB`) từ mục [Releases](https://github.com/MinhQuangdeptrai/Crystal/releases/tag/v0.3.0-alpha.46).
+2. *(Khuyên làm)* Kiểm tra mã SHA-256 trong PowerShell để chắc chắn tệp tải về nguyên vẹn:
+   ```powershell
+   Get-FileHash .\Crystal-0.3-Alpha-c-46-Setup-win32-x64.exe -Algorithm SHA256
+   ```
+   Mã khớp chuẩn: `6948bb3d28bf0449ee3eef6768cc0186d430e19b526a0523b830c0ebe09b4253`
+3. Nháy đúp file `.exe` để chạy trình cài đặt:
+   - Nếu Windows SmartScreen hiện cảnh báo *"Windows protected your PC"* (do bản Alpha chưa ký số), bấm **More info** → **Run anyway**.
+   - Bộ cài chạy ở quyền người dùng (`%LOCALAPPDATA%\Programs\Crystal 0.3 Alpha`), **không cần quyền Admin**, **không sửa biến PATH**, và **không ảnh hưởng đến VS Code đang cài trên máy**.
+   - Tích chọn **Create a desktop shortcut** nếu muốn tạo biểu tượng ngoài màn hình chính, sau đó bấm **Install** → **Finish** để mở Crystal.
+4. **Gỡ cài đặt:** Mở Windows **Settings → Apps → Installed apps → Crystal 0.3 Alpha → Uninstall** (hoặc chạy `unins000.exe` trong thư mục cài đặt).
+
+### Cách 2: Chạy bản Portable `.zip` (không cần cài đặt)
+
+1. Tải tệp **`Crystal-0.3-Alpha-c-46-Portable-win32-x64.zip`** (`538.0 MiB`) từ mục [Releases](https://github.com/MinhQuangdeptrai/Crystal/releases/tag/v0.3.0-alpha.46).
+   - Mã SHA-256 chuẩn: `87dc3098db19f704724d264aea687abc5d184fa2b734bafd1d8d6dd9a0215df5`
+2. Giải nén **toàn bộ** tệp ZIP ra một thư mục ngắn gọn (ví dụ `D:\Apps\Crystal\`).
+3. Chạy trực tiếp **`Crystal.exe`**.
+
+### Bước đầu sau khi mở Crystal
+1. Mở một thư mục dự án cục bộ qua **`File → Open Folder`** (hoặc bấm **Create Project**).
+2. Chọn **Trust** khi hộp thoại Workspace Trust hiện lên.
    - *Lưu ý:* Các công cụ ghi tệp, chạy PowerShell, Crystal Brain, Snapshots và Jcode đều yêu cầu workspace đã được Trust để bảo vệ máy của bạn.
 
 ---
@@ -163,7 +185,7 @@ Crystal sẽ tự tạo sẵn mục **`Vilao · environment`** (`https://api.vil
 
 ---
 
-## 8. Phát triển & kiểm thử từ mã nguồn
+## 8. Phát triển, build bộ cài & kiểm thử từ mã nguồn
 
 Yêu cầu: Windows x64, Node.js (đã kiểm thử trên `v26.13.1`), Git.
 
@@ -176,6 +198,9 @@ node --test (Get-ChildItem scripts\*.test.cjs | ForEach-Object { $_.FullName })
 
 # 3. Kiểm tra bản vá upstream Code - OSS
 git -C upstream/code-oss apply --check ../../patches/code-oss-1.151.1/crystal-upstream.patch
+
+# 4. Đóng gói bộ cài đặt Windows (.exe) từ bản đã stage (cần Inno Setup 6 trong upstream/code-oss)
+node scripts/build-installer.mjs c-46
 ```
 
 Xem thêm danh sách giới hạn hiện tại tại [KNOWN_ISSUES.md](KNOWN_ISSUES.md) và hướng dẫn Crystal Brain tại [extensions/crystal-foundation/BRAIN.md](extensions/crystal-foundation/BRAIN.md).
