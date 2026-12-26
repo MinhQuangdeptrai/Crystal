@@ -1,6 +1,22 @@
-# Acceptance Report — Crystal 0.3 Alpha `c-45` (Performance & Reliability Hardening)
+# Acceptance Report — Crystal 0.3 Alpha `c-46` (Real-World IDE Quality & Developer Experience)
 
 ## Final Classification: **PARTIAL**
+
+**Crystal `c-46`** (built from protected baseline `c-45` `94be167` on branch `codex/c42-corrective`, preserving `c-45`, `c-44`, `c-43`, `c-42`, `c-41`, `c-40`, `c-39`, and `c-13` untouched) upgrades Crystal's daily-driver IDE experience, exposes two high-value native Jcode SDK v1.17 capabilities (**context compaction `compact()`** and **mid-turn message queueing `softInterrupt()`**), documents the full [JCODE_CAPABILITY_MATRIX.md](JCODE_CAPABILITY_MATRIX.md), passes **107/107** source and packaged tests, improves cold (`3,142 ms`) and warm (`2,112 ms`) startup over `c-45`, and passes real-world packaged `Crystal.exe c-46` + polyglot (Python + JavaScript + Arduino Uno compile) live acceptance with `0` stray processes.
+
+Overall classification remains truthfully **`PARTIAL`** due to previously documented out-of-scope / hardware / OS blockers: physical Arduino USB flashing (`0` COM ports), human-supervised `c-42` sign-off (`--supervised-live`), Windows `0xD1` kernel driver BSOD (host OS/driver layer), upstream Jcode plaintext session storage, Windows code signing, and external redistribution review.
+
+### `c-46` highlights
+
+- **Chat & Developer UX (`jcode/chat.html`, `jcode/chat.cjs`)**: Code-block headers with language tag + **`Copy`** button, clickable workspace **file references (`path/file.py:42`)** strictly validated by `scope.safeFile()` opening directly in the editor at the target line, **`Open`** button alongside `Diff` & `Rollback` in `#changes`, Markdown tables, blockquotes & comment highlighting (100% inert DOM), distinct **Thinking** / **Tool execution (with duration)** / **Assistant** styling with sibling `.msg-meta` timestamps & turn elapsed duration, smart scroll anchoring with floating **`↓ Jump to latest`** pill, `Escape` to stop active turn, and webview draft state persistence (`host.getState`/`setState`).
+- **Jcode SDK Capability Integration (`jcode/runtime.cjs`, [JCODE_CAPABILITY_MATRIX.md](JCODE_CAPABILITY_MATRIX.md))**: Audited all `protocol.js` v1.17 / `JcodeClient` interfaces and exposed native **`Compact`** (`client.compact`) and mid-turn **`Queue`** (`client.softInterrupt`) with secret-scrubbing guards.
+- **Real-World Live Acceptance (`package-c-46\Crystal.exe`)**: Verified `Copy` button (`Copied`), clickable `py_service/pricing.py:1` opening in a real editor tab, `"Complete · 4.3s"` & `"Assistant · 11:16 AM · 4.3s"`, `Compact`, restart restore (`2` sessions), and polyglot multi-file fixes passing `python -m unittest`, `node --test`, and `arduino-cli compile --fqbn arduino:avr:uno` (`882 bytes`, `exit 0`, no physical upload), with `0` stray processes.
+- **Package integrity**: `package-c-46` (`3,475` files, inventory SHA-256 `7d187efb1ddedbb58ce28db99a05bb3c6e6f05a24c6a9f9c31c6da623867596d`); ZIP `dist/Crystal-0.3-Alpha-c-46-win32-x64-private.zip` (`3,482` entries, SHA-256 `87DC3098DB19F704724D264AEA687ABC5D184FA2B734BAFD1D8D6DD9A0215DF5`).
+- **Tests**: **107/107 PASS** source (`64.5 s`) and **107/107 PASS** packaged `package-c-46` (`62.6 s`).
+
+---
+
+## Previous milestone: `c-45` (Performance & Reliability Hardening)
 
 **Crystal `c-45`** (built from protected baseline `c-44` `2956d59` on branch `codex/c42-corrective`, preserving `c-44`, `c-43`, `c-42`, `c-41`, `c-40`, `c-39`, and `c-13` untouched) hardens idle memory usage, fixes three real-world chat lifecycle bugs (duplicate history on 120s idle engine restoration, focus/viewState permanently cancelling the 120s idle timer, and split-pane `panel.active` dropping first-click `Send`), verifies **4 genuinely concurrent real Vilao agents** plus **5th-turn rejection** and **independent cancellation**, verifies **rich real Vision comprehension on `claude-haiku-5-5`** (error screenshot, circuit diagram, multi-element UI dashboard, multi-image 2-PNG turn, and negative rejections), passes **105/105** source and packaged tests, and documents an honest Windows BSOD (`0x000000D1` + `LiveKernelEvent 0x1D4`) and Session Privacy evaluation in [STABILITY_REPORT.md](STABILITY_REPORT.md).
 

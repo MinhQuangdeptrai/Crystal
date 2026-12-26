@@ -1,29 +1,29 @@
-# Performance Report (`c-39` → `c-40` → `c-43` → `c-44` → `c-45`)
+# Performance Report (`c-39` → `c-44` → `c-45` → `c-46`)
 
-Measured under identical single-machine Windows x64 conditions via [scripts/perf-benchmark.cjs](scripts/perf-benchmark.cjs) (3 repeated runs per desktop/UI benchmark, Node `v26.13.1`, BSOD-safe sequential execution). Raw JSON receipts: `.crystal-local/perf/c-39.json`, `c-40.json`, `c-41.json`, `c-43.json`, `c-44.json`, and `c-45.json`.
+Measured under identical single-machine Windows x64 conditions via [scripts/perf-benchmark.cjs](scripts/perf-benchmark.cjs) (3 repeated runs per desktop/UI benchmark, Node `v26.13.1`, BSOD-safe sequential execution). Raw JSON receipts: `.crystal-local/perf/c-39.json`, `c-40.json`, `c-41.json`, `c-43.json`, `c-44.json`, `c-45.json`, and `c-46.json`.
 
 ## Summary comparison
 
-| Metric | `c-39` | `c-43` | `c-44` | `c-45` | `c-45` vs `c-44` |
+| Metric | `c-39` | `c-44` | `c-45` | `c-46` | `c-46` vs `c-45` |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| **Cold startup** (median workbench ready) | `3,118 ms` | `3,236 ms` | `3,261 ms` | **`3,245 ms`** | `-16 ms` (`-0.5%`) |
-| **Cold working set / private memory** | `1,681.0 / 1,537.7 MiB` | `1,698.6 / 1,555.4 MiB` | `1,698.6 / 1,561.2 MiB` | **`1,686.1 / 1,549.8 MiB`** | `-12.5 / -11.4 MiB` |
-| **Cold idle CPU** (last 3s of 8s) | `0.28%` | `0.37%` | `0.24%` | **`0.18%`** | `-0.06%` |
-| **Warm startup** (median workbench ready) | `2,192 ms` | `2,207 ms` | `2,168 ms` | `2,205 ms` | `+37 ms` (`+1.7%`) |
-| **Warm working set / private memory** | `1,560.2 / 1,323.3 MiB` | `1,525.7 / 1,306.2 MiB` | `1,542.3 / 1,325.7 MiB` | **`1,532.3 / 1,309.9 MiB`** | `-10.0 / -15.8 MiB` |
-| **Warm idle CPU** (last 3s of 8s) | `0.36%` | `0.56%` | `0.43%` | `0.56%` | `+0.13%` |
-| **Streaming 1,200 chunks (~24.4 KB)** total time | `5,687 ms` | `801 ms` | `801 ms` | **`801 ms`** | `0 ms` (`-85.9%` vs `c-39`) |
-| **Streaming event-loop lag p95** (16 ms timer) | `65.2 ms` | `2.9 ms` | `3.1 ms` | `3.6 ms` | `+0.5 ms` (`-94.5%` vs `c-39`) |
-| **Streaming event-loop lag max** | `77.4 ms` | `6.0 ms` | `4.9 ms` | `5.7 ms` | `+0.8 ms` (`-92.6%` vs `c-39`) |
-| **Streaming DOM mutations** | `1,201` | `34` | `35` | **`34`** | `-1` (`-97.2%` vs `c-39`) |
-| **Large history render** (160 msgs, 66,665 px) | `18 ms` | `17 ms` | `17 ms` | **`16 ms`** | `-1 ms` |
-| **Brain 400-file cold scan** | `950.4 ms` | `1,025.5 ms` | `1,105.0 ms` | **`1,012.6 ms`** | `-92.4 ms` (`-8.4%`) |
-| **Brain 400-file warm incremental scan** (1 edit) | `443.5 ms` | `530.6 ms` | `537.3 ms` | `542.8 ms` | `+5.5 ms` |
-| **Brain `build_task_context` query** | `9.68 ms` | `8.48 ms` | `7.83 ms` | `10.63 ms` | `+2.80 ms` |
-| **Jcode first open** (cold `runtime.verify`) | `1,092 ms` | `1,138 ms` | `1,246 ms` | **`1,119 ms`** | `-127 ms` (`-10.2%`) |
-| **Jcode second open** (stamp-cached `verify`) | `491 ms` | `248 ms` | `250 ms` | `252 ms` | `+2 ms` (`-48.7%` vs `c-39`) |
-| **Two concurrent Jcode opens total** | `1,582 ms` | `1,386 ms` | `1,496 ms` | **`1,371 ms`** | `-125 ms` (`-8.4%`) |
-| **Cleanup / leaked `jcode` + `bridge` processes** | `307 ms` / `0` leaked | `321 ms` / `0` leaked | `310 ms` / `0` leaked | **`321 ms` / `0` leaked** | `0` leaked |
+| **Cold startup** (median workbench ready) | `3,118 ms` | `3,261 ms` | `3,245 ms` | **`3,142 ms`** | `-103 ms` (`-3.2%`) |
+| **Cold working set / private memory** | `1,681.0 / 1,537.7 MiB` | `1,698.6 / 1,561.2 MiB` | `1,686.1 / 1,549.8 MiB` | `1,694.7 / 1,558.6 MiB` | `+8.6 / +8.8 MiB` |
+| **Cold idle CPU** (last 3s of 8s) | `0.28%` | `0.24%` | `0.18%` | `0.28%` | `+0.10%` |
+| **Warm startup** (median workbench ready) | `2,192 ms` | `2,168 ms` | `2,205 ms` | **`2,112 ms`** | `-93 ms` (`-4.2%`) |
+| **Warm working set / private memory** | `1,560.2 / 1,323.3 MiB` | `1,542.3 / 1,325.7 MiB` | `1,532.3 / 1,309.9 MiB` | `1,554.4 / 1,318.1 MiB` | `+22.1 / +8.2 MiB` |
+| **Warm idle CPU** (last 3s of 8s) | `0.36%` | `0.43%` | `0.56%` | **`0.37%`** | `-0.19%` |
+| **Streaming 1,200 chunks (~24.4 KB)** total time | `5,687 ms` | `801 ms` | `801 ms` | `849 ms` | `+48 ms` (`-85.1%` vs `c-39`) |
+| **Streaming event-loop lag p95** (16 ms timer) | `65.2 ms` | `3.1 ms` | `3.6 ms` | `5.5 ms` | `+1.9 ms` (`-91.6%` vs `c-39`) |
+| **Streaming event-loop lag max** | `77.4 ms` | `4.9 ms` | `5.7 ms` | `7.9 ms` | `+2.2 ms` (`-89.8%` vs `c-39`) |
+| **Streaming DOM mutations** | `1,201` | `35` | `34` | `37` | `+3` (`-96.9%` vs `c-39`) |
+| **Large history render** (160 msgs, 70,870 px) | `18 ms` | `17 ms` | `16 ms` | `22 ms` | `+6 ms` (with code headers/Copy) |
+| **Brain 400-file cold scan** | `950.4 ms` | `1,105.0 ms` | `1,012.6 ms` | **`997.5 ms`** | `-15.1 ms` |
+| **Brain 400-file warm incremental scan** (1 edit) | `443.5 ms` | `537.3 ms` | `542.8 ms` | **`522.6 ms`** | `-20.2 ms` |
+| **Brain `build_task_context` query** | `9.68 ms` | `7.83 ms` | `10.63 ms` | **`7.90 ms`** | `-2.73 ms` |
+| **Jcode first open** (cold `runtime.verify`) | `1,092 ms` | `1,246 ms` | `1,119 ms` | **`1,107 ms`** | `-12 ms` |
+| **Jcode second open** (stamp-cached `verify`) | `491 ms` | `250 ms` | `252 ms` | **`246 ms`** | `-6 ms` (`-49.9%` vs `c-39`) |
+| **Two concurrent Jcode opens total** | `1,582 ms` | `1,496 ms` | `1,371 ms` | **`1,353 ms`** | `-18 ms` |
+| **Cleanup / leaked `jcode` + `bridge` processes** | `307 ms` / `0` leaked | `310 ms` / `0` leaked | `321 ms` / `0` leaked | **`308 ms` / `0` leaked** | `-13 ms` / `0` leaked |
 
 ## `c-45` Per-Process Idle Memory Profile & `< 1 GiB` Floor Analysis
 

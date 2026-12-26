@@ -2,6 +2,17 @@
 
 ## Current checkpoint
 
+**c-46 · Real-World IDE Quality & Developer Experience · PARTIAL** — [Crystal.exe](.crystal-local/m7/package-c-46/Crystal.exe) and [private ZIP](dist/Crystal-0.3-Alpha-c-46-win32-x64-private.zip). Verified **3,475** payload files (inventory SHA-256 `7d187efb1ddedbb58ce28db99a05bb3c6e6f05a24c6a9f9c31c6da623867596d`, 10 workbench checksums, managed Jcode `575` files) and **3,482** ZIP entries (SHA-256 `87dc3098db19f704724d264aea687abc5d184fa2b734bafd1d8d6dd9a0215df5`). Branch `codex/c42-corrective`, built from `94be167` (`c-45`), preserving `c-45`, `c-44`, `c-43`, `c-42`, `c-41`, `c-40`, `c-39`, and `payload-c-13.json` untouched.
+
+Key outcomes:
+- **Chat & Workspace Developer UX**: Added code-block language headers & `Copy` buttons, safe clickable workspace file references (`path:line` validated via `scope.safeFile` opening directly in editor), `Open` action alongside `Diff` & `Rollback` in `#changes`, Markdown tables/blockquotes/comments (inert DOM), clear visual distinction between Thinking / Tool execution (with elapsed duration) / Assistant responses, sibling `.msg-meta` timestamps + elapsed execution time, smart scroll anchoring + `↓ Jump to latest`, `Escape` cancel shortcut, and webview draft persistence (`host.getState`/`setState`).
+- **Jcode SDK Audit & Integrations**: Created [JCODE_CAPABILITY_MATRIX.md](JCODE_CAPABILITY_MATRIX.md) from pinned `protocol.js` v1.17 / `client.js` and integrated native **`Compact`** (`client.compact`) and mid-turn **`Queue`** (`client.softInterrupt`) with secret guards.
+- **Verification**: **107/107 PASS** source & packaged `package-c-46`; real packaged `Crystal.exe c-46` GUI verified (`Copy`, clickable `py_service/pricing.py:1` editor open, elapsed `4.3s`, `Compact`, restart restore, independent Main/Side models); real polyglot multi-file coding passed `python -m unittest`, `node --test`, and `arduino-cli compile --fqbn arduino:avr:uno` (`882 bytes`, `exit 0`); cold/warm startup improved (`3,142 ms` / `2,112 ms`); `0` stray processes; `c-45` & `c-44` rollbacks verified.
+- **Rollback**: Switch to `c-45` (`94be167`, `package-c-45\Crystal.exe`, ZIP SHA-256 `48ba4e9af4acded75d3020743b6b462b8dbc5745303e13c30f76904cfe39c887`) or `c-44` (`2956d59`).
+- **Remaining Open**: Physical Arduino USB upload/serial (`0` ports), human-supervised `c-42` sign-off (`--supervised-live`), Windows `0xD1` driver BSOD (OS/driver layer), upstream Jcode at-rest encryption, Windows code signing, external redistribution review.
+
+## Prior checkpoint (`c-45`)
+
 **c-45 · Performance & Reliability Hardening · PARTIAL** — [Crystal.exe](.crystal-local/m7/package-c-45/Crystal.exe) and [private ZIP](dist/Crystal-0.3-Alpha-c-45-win32-x64-private.zip). Verified **3,475** payload files (inventory SHA-256 `77b95e49eb5b3796ec2a3550b83900b4d2835f4f41619484435df832b1e4ce30`, 10 workbench checksums, managed Jcode `575` files) and **3,482** ZIP entries (SHA-256 `48ba4e9af4acded75d3020743b6b462b8dbc5745303e13c30f76904cfe39c887`). Branch `codex/c42-corrective`, built from `2956d59` (`c-44`), preserving `c-44`, `c-43`, `c-42`, `c-41`, `c-40`, `c-39`, and `payload-c-13.json` untouched.
 
 Key outcomes:

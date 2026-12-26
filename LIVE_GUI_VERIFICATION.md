@@ -1,4 +1,21 @@
-# Live GUI Verification (`Crystal 0.3 Alpha · c-45`, `c-44`, `c-43` & `c-41`)
+# Live GUI Verification (`Crystal 0.3 Alpha · c-46`, `c-45`, `c-44`, `c-43` & `c-41`)
+
+## `c-46` Real-World IDE Quality & Developer Experience
+
+Executed against packaged `D:\Crystal\.crystal-local\m7\package-c-46\Crystal.exe` and packaged `package-c-46\resources\app\extensions\crystal-foundation\jcode\runtime\jcode.exe` on a disposable polyglot repository (Python + JavaScript + Arduino `.ino`), using real Vilao models (`deepseek-v4.1-flash`, `zai-org/glm-5.3-flash`), `{ flag: 'wx' }` single-shot locks, and `0` auto-retries.
+
+| Scenario | Result | Evidence |
+| --- | --- | --- |
+| **Live Main + Side Chat independent models & sync** | **PASS** | `Fetch Models` synced `7` live Vilao models; Main (`deepseek-v4.1-flash`) & Side (`zai-org/glm-5.3-flash`, `sideContainsOk: true`) ran independently side-by-side. |
+| **Code-block `Copy` button** | **PASS** | Rendered `button.copy-code` clicked on real streamed Python code block; UI confirmed `Copied` (`copyCount: 1, copyWorked: true`). |
+| **Clickable workspace file references (`file-ref`)** | **PASS** | Clicked rendered `py_service/pricing.py:1` pill inside chat response → VS Code opened `pricing.py` in a real editor tab (`fileOpenedInEditor: true`). |
+| **Elapsed execution time & timestamps** | **PASS** | Status bar showed `"Complete · 4.3s"`; sibling `.msg-meta` showed `"Assistant · 11:16 AM · 4.3s"` without breaking `article.assistant` hash parity. |
+| **Jcode native `Compact` button** | **PASS** | `#compact` enabled on active session and dispatched `engine.compact()` cleanly (`Compacting session context…`). |
+| **Restart session restoration** | **PASS** | Full close & relaunch restored saved sessions (`restoredSessionCount: 2`). |
+| **Polyglot multi-file coding & verification (Python + JS + Arduino)** | **PASS** | Single live Jcode session (`21.4 s`, `8` scoped approvals, `28,784 in / 1,168 out`) fixed all 3 files (`py_service/pricing.py`, `js_utils/math.cjs`, `BlinkLab/BlinkLab.ino`, `3 files changed, 3 insertions(+), 3 deletions(-)`); `python -m unittest` **PASS**, `node --test js_utils/math.test.cjs` **PASS**, and `arduino-cli --config-file ... compile --fqbn arduino:avr:uno BlinkLab.ino` **PASS** (`882 bytes`, `ARDUINO_EXIT=0`, no physical upload). |
+| **Process cleanup** | **PASS** | `strayCrystal: 0`, `strayJcodeBridge: 0`. |
+
+---
 
 ## `c-45` Performance Hardening, 4 Concurrent Agents, Real Vision & 120s Idle Restoration
 
