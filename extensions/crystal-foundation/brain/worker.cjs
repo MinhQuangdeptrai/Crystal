@@ -4,6 +4,7 @@ const { Brain } = require('./store.cjs');
 const { query, status, notes, overview } = require('./query.cjs');
 const scope = require('./scope.cjs');
 const brain = new Brain(workerData);
+if (workerData?.resumeKey) brain.reopen(workerData.resumeKey);
 function panel() {
   brain.guard();
   const db = brain.db;
@@ -57,7 +58,7 @@ parentPort.on('message', ({ id, op, args }) => {
       else if (op !== 'panel') throw Error('Unknown operation');
       result = panel();
     }
-    parentPort.postMessage({ id, result });
+    parentPort.postMessage({ id, result, scopeKey: brain.id?.key });
   } catch (e) {
     console.warn(
       'Crystal Brain operation failed',

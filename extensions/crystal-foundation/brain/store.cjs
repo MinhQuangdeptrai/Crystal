@@ -90,6 +90,31 @@ class Brain {
     this.db = null;
     this.ready = false;
   }
+  reopen(resumeKey) {
+    if (this.db || !resumeKey) return false;
+    try {
+      const id = scope.identity(this.root);
+      if (id.key !== resumeKey) return false;
+      const file = path.join(this.storage, id.key + '.sqlite');
+      if (!fs.existsSync(file)) return false;
+      const db = open(file);
+      const snapshot = db.prepare('SELECT data FROM meta WHERE id=1').get();
+      const previous = snapshot ? JSON.parse(snapshot.data) : null;
+      if (!previous || previous.config !== this.config || previous.revision !== id.revision) {
+        db.close();
+        return false;
+      }
+      this.id = id;
+      this.file = file;
+      this.db = db;
+      this.last = previous.updated;
+      this.ready = true;
+      return true;
+    } catch {
+      this.close();
+      return false;
+    }
+  }
   guard() {
     if (!this.ready || !scope.sameScope(this.root, this.id)) throw Error('Refresh required');
     const snapshot = this.db.prepare('SELECT data FROM meta WHERE id=1').get();

@@ -231,12 +231,14 @@ function install(context, inspector, embedded, checkpoint, opts = {}) {
       post({ type: 'reset' });
       choices();
     }
-    panel.onDidChangeViewState(() => {
-      if (!panel.visible && !self.busy) scheduleIdle();
-      else clearIdle();
+    const viewStateListener = panel.onDidChangeViewState(() => {
+      if (!self.busy && engine) scheduleIdle();
     });
+    let messageListener;
     panel.onDidDispose(() => {
       clearIdle();
+      viewStateListener?.dispose?.();
+      messageListener?.dispose?.();
       panels.delete(self);
       void reset();
     });
@@ -257,7 +259,7 @@ function install(context, inspector, embedded, checkpoint, opts = {}) {
       notify('Running · ' + action);
       return true;
     };
-    async function start(provider, model, row) {
+    async function start(provider, model, row, reattach = false) {
       const p = profiles.all().find((i) => i.id === provider);
       if (!p || !modelId(model) || !p.models.includes(model)) throw Error();
       const key = await profiles.credential(p);
@@ -331,11 +333,11 @@ function install(context, inspector, embedded, checkpoint, opts = {}) {
           ...rows().filter((r) => !r.shared && r.uid !== uid),
         ]);
       for (const item of panels) item.choices();
-      if (row)
+      if (row && !reattach)
         for (const change of context.workspaceState.get('crystal.jcode.changes.' + uid, [])) changed(change);
-      if (row) post({ type: 'history', rows: engine.history });
+      if (row && !reattach) post({ type: 'history', rows: engine.history });
     }
-    web.onDidReceiveMessage(async (m) => {
+    messageListener = web.onDidReceiveMessage(async (m) => {
       if (!valid() || !m) return;
       if (m.action === 'ready') {
         choices();
@@ -463,7 +465,7 @@ function install(context, inspector, embedded, checkpoint, opts = {}) {
         }
         clearIdle();
         turn = new AbortController();
-        if (!engine && selected) await start(selected.provider, selected.model, selected);
+        if (!engine && selected) await start(selected.provider, selected.model, selected, true);
         if (!engine) await start(m.provider, m.model);
         if (!valid() || stopping || selected.provider !== m.provider || selected.model !== m.model) return;
         await checkpoint();

@@ -238,6 +238,7 @@ function serveBridge({ storageDir, profiles, getWorkspaceInfo, queryBrain, commi
   });
   server.maxConnections = 8;
   server.listen(pipe);
+  server.unref();
   server.on('error', () => {});
 
   // Descriptor stores only the private pipe endpoint and ephemeral auth token, never API keys.

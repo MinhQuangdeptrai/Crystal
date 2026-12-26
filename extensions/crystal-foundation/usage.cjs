@@ -6,7 +6,8 @@ const { randomBytes } = require('node:crypto');
 const path = require('node:path');
 const { identityAsync } = require('./brain/scope.cjs');
 
-const css = readFileSync(path.join(__dirname, 'home.css'), 'utf8');
+let cachedCss;
+const css = () => (cachedCss ??= readFileSync(path.join(__dirname, 'home.css'), 'utf8'));
 const escape = (value) => String(value).replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[c]);
@@ -28,7 +29,7 @@ function createPage(context, { id, title, actions, render }) {
       <html lang="en"><head><meta charset="UTF-8">
       <meta name="viewport" content="width=device-width, initial-scale=1">
       <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-${nonce}'; script-src 'nonce-${nonce}'; base-uri 'none'; form-action 'none'">
-      <title>${escape(title)}</title><style nonce="${nonce}">${css}</style></head>
+      <title>${escape(title)}</title><style nonce="${nonce}">${css()}</style></head>
       <body><main>${render(model)}</main>
       <script nonce="${nonce}">
         const api = acquireVsCodeApi();

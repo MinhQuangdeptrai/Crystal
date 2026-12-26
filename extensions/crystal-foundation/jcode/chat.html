@@ -487,7 +487,7 @@
               new Option('New session', ''),
               ...m.rows.map((r) => new Option(r.model + ' · ' + new Date(r.time).toLocaleString(), r.uid)),
             );
-            locked = !!current;
+            locked = busy ? locked || !!current : !!current;
             if (current) {
               provider.value = current.provider;
               historySelect.value = current.uid;
@@ -495,7 +495,7 @@
             if (!current && options.some((p) => p.id === priorProvider)) provider.value = priorProvider;
             models(current ? current.model : provider.value === priorProvider ? priorModel : undefined);
             el('project').textContent = m.root;
-            if (!model.value && !modelFilter.value.trim())
+            if (!busy && !model.value && !modelFilter.value.trim())
               el('status').textContent = 'Add a provider and model in Providers.';
             break;
           }
@@ -528,6 +528,8 @@
             delete el('status').dataset.error;
             break;
           case 'history':
+            thread.replaceChildren();
+            clearParts();
             for (const r of m.rows) {
               if (r.role === 'assistant' && !r.content) continue;
               const element = add('article', r.content, r.role);

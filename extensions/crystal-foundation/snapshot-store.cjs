@@ -23,10 +23,11 @@ function absent(root, file) {
   }
 }
 class History {
-  constructor({ root, storage, exclude = [] }) {
+  constructor({ root, storage, exclude = [], resumeKey = null }) {
     this.root = root;
     this.exclude = exclude;
     this.storage = storage;
+    this.resumeKey = resumeKey;
     fs.mkdirSync(storage, { recursive: true, mode: 0o700 });
   }
   open() {
@@ -47,6 +48,7 @@ class History {
         'CREATE TABLE IF NOT EXISTS changes(batch TEXT, at INTEGER, file TEXT, old TEXT, current TEXT, size INTEGER, PRIMARY KEY(batch,file));',
     );
     this.id = id;
+    if (this.resumeKey && this.resumeKey === id.key) this.started = true;
   }
   // Managed mutations and their M9 preimages share the worker queue with watcher scans.
   apply({ key, rows, dirty }) {
@@ -202,6 +204,7 @@ class History {
     }
   }
   get({ key, batch, file }) {
+    if (!this.id) this.open();
     if (key !== this.id?.key || !scope.sameScope(this.root, this.id)) throw Error('Scope changed');
     const rows = this.db
       .prepare('SELECT file,old,current FROM changes WHERE batch=? AND (? IS NULL OR file=?)')

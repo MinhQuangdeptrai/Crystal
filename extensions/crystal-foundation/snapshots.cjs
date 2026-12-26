@@ -4,7 +4,8 @@ const { Worker } = require('node:worker_threads');
 const scope = require('./brain/scope.cjs');
 const { restore } = require('./snapshot-restore.cjs');
 
-function install(context) {
+function install(context, opts = {}) {
+  const idleMs = Number.isFinite(opts.idleMs) && opts.idleMs >= 0 ? opts.idleMs : 60000;
   const v = require('vscode');
   const { workspace: ws, window: w, commands } = v;
   const changed = new v.EventEmitter();
@@ -60,25 +61,69 @@ function install(context) {
     const storage = path.join(context.storageUri.fsPath, 'snapshots');
     if (!path.relative(root, storage).startsWith('..') && !path.isAbsolute(path.relative(root, storage)))
       return publish('Snapshot storage must be outside the project');
-    const worker = new Worker(path.join(__dirname, 'snapshot-store.cjs'), {
-      workerData: { snapshots: true, root, storage, exclude },
-    });
     const watcher = ws.createFileSystemWatcher(new v.RelativePattern(folder, '**/*'));
     const waiting = new Map(),
       created = new Set();
-    let id = 0,
+    let worker,
+      idleTimer,
+      lastKey,
+      id = 0,
       timer,
       running = false,
       pending = false;
-    const client = (current = { root, exclude, call, scan, dispose, created });
+    const clearIdle = () => {
+      if (idleTimer) {
+        clearTimeout(idleTimer);
+        idleTimer = undefined;
+      }
+    };
+    const scheduleIdle = () => {
+      clearIdle();
+      if (current !== client || !worker || waiting.size > 0 || timer || running || idleMs <= 0) return;
+      idleTimer = setTimeout(() => {
+        idleTimer = undefined;
+        if (current !== client || !worker || waiting.size > 0 || timer || running) return;
+        const w = worker;
+        worker = undefined;
+        void w.terminate().catch(() => {});
+      }, idleMs);
+      idleTimer.unref?.();
+    };
+    function ensureWorker() {
+      if (worker) return worker;
+      const w = new Worker(path.join(__dirname, 'snapshot-store.cjs'), {
+        workerData: { snapshots: true, root, storage, exclude, resumeKey: lastKey },
+      });
+      worker = w;
+      const onStop = () => {
+        if (worker !== w) return;
+        failed();
+      };
+      w.on('error', onStop);
+      w.on('exit', onStop);
+      w.on('message', (m) => {
+        if (worker !== w) return;
+        const task = waiting.get(m.id);
+        if (!task) return;
+        waiting.delete(m.id);
+        if (m.error) task.reject(Error('Unavailable'));
+        else task.resolve(m.result);
+        if (waiting.size === 0) scheduleIdle();
+      });
+      return w;
+    }
+    const client = (current = { root, exclude, call, scan, dispose, created, hasWorker: () => !!worker });
     function dispose() {
       if (current !== client) return;
       current = undefined;
+      clearIdle();
       clearTimeout(timer);
       watcher.dispose();
       for (const task of waiting.values()) task.reject(Error('Stopped'));
       waiting.clear();
-      return worker.terminate();
+      const w = worker;
+      worker = undefined;
+      return w ? w.terminate() : Promise.resolve(0);
     }
     function failed() {
       if (current === client) {
@@ -86,20 +131,18 @@ function install(context) {
         publish('Snapshots stopped · refresh to retry');
       }
     }
-    worker.on('error', failed);
-    worker.on('exit', failed);
-    worker.on('message', (m) => {
-      const task = waiting.get(m.id);
-      if (!task) return;
-      waiting.delete(m.id);
-      if (m.error) task.reject(Error('Unavailable'));
-      else task.resolve(m.result);
-    });
     function call(query) {
       return new Promise((resolve, reject) => {
         if (current !== client) return reject(Error('Stopped'));
+        clearIdle();
+        let w;
+        try {
+          w = ensureWorker();
+        } catch {
+          return reject(Error('Unavailable'));
+        }
         waiting.set(++id, { resolve, reject });
-        worker.postMessage({ id, query, created: query ? [] : [...created] });
+        w.postMessage({ id, query, created: query ? [] : [...created] });
         if (!query) created.clear();
       });
     }
@@ -118,13 +161,15 @@ function install(context) {
       if (!force) running = true;
       try {
         const data = await call();
-        if (current === client)
+        if (current === client) {
+          if (data?.key) lastKey = data.key;
           publish(
             data.count +
               (data.count === 1 ? ' file tracked' : ' files tracked') +
               (data.skipped ? ' · ' + data.skipped + ' skipped' : ''),
             data,
           );
+        }
         return data;
       } catch {
         if (current === client) publish('Snapshot scan failed · refresh to retry');
@@ -133,6 +178,8 @@ function install(context) {
         if (pending && current === client) {
           pending = false;
           schedule();
+        } else if (current === client && waiting.size === 0) {
+          scheduleIdle();
         }
       }
     }

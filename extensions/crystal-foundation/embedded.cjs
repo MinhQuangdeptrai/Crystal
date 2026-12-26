@@ -2,13 +2,13 @@
 const fs = require('node:fs'),
   path = require('node:path'),
   crypto = require('node:crypto');
-const { run, setup, home, drivers, list } = require('./arduino.cjs');
-const fw = require('./firmware.cjs'),
-  manager = require('./embedded-manager.cjs'),
-  serial = require('./serial.cjs'),
-  embeddedTools = require('./embedded-tools.cjs');
 const { canonical, secret, hash } = require('./brain/scope.cjs');
-let cachedArduinoHtml;
+let cachedArduinoHtml, modArduino, modFw, modManager, modSerial, modEmbeddedTools;
+const getArduino = () => (modArduino ??= require('./arduino.cjs'));
+const getFw = () => (modFw ??= require('./firmware.cjs'));
+const getManager = () => (modManager ??= require('./embedded-manager.cjs'));
+const getSerial = () => (modSerial ??= require('./serial.cjs'));
+const getEmbeddedTools = () => (modEmbeddedTools ??= require('./embedded-tools.cjs'));
 function projectSettings(state, root) {
   const key = 'crystal.embedded.' + hash(root);
   return {
@@ -23,15 +23,32 @@ function install(context) {
   const out = w.createOutputChannel('Crystal Embedded');
   const problems = v.languages.createDiagnosticCollection('Crystal Embedded');
   const change = new v.EventEmitter();
-  const log = new serial.BufferLog();
-  let busy = false,
+  let log,
+    busy = false,
     last,
     devices = [],
     watch,
     scanning = false,
     visible = false,
     disposed = false,
-    serialMonitor;
+    serialMonitor,
+    toolBridge;
+  const ensureLog = () => (log ??= new (getSerial().BufferLog)());
+  const ensureMonitor = () =>
+    (serialMonitor ??= getSerial().createMonitor({
+      vscode: v,
+      dirname: __dirname,
+      root,
+      config,
+      save,
+      log: ensureLog(),
+      confirm,
+      selectPort,
+      checkPort,
+      exclusive,
+      onChange: () => change.fire(),
+      fail,
+    }));
   const root = () => {
     const f = ws.workspaceFolders?.[0];
     if (
@@ -74,13 +91,14 @@ function install(context) {
     scanning = true;
     try {
       const folder = root();
+      const { home } = getArduino();
       if (
         !fs.existsSync(path.join(home, 'data', 'package_index.json')) ||
         !fs.existsSync(path.join(home, 'data', 'package_esp32_index.json'))
       ) {
         await exclusive(actions.setup);
       }
-      const found = await fw.devices();
+      const found = await getFw().devices();
       if (folder !== root()) return;
       if (JSON.stringify(devices) !== JSON.stringify(found)) {
         devices = found;
@@ -95,8 +113,8 @@ function install(context) {
     }
   }
   async function selectPort() {
-    if (serialMonitor.connected()) throw Error('Disconnect the monitor before changing ports.');
-    devices = await fw.devices();
+    if (serialMonitor?.connected()) throw Error('Disconnect the monitor before changing ports.');
+    devices = await getFw().devices();
     if (!devices.length) return void w.showInformationMessage('No serial devices. Connect a USB board to upload. Verify works without a port.');
     const pick = await w.showQuickPick(
       devices.map((d) => ({
@@ -106,16 +124,17 @@ function install(context) {
       { title: 'Serial port · verify physical device' },
     );
     if (pick) {
-      log.clear();
+      log?.clear();
       await save({ port: pick.label });
     }
   }
   async function checkPort(port) {
-    if (!port || !(await fw.devices()).some((d) => d.port === port))
+    if (!port || !(await getFw().devices()).some((d) => d.port === port))
       throw Error('Select a currently connected serial port.');
   }
   async function selectSketch(create = false) {
     const folder = root();
+    const fw = getFw();
     const files = create ? [] : await ws.findFiles('**/*.ino', '**/{node_modules,.git,build,.crystal-local}/**', 500);
     const entries = files
       .map((u) => path.relative(folder, u.fsPath))
@@ -146,6 +165,8 @@ function install(context) {
     await w.showTextDocument(v.Uri.file(fw.sketch(folder, file)));
   }
   async function build(upload = false, valid = () => true, signal) {
+    const { run, home } = getArduino();
+    const fw = getFw();
     const folder = root(),
       cfg = config(),
       file = fw.sketch(folder, cfg.sketch),
@@ -157,7 +178,7 @@ function install(context) {
     )
       throw Error('Save edited project files before compiling.');
     await fw.details(cfg, signal);
-    if (upload && serialMonitor.connected()) throw Error('Disconnect Serial Monitor before uploading.');
+    if (upload && serialMonitor?.connected()) throw Error('Disconnect Serial Monitor before uploading.');
     if (!valid() || root() !== folder) throw Error('Workspace changed.');
     out.clear();
     out.show(true);
@@ -213,7 +234,7 @@ function install(context) {
           ))
         )
           return result;
-        if (root() !== folder || serialMonitor.connected() || config().port !== cfg.port)
+        if (root() !== folder || serialMonitor?.connected() || config().port !== cfg.port)
           throw Error('Device state changed.');
         await checkPort(cfg.port);
         await run(['upload', '-b', board, '-p', cfg.port, '--input-dir', output, file], false, (text) =>
@@ -236,27 +257,15 @@ function install(context) {
     out.appendLine(String(e.message).slice(-4000));
     w.showErrorMessage(String(e.message).slice(0, 250));
   }
-  serialMonitor = serial.createMonitor({
-    vscode: v,
-    dirname: __dirname,
-    root,
-    config,
-    save,
-    log,
-    confirm,
-    selectPort,
-    checkPort,
-    exclusive,
-    onChange: () => change.fire(),
-    fail,
-  });
   const actions = {
     setup: async () => {
-      await setup();
+      await getArduino().setup();
       for (const k of ['core', 'lib']) await execute([k, 'update-index']);
       if (visible) visibility(true);
     },
     drivers: async () => {
+      const { run, home, drivers, list } = getArduino();
+      const fw = getFw();
       out.show(true);
       out.appendLine('Windows serial and USB issues · ' + JSON.stringify(await drivers()));
       const boards = list((await run(['board', 'listall']))?.boards);
@@ -278,17 +287,17 @@ function install(context) {
         }
       }
     },
-    boards: () => manager.manage('core', w, execute),
-    libraries: () => manager.manage('lib', w, execute),
-    board: async () => save(await manager.selectBoard(w)),
-    options: async () => save(await manager.options(w, config())),
+    boards: () => getManager().manage('core', w, execute),
+    libraries: () => getManager().manage('lib', w, execute),
+    board: async () => save(await getManager().selectBoard(w)),
+    options: async () => save(await getManager().options(w, config())),
     sketch: selectSketch,
     create: () => selectSketch(true),
-    reopen: () => w.showTextDocument(v.Uri.file(fw.sketch(root(), config().sketch))),
+    reopen: () => w.showTextDocument(v.Uri.file(getFw().sketch(root(), config().sketch))),
     port: selectPort,
     verify: () => build(),
     upload: () => build(true),
-    serial: () => serialMonitor.open(),
+    serial: () => ensureMonitor().open(),
     deps: async () => {
       const cfg = config();
       out.show(true);
@@ -307,7 +316,7 @@ function install(context) {
   async function execute(args) {
     out.show(true);
     out.appendLine(args.join(' '));
-    await run(args, false, (text) => out.append(text));
+    await getArduino().run(args, false, (text) => out.append(text));
     out.appendLine('Done');
   }
   for (const [name, action] of Object.entries(actions)) {
@@ -335,7 +344,7 @@ function install(context) {
       return {
         sketch: c.sketch, board: c.board, port: c.port, count: devices.length,
         offline: !!c.port && !devices.some(d => d.port === c.port),
-        options: Object.values(c.options || {}).join(', '), busy, status: serialMonitor.status(),
+        options: Object.values(c.options || {}).join(', '), busy, status: serialMonitor ? serialMonitor.status() : 'Disconnected',
         result: last ? (last.success ? 'Passed' : 'Failed') : '',
       };
     } catch { return { unavailable: true }; }
@@ -391,35 +400,38 @@ function install(context) {
     change,
     provider,
     ws.onDidChangeWorkspaceFolders(() => {
-      serialMonitor.disconnect();
-      log.clear();
+      serialMonitor?.disconnect();
+      log?.clear();
       last = undefined;
       devices = [];
       problems.clear();
-      serialMonitor.closePanel();
+      serialMonitor?.closePanel();
       change.fire();
     }),
     {
       dispose() {
         disposed = true;
         clearInterval(watch);
-        serialMonitor.dispose();
+        serialMonitor?.dispose();
       },
     },
   );
 
-  return embeddedTools.createBridge({
-    fs,
-    fw,
-    hash,
-    secret,
-    root,
-    config,
-    getLast: () => last,
-    getSerialLines: () => log.lines,
-    confirm,
-    exclusive,
-    build,
-  });
+  return (...args) => {
+    toolBridge ??= getEmbeddedTools().createBridge({
+      fs,
+      fw: getFw(),
+      hash,
+      secret,
+      root,
+      config,
+      getLast: () => last,
+      getSerialLines: () => ensureLog().lines,
+      confirm,
+      exclusive,
+      build,
+    });
+    return toolBridge(...args);
+  };
 }
 module.exports = { install, projectSettings };
