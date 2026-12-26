@@ -7,7 +7,7 @@
 **Crystal** là AI coding IDE cục bộ (local-first) dành cho Windows x64, xây dựng trên nền **Microsoft Code - OSS (`1.151.1`)** và tích hợp sâu **Jcode** làm lõi thực thi agent. Crystal hỗ trợ kết nối bất kỳ nhà cung cấp AI tương thích chuẩn OpenAI nào qua API key, đồng bộ danh sách model động qua `GET /models`, chỉnh sửa đa tệp có kiểm soát với Diff/Rollback cục bộ, chỉ mục ngữ cảnh dự án **Crystal Brain**, và chế độ phát triển phần cứng **Arduino Embedded Mode**.
 
 > [!NOTE]
-> Phiên bản hiện tại là **Crystal 0.3 Alpha (`c-46`)** — bản phát triển thử nghiệm (unsigned portable Windows x64). Xem đầy đủ trạng thái kiểm thử và giới hạn tại [ACCEPTANCE_REPORT.md](ACCEPTANCE_REPORT.md), [KNOWN_ISSUES.md](KNOWN_ISSUES.md) và [STABILITY_REPORT.md](STABILITY_REPORT.md).
+> Phiên bản hiện tại là **Crystal 0.3 Alpha (`c-46`)** — bản phát triển thử nghiệm (unsigned portable Windows x64). Xem các giới hạn hiện tại tại [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
 ---
 
@@ -157,7 +157,7 @@ Crystal sẽ tự tạo sẵn mục **`Vilao · environment`** (`https://api.vil
 ## 7. Bảo mật, giới hạn & lưu ý quan trọng
 
 - **Lưu trữ API Key:** Key được lưu qua OS SecretStorage (hoặc biến môi trường), tự động che (redact) khỏi log, thông báo lỗi và bản lưu phiên. Khung chat cũng tự chặn gửi đi nếu tin nhắn chứa mẫu mật khẩu/token nhạy cảm.
-- **Lịch sử hội thoại cục bộ là plaintext:** Runtime `jcode.exe` hiện lưu lịch sử phiên dưới dạng JSON/JSONL không mã hóa trong `%LOCALAPPDATA%\Crystal\Jcode` và thư mục profile cục bộ. Không chia sẻ thư mục profile của bạn lên mạng. Chi tiết đánh giá xem tại [STABILITY_REPORT.md](STABILITY_REPORT.md).
+- **Lịch sử hội thoại cục bộ là plaintext:** Runtime `jcode.exe` hiện lưu lịch sử phiên dưới dạng JSON/JSONL không mã hóa trong `%LOCALAPPDATA%\Crystal\Jcode` và thư mục profile cục bộ. Không chia sẻ thư mục profile của bạn lên mạng.
 - **Cơ chế tiết kiệm tài nguyên:** Worker của Brain và Snapshots tự giải phóng sau 60 giây nhàn rỗi; tiến trình `jcode.exe` của tab chat tự đóng sau 120 giây nhàn rỗi và tự động kết nối lại mượt mà khi bạn gửi tin nhắn tiếp theo.
 - **Hạng mục chưa xác minh (Alpha):** Chưa ký số Windows (unsigned), chưa nạp thử firmware lên bo mạch Arduino USB thật, và chưa rà soát đầy đủ giấy phép phân phối công khai cho toàn bộ thành phần bên thứ ba. Xem [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
@@ -178,10 +178,4 @@ node --test (Get-ChildItem scripts\*.test.cjs | ForEach-Object { $_.FullName })
 git -C upstream/code-oss apply --check ../../patches/code-oss-1.151.1/crystal-upstream.patch
 ```
 
-### Tài liệu kỹ thuật liên quan
-
-- [Báo cáo nghiệm thu (ACCEPTANCE_REPORT.md)](ACCEPTANCE_REPORT.md) · [Bàn giao (HANDOFF.md)](HANDOFF.md)
-- [Ma trận năng lực Jcode (JCODE_CAPABILITY_MATRIX.md)](JCODE_CAPABILITY_MATRIX.md) · [Kiến trúc (ARCHITECTURE.md)](ARCHITECTURE.md)
-- [Hiệu năng (PERFORMANCE_REPORT.md)](PERFORMANCE_REPORT.md) · [Kiểm chứng GUI thực tế (LIVE_GUI_VERIFICATION.md)](LIVE_GUI_VERIFICATION.md)
-- [Ổn định & Quyền riêng tư (STABILITY_REPORT.md)](STABILITY_REPORT.md) · [Lỗi đã biết (KNOWN_ISSUES.md)](KNOWN_ISSUES.md)
-- [Kiểm toán kỹ thuật (ENGINEERING_AUDIT.md)](ENGINEERING_AUDIT.md) · [Kế hoạch kiểm thử (TEST_PLAN.md)](TEST_PLAN.md)
+Xem thêm danh sách giới hạn hiện tại tại [KNOWN_ISSUES.md](KNOWN_ISSUES.md) và hướng dẫn Crystal Brain tại [extensions/crystal-foundation/BRAIN.md](extensions/crystal-foundation/BRAIN.md).
