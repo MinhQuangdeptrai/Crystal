@@ -1,6 +1,25 @@
-# Acceptance Report — Crystal 0.3 Alpha `c-44` (Unified Provider Architecture)
+# Acceptance Report — Crystal 0.3 Alpha `c-45` (Performance & Reliability Hardening)
 
 ## Final Classification: **PARTIAL**
+
+**Crystal `c-45`** (built from protected baseline `c-44` `2956d59` on branch `codex/c42-corrective`, preserving `c-44`, `c-43`, `c-42`, `c-41`, `c-40`, `c-39`, and `c-13` untouched) hardens idle memory usage, fixes three real-world chat lifecycle bugs (duplicate history on 120s idle engine restoration, focus/viewState permanently cancelling the 120s idle timer, and split-pane `panel.active` dropping first-click `Send`), verifies **4 genuinely concurrent real Vilao agents** plus **5th-turn rejection** and **independent cancellation**, verifies **rich real Vision comprehension on `claude-haiku-5-5`** (error screenshot, circuit diagram, multi-element UI dashboard, multi-image 2-PNG turn, and negative rejections), passes **105/105** source and packaged tests, and documents an honest Windows BSOD (`0x000000D1` + `LiveKernelEvent 0x1D4`) and Session Privacy evaluation in [STABILITY_REPORT.md](STABILITY_REPORT.md).
+
+Overall classification remains truthfully **`PARTIAL`** because:
+- Steady-state idle private memory dropped to **`1,231.1 MiB` (`1.20 GiB`)** (`extensionHost` down `-55.3 MiB`), while `< 1 GiB` is below the settled upstream Electron/Code-OSS/AgentHost/GPU floor (`1,111.3 MiB`) without disabling core features.
+- Physical Arduino USB upload / live hardware serial (`0` COM ports), human-supervised `c-42` sign-off (`--supervised-live`), Windows `0xD1` kernel driver BSOD resolution, upstream Jcode plaintext session encryption, Windows code signing, and external redistribution review remain open / `NOT VERIFIED`.
+
+### `c-45` highlights
+
+- **Memory optimization**: Added 60-second idle worker eviction with transparent SQLite reopen (`resumeKey`) in `brain/client.cjs`, `brain/store.cjs`, `brain/worker.cjs`, `snapshots.cjs`, and `snapshot-store.cjs`, plus lazy module loading in `embedded.cjs` and `usage.cjs`. Settled idle private memory fell `1,828.5 MiB → 1,231.1 MiB` (`extensionHost` `175.1 MiB → 119.8 MiB`, `-55.3 MiB`); `perf-benchmark.cjs` warm private memory improved `1,325.7 MiB → 1,309.9 MiB`, Brain cold scan `-92.4 ms`, Jcode first open `-127 ms`.
+- **Chat & Split-Pane Hardening**: Fixed (1) duplicate conversation history on 120-second idle engine restoration (`reattach = true` in `chat.cjs` + idempotent `history` clear in `chat.html`), (2) `onDidChangeViewState` permanently cancelling the idle timer, (3) split-pane visible chat dropping first-click `Send`/actions (`panel.active` → `panel.visible`), and (4) `agents-bridge.cjs` `server.unref()` clean shutdown.
+- **4-Agent Concurrency & Real Vision**: All 4 concurrent mixed-model Vilao agents (`deepseek-v4.1-flash`, `zai-org/glm-5.3-flash`, `claude-haiku-5-5`, `deepseek-v4.1-flash-1214`) edited isolated repos and passed `unittest` in `23.3 s`, 5th turn rejected cleanly, independent cancel passed, and `claude-haiku-5-5` passed all 4 rich Vision tasks + 3 negative rejections with `0` stray processes.
+- **Packaged GUI (`Crystal.exe c-45`)**: Concurrent Main Chat + Side Chat streaming, draft preservation, `Fetch Models` sync, **real 126-second idle timeout (`2 → 0` `jcode.exe`) + duplicate-free follow-up recall**, 5 open/close cycles, restart restore, and `0` stray processes all **PASS** ([LIVE_GUI_VERIFICATION.md](LIVE_GUI_VERIFICATION.md)).
+- **Package integrity**: `package-c-45` (`3,475` files, inventory SHA-256 `77b95e49eb5b3796ec2a3550b83900b4d2835f4f41619484435df832b1e4ce30`); ZIP `dist/Crystal-0.3-Alpha-c-45-win32-x64-private.zip` (`3,482` entries, SHA-256 `48BA4E9AF4ACDED75D3020743B6B462B8DBC5745303E13C30F76904CFE39C887`).
+- **Tests**: **105/105 PASS** source (`57.5 s`) and **105/105 PASS** packaged `package-c-45` (`56.7 s`).
+
+---
+
+## Previous milestone: `c-44` (Unified Provider Architecture)
 
 **Crystal `c-44`** (built from `c-43` `3ac6e1a`, branch `codex/c42-corrective`, preserving `c-43`, `c-42`, `c-41`, `c-40`, `c-39`, and `c-13` untouched) delivers a **Unified Provider Registry** across Main Chat, Side Chat (`crystal.workspace.sideChat`), and Native Agents, adds concurrency & anti-recursion guards (`MAX_CONCURRENT_TURNS = 4`, `CRYSTAL_AGENT_DEPTH < 2`), unifies the vision pipeline (`agents-images.cjs` `pixels()` + conservative `supportsVision` gating), optimizes idle/hidden memory behavior, passes **101/101** source and packaged tests, and passes real packaged GUI acceptance including **live vision inference through packaged `jcode.exe`** (`claude-haiku-5-5`).
 

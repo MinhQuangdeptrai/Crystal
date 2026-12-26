@@ -2,6 +2,18 @@
 
 ## Current checkpoint
 
+**c-45 · Performance & Reliability Hardening · PARTIAL** — [Crystal.exe](.crystal-local/m7/package-c-45/Crystal.exe) and [private ZIP](dist/Crystal-0.3-Alpha-c-45-win32-x64-private.zip). Verified **3,475** payload files (inventory SHA-256 `77b95e49eb5b3796ec2a3550b83900b4d2835f4f41619484435df832b1e4ce30`, 10 workbench checksums, managed Jcode `575` files) and **3,482** ZIP entries (SHA-256 `48ba4e9af4acded75d3020743b6b462b8dbc5745303e13c30f76904cfe39c887`). Branch `codex/c42-corrective`, built from `2956d59` (`c-44`), preserving `c-44`, `c-43`, `c-42`, `c-41`, `c-40`, `c-39`, and `payload-c-13.json` untouched.
+
+Key outcomes:
+- **Memory & Lifecycle Hardening**: 60-second idle worker eviction with transparent SQLite reopen (`resumeKey`) in Brain (`brain/client.cjs`, `store.cjs`, `worker.cjs`) and Snapshots (`snapshots.cjs`, `snapshot-store.cjs`), plus lazy loading in `embedded.cjs` and `usage.cjs`. Settled idle private memory: **`1,231.1 MiB` (`1.20 GiB`)**, `extensionHost` reduced **`175.1 → 119.8 MiB` (`-55.3 MiB`)**; `< 1 GiB` floor documented honestly in [PERFORMANCE_REPORT.md](PERFORMANCE_REPORT.md).
+- **Chat Bug Fixes**: Fixed duplicate history on 120s idle engine restoration (`chat.cjs` `reattach` + `chat.html` idempotent history), fixed focus/viewState cancelling idle timers permanently, fixed split-pane visible chat dropping first-click `Send`/actions (`panel.visible`), and added `server.unref()` in `agents-bridge.cjs`.
+- **Live Verification (`c-45`)**: **105/105 PASS** source & packaged; **4 genuinely concurrent real Vilao agents** (`23.3 s`, 4/4 `unittest` PASS, 5th rejected, independent cancel PASS); **real Vision on `claude-haiku-5-5`** (traceback, circuit diagram, multi-element UI dashboard, 2-PNG multi-image, 3 negative rejections); **packaged `Crystal.exe c-45` Main + Side Chat GUI** (concurrent streaming, draft preservation, `Fetch Models` sync, real 126s idle timeout `2 → 0` `jcode.exe` & duplicate-free recall, 5 open/close cycles, restart restore, `0` stray processes).
+- **Stability & Privacy**: Documented host BSOD `0x000000D1` (`122526-26359-01.dmp` + `LiveKernelEvent 0x1D4`, kernel/driver layer, NOT claimed resolved) and Jcode plaintext session storage evaluation in [STABILITY_REPORT.md](STABILITY_REPORT.md).
+- **Rollback**: Switch to `c-44` (`2956d59`, `package-c-44\Crystal.exe`, ZIP SHA-256 `b5b6544a453c8119ffecf8491690ce6cc0aa2ea5b4065885df7797d0b40a8c01`) or earlier preserved rollbacks (`c-43`..`c-39`, `c-13`).
+- **Remaining Open**: Physical Arduino USB upload/serial (`0` ports), human-supervised `c-42` sign-off (`--supervised-live`), Windows `0xD1` driver BSOD (OS/driver layer), upstream Jcode at-rest encryption, Windows code signing, external redistribution review.
+
+## Prior checkpoint (`c-44`)
+
 **c-44 · Unified Provider Architecture, Multi-Agent Isolation, Vision & Memory Optimization · PARTIAL** — [Crystal.exe](.crystal-local/m7/package-c-44/Crystal.exe) and [private ZIP](dist/Crystal-0.3-Alpha-c-44-win32-x64-private.zip). Verified **3,475** payload files (inventory SHA-256 `5358f826ff69bbcbb26bcc8f1bb783601d2efc717a7d5490415b2f6fa455bd0a`, 10 workbench checksums, managed Jcode `575` files) and **3,482** ZIP entries (SHA-256 `b5b6544a453c8119ffecf8491690ce6cc0aa2ea5b4065885df7797d0b40a8c01`). Branch `codex/c42-corrective`, based on `3ac6e1a` (`c-43`), preserving `c-43`, `c-42`, `c-41`, `c-40`, `c-39`, and `payload-c-13.json` untouched.
 
 Key outcomes:

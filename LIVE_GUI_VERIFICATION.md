@@ -1,4 +1,26 @@
-# Live GUI Verification (`Crystal 0.3 Alpha · c-44`, `c-43` & `c-41`)
+# Live GUI Verification (`Crystal 0.3 Alpha · c-45`, `c-44`, `c-43` & `c-41`)
+
+## `c-45` Performance Hardening, 4 Concurrent Agents, Real Vision & 120s Idle Restoration
+
+Executed against packaged `D:\Crystal\.crystal-local\m7\package-c-45\Crystal.exe` and packaged `package-c-45\resources\app\extensions\crystal-foundation\jcode\runtime\jcode.exe` using real Vilao models, isolated disposable workspaces, `{ flag: 'wx' }` single-shot locks, and `0` auto-retries.
+
+| Scenario | Result | Evidence |
+| --- | --- | --- |
+| **4 genuinely concurrent real Vilao agents** (`W1`–`W4`, mixed models) | **PASS** | Ran `W1` (`deepseek-v4.1-flash`), `W2` (`zai-org/glm-5.3-flash`), `W3` (`claude-haiku-5-5`), and `W4` (`deepseek-v4.1-flash-1214`) simultaneously in `23,310 ms` across 4 isolated Git workspaces (`17` scoped tool approvals); all 4 edited only their own `calc.py` and passed `python -m unittest test_calc.py` (`PASS_W1`..`PASS_W4`); zero cross-workspace writes. |
+| **5th concurrent turn rejection** (`W5`) | **PASS** | Cleanly rejected with `"Too many active Jcode turns. Wait for an active agent to finish."` without spawning a 5th engine. |
+| **Independent cancellation** | **PASS** | Cancelled `W2` mid-turn (`state: cancelled`) while concurrent `W1` completed cleanly (`"ALIVE_W1"`, `state: complete`). |
+| **Real Vision — Programming error screenshot** (`claude-haiku-5-5`) | **PASS** | Identified `ZeroDivisionError`, `billing.py`, `line 42`, `compute_average`, and offending variable `divisor_count = 0` (`15,836 in / 186 out`). |
+| **Real Vision — Circuit diagram** (`claude-haiku-5-5`) | **PASS** | Identified `5V` supply, `R1 220 Ohm` resistor, `Red LED (D1)`, and `Pin D13` / `GND` (`17,220 in / 252 out`). |
+| **Real Vision — Multi-element UI dashboard** (`claude-haiku-5-5`) | **PASS** | Read `"Crystal Build Status"`, badge `"FAILED"`, `"1.42 GiB"`, `"Error: Port 8080 already in use"`, and button `"Retry Build"` (`18,672 in / 170 out`). |
+| **Real Vision — Multiple attached images** (`2` PNGs in 1 turn) | **PASS** | Read both Image 1 (`ALPHA-73`) and Image 2 (`BETA-91`) in a single turn (`19,642 in / 70 out`). |
+| **Vision negative rejections** (`.gif`, `>4 MiB`, corrupted PNG) | **PASS** | All 3 rejected locally before reaching provider (`Only PNG, JPEG or WebP images are supported.`, `Images exceed the limit.`, `Invalid or unsupported image.`). |
+| **Packaged `Crystal.exe c-45` Main Chat + Side Chat concurrent streaming** | **PASS** | Live `Fetch Models` synced `7` Vilao models across panes; Main (`deepseek-v4.1-flash` → `"MAIN_CODE_88"`) and Side (`zai-org/glm-5.3-flash` → `"SIDE_CODE_77"`) streamed concurrently with `draftPreserved: true` (after fixing split-pane `panel.active` → `panel.visible` send drop). |
+| **Real 120-second idle engine timeout & duplicate-free restoration** | **PASS** | `jcodeBeforeIdle: 2` → waited `126 s` → `jcodeAfterIdle: 0`; follow-up turn reattached transparently, recalled `"MAIN_CODE_88"`, and rendered `userArticles: 2, assistantArticles: 2` (`noDuplicateHistory: true`). |
+| **Repeated open/close (5 cycles) & restart session restoration** | **PASS** | `5` open/close cycles clean; full close & relaunch restored saved sessions (`savedCount: 2`, `restoredArticles: 4`, contains `"MAIN_CODE_88"`). |
+| **Process cleanup** | **PASS** | `strayCrystal: 0`, `strayJcodeBridge: 0` after every suite. |
+| **Physical Arduino USB hardware / human-supervised `c-42` sign-off** | **NOT VERIFIED / OPEN** | Explicitly preserved pending (`0` physical COM ports; human sign-off required for `--supervised-live`). |
+
+---
 
 ## `c-44` Unified Provider Architecture, Two Independent Native Agents & Live Vision
 
